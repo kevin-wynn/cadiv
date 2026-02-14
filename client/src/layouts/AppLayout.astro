@@ -1,0 +1,124 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Cadiv" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="h-full bg-midnight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Cadiv cycling intelligence platform" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="h-full bg-midnight antialiased">
+    <div id="app-loading" class="flex h-full items-center justify-center">
+      <div class="text-center">
+        <div
+          class="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-steel border-t-ember"
+        >
+        </div>
+        <p class="mt-4 text-xs uppercase tracking-[0.16em] text-steel">
+          Loading
+        </p>
+      </div>
+    </div>
+
+    <div id="app-content" class="hidden h-full">
+      <nav class="border-b border-[#1e1e1e] bg-graphite">
+        <div
+          class="mx-auto flex max-w-[1260px] items-center justify-between px-6 py-3"
+        >
+          <a href="/app/dash" class="font-display text-lg font-bold text-chalk"
+            >Cadiv</a
+          >
+          <div class="flex items-center gap-5">
+            <a
+              href="/app/dash"
+              class="text-sm text-steel transition hover:text-chalk">Dash</a
+            >
+            <a
+              href="/app/training"
+              class="text-sm text-steel transition hover:text-chalk">Training</a
+            >
+            <a
+              id="nav-coaching"
+              href="/app/coaching"
+              class="text-sm text-steel transition hover:text-chalk">Coach</a
+            >
+            <a
+              href="/app/settings"
+              class="text-sm text-steel transition hover:text-chalk">Settings</a
+            >
+            <button
+              id="nav-logout"
+              type="button"
+              class="rounded-[3px] border border-[#2a2a2a] bg-[#171717] px-3 py-1.5 text-xs font-semibold text-steel transition hover:border-[#404040] hover:text-chalk"
+            >
+              Log out
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <main class="mx-auto max-w-[1260px] px-6 py-8">
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      async function checkAuth() {
+        try {
+          const res = await fetch("/api/auth/me", { credentials: "include" });
+          if (!res.ok) {
+            window.location.href = "/?auth=required";
+            return;
+          }
+          const data = await res.json();
+          if (!data.authenticated) {
+            window.location.href = "/?auth=required";
+            return;
+          }
+
+          // Store user data globally for page scripts
+          (window as any).__cadivUser = data.user;
+          (window as any).__cadivProviders = data.providers;
+          (window as any).__cadivPrefs = data.preferences || {};
+
+          // Hide coaching nav if disabled
+          if (data.preferences && !data.preferences.coachingEnabled) {
+            document.getElementById("nav-coaching")?.classList.add("hidden");
+          }
+
+          document.getElementById("app-loading")?.classList.add("hidden");
+          document.getElementById("app-content")?.classList.remove("hidden");
+        } catch {
+          window.location.href = "/?auth=required";
+        }
+      }
+
+      document
+        .getElementById("nav-logout")
+        ?.addEventListener("click", async () => {
+          await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "include",
+          });
+          window.location.href = "/";
+        });
+
+      checkAuth();
+    </script>
+  </body>
+</html>

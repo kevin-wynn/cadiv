@@ -1,0 +1,107 @@
+---
+import AppLayout from "../../layouts/AppLayout.astro";
+import ImportBanner from "../../components/dashboard/ImportBanner";
+import ActivityFeed from "../../components/feed/ActivityFeed";
+import TrainingPanel from "../../components/dashboard/TrainingPanel";
+---
+
+<AppLayout title="Cadiv | Dashboard">
+  <ImportBanner client:load />
+
+  <div id="dash-root" class="cadiv-fade-up">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="font-display text-2xl text-chalk" id="dash-greeting">
+          Dashboard
+        </h1>
+        <p class="mt-0.5 text-sm text-steel" id="dash-subtitle">
+          Your cycling overview
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <img
+          id="dash-avatar"
+          src=""
+          alt=""
+          class="hidden h-9 w-9 rounded-full border border-[#2a2a2a] object-cover"
+        />
+      </div>
+    </div>
+
+    <!-- Two-column layout -->
+    <div
+      class="mt-8 flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start"
+    >
+      <ActivityFeed client:load />
+      <TrainingPanel client:load />
+    </div>
+  </div>
+
+  <!-- Leaflet CSS (dark map) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  ></script>
+
+  <style is:global>
+    .leaflet-container {
+      background: #0a0a0a !important;
+    }
+    .leaflet-control-zoom,
+    .leaflet-control-attribution {
+      display: none !important;
+    }
+  </style>
+
+  <script>
+    function initGreeting() {
+      const user = (window as any).__cadivUser;
+      if (!user) return;
+
+      const fullName = [user.firstName, user.lastName]
+        .filter(Boolean)
+        .join(" ");
+      const displayName = fullName || user.username || "Rider";
+
+      const greetingEl = document.getElementById("dash-greeting");
+      if (greetingEl) {
+        const hour = new Date().getHours();
+        let greeting = "Good evening";
+        if (hour < 12) greeting = "Good morning";
+        else if (hour < 17) greeting = "Good afternoon";
+        greetingEl.textContent = `${greeting}, ${displayName}`;
+      }
+
+      const avatarEl = document.getElementById(
+        "dash-avatar",
+      ) as HTMLImageElement | null;
+      if (avatarEl && user.avatarUrl) {
+        avatarEl.src = user.avatarUrl;
+        avatarEl.alt = displayName;
+        avatarEl.classList.remove("hidden");
+      }
+
+      const subtitleEl = document.getElementById("dash-subtitle");
+      if (subtitleEl)
+        subtitleEl.textContent = user.username
+          ? `@${user.username}`
+          : "Your cycling overview";
+    }
+
+    const observer = new MutationObserver(() => {
+      if ((window as any).__cadivUser) {
+        observer.disconnect();
+        initGreeting();
+      }
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+    });
+    if ((window as any).__cadivUser) initGreeting();
+  </script>
+</AppLayout>

@@ -1,0 +1,26 @@
+---
+import ActivityPage from "../../../components/activity/ActivityPage";
+import AppLayout from "../../../layouts/AppLayout.astro";
+---
+
+<AppLayout title="Cadiv | Activity">
+  <!-- Leaflet CSS/JS for the embedded hero map -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  ></script>
+
+  <style is:global>
+    .leaflet-container {
+      background: #0a0a0a !important;
+    }
+    .leaflet-control-zoom,
+    .leaflet-control-attribution {
+      display: none !important;
+    }
+  </style>
+
+  <ActivityPage client:only="react" />
+</AppLayout>

@@ -1,0 +1,1041 @@
+---
+import AppLayout from "../../layouts/AppLayout.astro";
+---
+
+<AppLayout title="Cadiv | Settings">
+  <div id="settings-root" class="cadiv-fade-up">
+    <h1 class="font-display text-3xl text-chalk">Settings</h1>
+    <p class="mt-1 text-sm text-steel">
+      Manage your profile and connected accounts
+    </p>
+
+    <form id="settings-form" class="mt-8 max-w-xl space-y-5">
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label
+            for="firstName"
+            class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
+            >First name</label
+          >
+          <input
+            type="text"
+            id="firstName"
+            name="firstName"
+            class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
+          />
+        </div>
+        <div>
+          <label
+            for="lastName"
+            class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
+            >Last name</label
+          >
+          <input
+            type="text"
+            id="lastName"
+            name="lastName"
+            class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label
+          for="username"
+          class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
+          >Username</label
+        >
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
+        />
+      </div>
+
+      <div>
+        <label
+          for="email"
+          class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
+          >Email</label
+        >
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
+          placeholder="your@email.com"
+        />
+      </div>
+
+      <div>
+        <label
+          for="bio"
+          class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
+          >Bio</label
+        >
+        <textarea
+          id="bio"
+          name="bio"
+          rows="3"
+          class="w-full resize-none rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
+          placeholder="A few words about your riding..."></textarea>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          type="submit"
+          class="rounded-[3px] bg-ember px-5 py-2.5 text-sm font-semibold text-chalk transition hover:brightness-110"
+        >
+          Save changes
+        </button>
+        <p id="settings-status" class="text-xs text-steel"></p>
+      </div>
+    </form>
+
+    <section class="mt-12 max-w-xl">
+      <h2 class="font-display text-xl text-chalk">Connected accounts</h2>
+      <div id="connected-accounts" class="mt-4 space-y-3">
+        <!-- Populated by script -->
+      </div>
+    </section>
+
+    <section class="mt-12 max-w-xl">
+      <h2 class="font-display text-xl text-chalk">Data imports</h2>
+      <p class="mt-1 text-sm text-steel">
+        Background jobs that sync data from connected accounts
+      </p>
+      <div id="import-jobs-container" class="mt-4 space-y-3">
+        <div
+          id="import-jobs-loading"
+          class="rounded-[3px] border border-[#1e1e1e] bg-[#111] px-4 py-3"
+        >
+          <p class="text-xs text-steel">Loading import history...</p>
+        </div>
+      </div>
+      <div
+        id="import-jobs-empty"
+        class="mt-4 hidden rounded-[3px] border border-[#1e1e1e] bg-[#111] px-4 py-6 text-center"
+      >
+        <p class="text-sm text-steel">No imports yet</p>
+        <p class="mt-1 text-xs text-steel">
+          Connect a training platform and import your data from the dashboard
+        </p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- PREFERENCES -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="mt-12 max-w-xl border-t border-[#1e1e1e] pt-8">
+      <h2 class="font-display text-xl text-chalk">Preferences</h2>
+      <p class="mt-1 text-sm text-steel">Customize how Cadiv works for you</p>
+
+      <div class="mt-5 space-y-4">
+        <!-- Units -->
+        <div
+          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+        >
+          <div>
+            <p class="text-sm font-semibold text-chalk">Units</p>
+            <p class="text-xs text-steel">
+              Distance, elevation, weight display
+            </p>
+          </div>
+          <select
+            id="pref-units"
+            class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
+          >
+            <option value="imperial">Imperial (mi, ft, lbs)</option>
+            <option value="metric">Metric (km, m, kg)</option>
+          </select>
+        </div>
+
+        <!-- Date format -->
+        <div
+          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+        >
+          <div>
+            <p class="text-sm font-semibold text-chalk">Date format</p>
+            <p class="text-xs text-steel">
+              How dates are displayed throughout the app
+            </p>
+          </div>
+          <select
+            id="pref-dateFormat"
+            class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
+          >
+            <option value="mdy">MM/DD/YYYY</option>
+            <option value="dmy">DD/MM/YYYY</option>
+            <option value="ymd">YYYY-MM-DD</option>
+          </select>
+        </div>
+
+        <!-- Zip code for weather -->
+        <div
+          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+        >
+          <div>
+            <p class="text-sm font-semibold text-chalk">Location (zip code)</p>
+            <p class="text-xs text-steel">
+              Used for local weather forecasts on training &amp; coaching pages
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="pref-zipCode"
+              maxlength="10"
+              placeholder="e.g. 90210"
+              class="w-24 rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none text-right focus:border-ember"
+            />
+            <button
+              type="button"
+              id="pref-zipCode-save"
+              class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-2.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-steel transition hover:border-ember hover:text-chalk"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+
+        <!-- Privacy toggles -->
+        <div
+          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+        >
+          <div>
+            <p class="text-sm font-semibold text-chalk">Public profile</p>
+            <p class="text-xs text-steel">
+              Allow other users to see your profile
+            </p>
+          </div>
+          <label class="relative inline-flex cursor-pointer items-center">
+            <input
+              type="checkbox"
+              id="pref-profilePublic"
+              class="peer sr-only"
+            />
+            <div
+              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+            >
+            </div>
+          </label>
+        </div>
+
+        <div
+          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+        >
+          <div>
+            <p class="text-sm font-semibold text-chalk">Public activities</p>
+            <p class="text-xs text-steel">
+              Show your rides in the community feed
+            </p>
+          </div>
+          <label class="relative inline-flex cursor-pointer items-center">
+            <input
+              type="checkbox"
+              id="pref-activitiesPublic"
+              class="peer sr-only"
+            />
+            <div
+              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+            >
+            </div>
+          </label>
+        </div>
+
+        <div
+          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+        >
+          <div>
+            <p class="text-sm font-semibold text-chalk">
+              Show insights in feed
+            </p>
+            <p class="text-xs text-steel">
+              Display Cadiv Analysis on activity cards
+            </p>
+          </div>
+          <label class="relative inline-flex cursor-pointer items-center">
+            <input
+              type="checkbox"
+              id="pref-showInsightsInFeed"
+              class="peer sr-only"
+            />
+            <div
+              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+            >
+            </div>
+          </label>
+        </div>
+
+        <div
+          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+        >
+          <div>
+            <p class="text-sm font-semibold text-chalk">Email notifications</p>
+            <p class="text-xs text-steel">
+              Receive weekly training summaries via email
+            </p>
+          </div>
+          <label class="relative inline-flex cursor-pointer items-center">
+            <input
+              type="checkbox"
+              id="pref-emailNotifications"
+              class="peer sr-only"
+            />
+            <div
+              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+            >
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <p id="pref-status" class="mt-3 text-xs text-steel"></p>
+    </section>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- COACHING -->
+    <!-- ═══════════════════════════════════════════ -->
+    <section class="mt-12 max-w-xl border-t border-[#1e1e1e] pt-8">
+      <h2 class="font-display text-xl text-chalk">Coaching</h2>
+      <p class="mt-1 text-sm text-steel">
+        Manage your coaching preferences and profile
+      </p>
+
+      <div class="mt-5 space-y-4">
+        <!-- Coaching enabled toggle -->
+        <div
+          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+        >
+          <div>
+            <p class="text-sm font-semibold text-chalk">Enable coaching</p>
+            <p class="text-xs text-steel">Turn the coaching system on or off</p>
+          </div>
+          <label class="relative inline-flex cursor-pointer items-center">
+            <input
+              type="checkbox"
+              id="pref-coachingEnabled"
+              class="peer sr-only"
+            />
+            <div
+              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+            >
+            </div>
+          </label>
+        </div>
+
+        <!-- Show coach on dashboard -->
+        <div
+          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+        >
+          <div>
+            <p class="text-sm font-semibold text-chalk">Coach on dashboard</p>
+            <p class="text-xs text-steel">
+              Show coach status and messages on the main dashboard
+            </p>
+          </div>
+          <label class="relative inline-flex cursor-pointer items-center">
+            <input
+              type="checkbox"
+              id="pref-showCoachOnDash"
+              class="peer sr-only"
+            />
+            <div
+              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+            >
+            </div>
+          </label>
+        </div>
+
+        <!-- Current coach personality -->
+        <div
+          id="coach-personality-section"
+          class="rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3 hidden"
+        >
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-chalk">Coach personality</p>
+              <p class="text-xs text-steel mt-0.5">
+                Current: <span
+                  id="coach-current-personality"
+                  class="text-ember font-semibold">—</span
+                >
+              </p>
+            </div>
+            <select
+              id="coach-personality-select"
+              class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
+            >
+              <option value="chill">😎 The Chill Guide</option>
+              <option value="balanced">🎯 The Balanced Coach</option>
+              <option value="tough_love">💪 Tough Love</option>
+              <option value="drill_sergeant">🪖 The Drill Sergeant</option>
+              <option value="science_nerd">🧬 The Data Scientist</option>
+            </select>
+          </div>
+          <p id="coach-personality-status" class="mt-2 text-xs text-steel"></p>
+        </div>
+
+        <!-- Current goal -->
+        <div
+          id="coach-goal-section"
+          class="rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3 hidden"
+        >
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-chalk">Training goal</p>
+              <p class="text-xs text-steel mt-0.5">
+                Current: <span
+                  id="coach-current-goal"
+                  class="text-ember font-semibold">—</span
+                >
+              </p>
+            </div>
+            <select
+              id="coach-goal-select"
+              class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
+            >
+              <option value="weight_loss">⚖️ Lose Weight</option>
+              <option value="general_fitness">💚 General Fitness</option>
+              <option value="ftp_building">⚡ Build FTP</option>
+              <option value="endurance">🛣️ Build Endurance</option>
+              <option value="racing">🏆 Race Prep</option>
+              <option value="gran_fondo">🚴 Gran Fondo / Event</option>
+              <option value="just_ride">🌅 Just Ride</option>
+            </select>
+          </div>
+          <p id="coach-goal-status" class="mt-2 text-xs text-steel"></p>
+        </div>
+
+        <!-- Reset coaching -->
+        <div class="rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold text-chalk">Reset coaching</p>
+              <p class="text-xs text-steel">
+                Delete your coaching profile, plans, and messages. You'll go
+                through onboarding again.
+              </p>
+            </div>
+            <button
+              id="coach-reset-btn"
+              type="button"
+              class="rounded-[3px] border border-[#ff6b6b33] bg-[#1a0a0a] px-4 py-1.5 text-xs font-semibold text-[#ff6b6b] transition hover:border-[#ff6b6b66] hover:brightness-110"
+            >
+              Reset
+            </button>
+          </div>
+          <p id="coach-reset-status" class="mt-2 text-xs text-steel"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-12 max-w-xl border-t border-[#1e1e1e] pt-8">
+      <h2 class="font-display text-xl text-chalk">Account info</h2>
+      <div class="mt-4 space-y-2 text-sm text-steel">
+        <p>
+          Member since: <span id="settings-created" class="text-chalk">—</span>
+        </p>
+        <p>
+          User ID: <span id="settings-uid" class="font-mono text-xs text-chalk"
+            >—</span
+          >
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let jobPollTimer: ReturnType<typeof setInterval> | null = null;
+
+    function formatDuration(seconds: number): string {
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = seconds % 60;
+      if (h > 0) return `${h}h ${m}m`;
+      if (m > 0) return `${m}m ${s}s`;
+      return `${s}s`;
+    }
+
+    function renderJobCard(job: any): string {
+      const isRunning = job.status === "pending" || job.status === "running";
+      const isCompleted = job.status === "completed";
+      const isFailed = job.status === "failed";
+
+      const statusColor = isRunning
+        ? "text-ember"
+        : isCompleted
+          ? "text-glow"
+          : "text-red-400";
+      const statusLabel = isRunning
+        ? job.status === "pending"
+          ? "Queued"
+          : "Running"
+        : isCompleted
+          ? "Completed"
+          : "Failed";
+
+      const date = new Date(job.createdAt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+
+      let detail = "";
+      if (isRunning) {
+        const imported = job.importedCount ?? 0;
+        const total = job.totalCount;
+        detail = total
+          ? `${imported} of ${total} activities imported`
+          : "Discovering activities...";
+      } else if (isCompleted) {
+        detail = `${job.importedCount} activities imported`;
+        if (job.failedCount > 0) detail += `, ${job.failedCount} failed`;
+      } else if (isFailed) {
+        detail = job.error || "An error occurred";
+      }
+
+      const elapsed =
+        job.completedAt && job.startedAt
+          ? formatDuration(
+              Math.round(
+                (new Date(job.completedAt).getTime() -
+                  new Date(job.startedAt).getTime()) /
+                  1000,
+              ),
+            )
+          : null;
+
+      return `
+        <div class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3" data-job-id="${job.id}">
+          <div class="flex items-center gap-3">
+            ${
+              isRunning
+                ? '<div class="h-4 w-4 animate-spin rounded-full border-2 border-steel border-t-ember"></div>'
+                : isCompleted
+                  ? '<div class="text-glow"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg></div>'
+                  : '<div class="text-red-400"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg></div>'
+            }
+            <div>
+              <div class="flex items-center gap-2">
+                <p class="text-sm font-semibold text-chalk">${job.provider === "strava" ? "Strava" : job.provider} Import</p>
+                <span class="text-[0.65rem] font-semibold uppercase tracking-widest ${statusColor}">${statusLabel}</span>
+              </div>
+              <p class="text-xs text-steel">${detail}</p>
+              <p class="mt-0.5 text-[0.65rem] text-steel">${date}${elapsed ? ` · ${elapsed}` : ""}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadImportJobs() {
+      const container = document.getElementById("import-jobs-container");
+      const loading = document.getElementById("import-jobs-loading");
+      const empty = document.getElementById("import-jobs-empty");
+      if (!container) return;
+
+      try {
+        const res = await fetch("/api/import/jobs", { credentials: "include" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const jobs: any[] = data.jobs ?? [];
+
+        if (loading) loading.remove();
+
+        if (jobs.length === 0) {
+          container.classList.add("hidden");
+          empty?.classList.remove("hidden");
+          return;
+        }
+
+        container.innerHTML = jobs.map(renderJobCard).join("");
+
+        // If any jobs are active, start polling
+        const hasActive = jobs.some(
+          (j: any) => j.status === "pending" || j.status === "running",
+        );
+        if (hasActive && !jobPollTimer) {
+          jobPollTimer = setInterval(loadImportJobs, 4000);
+        } else if (!hasActive && jobPollTimer) {
+          clearInterval(jobPollTimer);
+          jobPollTimer = null;
+        }
+      } catch {
+        if (loading) loading.textContent = "Failed to load import history";
+      }
+    }
+
+    // ═══════════════════════════════════════════
+    // PREFERENCES + COACHING SETTINGS
+    // ═══════════════════════════════════════════
+
+    const PERSONALITY_LABELS: Record<string, string> = {
+      chill: "😎 The Chill Guide",
+      balanced: "🎯 The Balanced Coach",
+      tough_love: "💪 Tough Love",
+      drill_sergeant: "🪖 The Drill Sergeant",
+      science_nerd: "🧬 The Data Scientist",
+    };
+
+    const GOAL_LABELS: Record<string, string> = {
+      weight_loss: "⚖️ Lose Weight",
+      general_fitness: "💚 General Fitness",
+      ftp_building: "⚡ Build FTP",
+      endurance: "🛣️ Build Endurance",
+      racing: "🏆 Race Prep",
+      gran_fondo: "🚴 Gran Fondo / Event",
+      just_ride: "🌅 Just Ride",
+    };
+
+    async function loadPreferences() {
+      try {
+        const res = await fetch("/api/user/preferences", {
+          credentials: "include",
+        });
+        if (!res.ok) return;
+        const { preferences: p } = await res.json();
+
+        // Selects
+        const unitsSel = document.getElementById(
+          "pref-units",
+        ) as HTMLSelectElement | null;
+        if (unitsSel) unitsSel.value = p.units;
+        const dateSel = document.getElementById(
+          "pref-dateFormat",
+        ) as HTMLSelectElement | null;
+        if (dateSel) dateSel.value = p.dateFormat;
+
+        // Zip code
+        const zipInput = document.getElementById(
+          "pref-zipCode",
+        ) as HTMLInputElement | null;
+        if (zipInput && p.zipCode) zipInput.value = p.zipCode;
+
+        // Checkboxes
+        const toggles: Record<string, boolean> = {
+          "pref-profilePublic": p.profilePublic,
+          "pref-activitiesPublic": p.activitiesPublic,
+          "pref-showInsightsInFeed": p.showInsightsInFeed,
+          "pref-emailNotifications": p.emailNotifications,
+          "pref-coachingEnabled": p.coachingEnabled,
+          "pref-showCoachOnDash": p.showCoachOnDash,
+        };
+        for (const [id, val] of Object.entries(toggles)) {
+          const el = document.getElementById(id) as HTMLInputElement | null;
+          if (el) el.checked = val;
+        }
+
+        // Attach change listeners
+        const allPrefIds = [
+          "pref-units",
+          "pref-dateFormat",
+          "pref-profilePublic",
+          "pref-activitiesPublic",
+          "pref-showInsightsInFeed",
+          "pref-emailNotifications",
+          "pref-coachingEnabled",
+          "pref-showCoachOnDash",
+        ];
+        for (const id of allPrefIds) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          el.addEventListener("change", () => savePref(id));
+        }
+
+        // Zip code save button
+        const zipSaveBtn = document.getElementById("pref-zipCode-save");
+        zipSaveBtn?.addEventListener("click", async () => {
+          const zipEl = document.getElementById(
+            "pref-zipCode",
+          ) as HTMLInputElement | null;
+          if (!zipEl) return;
+          const statusEl = document.getElementById("pref-status");
+          const val = zipEl.value.trim() || null;
+          try {
+            const res = await fetch("/api/user/preferences", {
+              method: "PATCH",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ zipCode: val }),
+            });
+            if (res.ok) {
+              if ((window as any).__cadivPrefs) {
+                (window as any).__cadivPrefs.zipCode = val;
+              }
+              if (statusEl) {
+                statusEl.textContent = val
+                  ? "Location saved"
+                  : "Location cleared";
+                statusEl.classList.add("text-glow");
+                statusEl.classList.remove("text-ember");
+                setTimeout(() => {
+                  statusEl.textContent = "";
+                }, 1500);
+              }
+            }
+          } catch {
+            if (statusEl) {
+              statusEl.textContent = "Failed to save location";
+              statusEl.classList.add("text-ember");
+            }
+          }
+        });
+
+        // Also save zip on Enter key
+        const zipEl2 = document.getElementById(
+          "pref-zipCode",
+        ) as HTMLInputElement | null;
+        zipEl2?.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            document.getElementById("pref-zipCode-save")?.click();
+          }
+        });
+      } catch (err) {
+        console.error("Error loading preferences:", err);
+      }
+    }
+
+    async function savePref(id: string) {
+      const el = document.getElementById(id) as
+        | HTMLInputElement
+        | HTMLSelectElement
+        | null;
+      if (!el) return;
+
+      const key = id.replace("pref-", "");
+      const value =
+        el instanceof HTMLInputElement && el.type === "checkbox"
+          ? el.checked
+          : el.value;
+      const statusEl = document.getElementById("pref-status");
+
+      try {
+        const res = await fetch("/api/user/preferences", {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ [key]: value }),
+        });
+        if (res.ok) {
+          // Update in-memory prefs so other components see changes immediately
+          if ((window as any).__cadivPrefs) {
+            (window as any).__cadivPrefs[key] = value;
+          }
+
+          // Handle coaching nav visibility
+          if (key === "coachingEnabled") {
+            const navCoach = document.getElementById("nav-coaching");
+            if (navCoach) {
+              if (value) navCoach.classList.remove("hidden");
+              else navCoach.classList.add("hidden");
+            }
+          }
+
+          if (statusEl) {
+            statusEl.textContent = "Saved";
+            statusEl.classList.add("text-glow");
+            statusEl.classList.remove("text-ember");
+            setTimeout(() => {
+              statusEl.textContent = "";
+            }, 1500);
+          }
+        }
+      } catch {
+        if (statusEl) {
+          statusEl.textContent = "Failed to save";
+          statusEl.classList.add("text-ember");
+        }
+      }
+    }
+
+    async function loadCoachingProfile() {
+      try {
+        const res = await fetch("/api/coaching", { credentials: "include" });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data.hasProfile) {
+          const profile = data.coachingProfile;
+
+          // Show personality + goal sections
+          const personalitySection = document.getElementById(
+            "coach-personality-section",
+          );
+          const goalSection = document.getElementById("coach-goal-section");
+          if (personalitySection) personalitySection.classList.remove("hidden");
+          if (goalSection) goalSection.classList.remove("hidden");
+
+          // Set current labels
+          const pLabel = document.getElementById("coach-current-personality");
+          if (pLabel)
+            pLabel.textContent =
+              PERSONALITY_LABELS[profile.personality] || profile.personality;
+          const gLabel = document.getElementById("coach-current-goal");
+          if (gLabel)
+            gLabel.textContent =
+              GOAL_LABELS[profile.primaryGoal] || profile.primaryGoal;
+
+          // Set select values
+          const pSelect = document.getElementById(
+            "coach-personality-select",
+          ) as HTMLSelectElement | null;
+          if (pSelect) pSelect.value = profile.personality;
+          const gSelect = document.getElementById(
+            "coach-goal-select",
+          ) as HTMLSelectElement | null;
+          if (gSelect) gSelect.value = profile.primaryGoal;
+
+          // Attach change handlers
+          pSelect?.addEventListener("change", async () => {
+            const statusEl = document.getElementById(
+              "coach-personality-status",
+            );
+            try {
+              const r = await fetch("/api/coaching/profile", {
+                method: "PATCH",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ personality: pSelect.value }),
+              });
+              if (r.ok) {
+                if (pLabel)
+                  pLabel.textContent =
+                    PERSONALITY_LABELS[pSelect.value] || pSelect.value;
+                if (statusEl) {
+                  statusEl.textContent = "Coach personality updated";
+                  statusEl.classList.add("text-glow");
+                  setTimeout(() => {
+                    statusEl.textContent = "";
+                  }, 2000);
+                }
+              }
+            } catch {
+              if (statusEl) statusEl.textContent = "Failed to update";
+            }
+          });
+
+          gSelect?.addEventListener("change", async () => {
+            const statusEl = document.getElementById("coach-goal-status");
+            try {
+              const r = await fetch("/api/coaching/profile", {
+                method: "PATCH",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ primaryGoal: gSelect.value }),
+              });
+              if (r.ok) {
+                if (gLabel)
+                  gLabel.textContent =
+                    GOAL_LABELS[gSelect.value] || gSelect.value;
+                if (statusEl) {
+                  statusEl.textContent = "Training goal updated";
+                  statusEl.classList.add("text-glow");
+                  setTimeout(() => {
+                    statusEl.textContent = "";
+                  }, 2000);
+                }
+              }
+            } catch {
+              if (statusEl) statusEl.textContent = "Failed to update";
+            }
+          });
+        }
+
+        // Reset button
+        const resetBtn = document.getElementById("coach-reset-btn");
+        resetBtn?.addEventListener("click", async () => {
+          if (
+            !confirm(
+              "Reset your entire coaching setup? This deletes your profile, plans, workouts, and messages. You'll go through onboarding again.",
+            )
+          )
+            return;
+
+          const statusEl = document.getElementById("coach-reset-status");
+          try {
+            resetBtn.textContent = "Resetting...";
+            (resetBtn as HTMLButtonElement).disabled = true;
+
+            const r = await fetch("/api/coaching/reset", {
+              method: "DELETE",
+              credentials: "include",
+            });
+            if (r.ok) {
+              if (statusEl) {
+                statusEl.textContent =
+                  "Coaching reset. Redirecting to coach...";
+                statusEl.classList.add("text-glow");
+              }
+              setTimeout(() => {
+                window.location.href = "/app/coaching";
+              }, 1500);
+            } else {
+              if (statusEl) statusEl.textContent = "Failed to reset";
+              resetBtn.textContent = "Reset";
+              (resetBtn as HTMLButtonElement).disabled = false;
+            }
+          } catch {
+            if (statusEl) statusEl.textContent = "Network error";
+            resetBtn.textContent = "Reset";
+            (resetBtn as HTMLButtonElement).disabled = false;
+          }
+        });
+      } catch (err) {
+        console.error("Error loading coaching profile:", err);
+      }
+    }
+
+    function initSettings() {
+      const user = (window as any).__cadivUser;
+      const providers: string[] = (window as any).__cadivProviders ?? [];
+      if (!user) return;
+
+      // Load import jobs
+      loadImportJobs();
+
+      // Load preferences + coaching
+      loadPreferences();
+      loadCoachingProfile();
+
+      // Populate form fields
+      const fields: Record<string, string | null> = {
+        firstName: user.firstName,
+        lastName: user.lastName,
+        username: user.username,
+        email: user.email,
+        bio: user.bio,
+      };
+
+      for (const [key, value] of Object.entries(fields)) {
+        const el = document.getElementById(key) as
+          | HTMLInputElement
+          | HTMLTextAreaElement
+          | null;
+        if (el && value) el.value = value;
+      }
+
+      // Account info
+      const createdEl = document.getElementById("settings-created");
+      if (createdEl && user.createdAt) {
+        createdEl.textContent = new Date(user.createdAt).toLocaleDateString(
+          "en-US",
+          {
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          },
+        );
+      }
+
+      const uidEl = document.getElementById("settings-uid");
+      if (uidEl) uidEl.textContent = user.id;
+
+      // Connected accounts
+      const container = document.getElementById("connected-accounts");
+      if (container) {
+        if (providers.includes("strava")) {
+          container.innerHTML = `
+            <div class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3">
+              <div class="flex items-center gap-3">
+                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#fc4c02]/10 text-xs font-bold text-ember">S</div>
+                <div>
+                  <p class="text-sm font-semibold text-chalk">Strava</p>
+                  <p class="text-xs text-steel">Connected</p>
+                </div>
+              </div>
+              <span class="text-xs text-glow">Active</span>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `
+            <a href="/api/auth/strava" class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3 transition hover:border-ember">
+              <div>
+                <p class="text-sm font-semibold text-chalk">Connect Strava</p>
+                <p class="text-xs text-steel">Link your Strava account</p>
+              </div>
+              <span class="text-ember">→</span>
+            </a>
+          `;
+        }
+      }
+    }
+
+    // Form submission
+    document
+      .getElementById("settings-form")
+      ?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const statusEl = document.getElementById("settings-status");
+
+        const body: Record<string, string> = {};
+        const formData = new FormData(e.target as HTMLFormElement);
+        for (const [key, value] of formData.entries()) {
+          body[key] = value as string;
+        }
+
+        try {
+          if (statusEl) statusEl.textContent = "Saving...";
+
+          const res = await fetch("/api/user/settings", {
+            method: "PATCH",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            if (statusEl) {
+              statusEl.textContent = data.error || "Failed to save";
+              statusEl.classList.add("text-ember");
+              statusEl.classList.remove("text-glow");
+            }
+            return;
+          }
+
+          if (statusEl) {
+            statusEl.textContent = "Saved";
+            statusEl.classList.add("text-glow");
+            statusEl.classList.remove("text-ember");
+            setTimeout(() => {
+              statusEl.textContent = "";
+            }, 2000);
+          }
+
+          // Update global user data
+          (window as any).__cadivUser = data.user;
+        } catch {
+          if (statusEl) {
+            statusEl.textContent = "Network error";
+            statusEl.classList.add("text-ember");
+          }
+        }
+      });
+
+    // Cleanup polling on page leave
+    window.addEventListener("beforeunload", () => {
+      if (jobPollTimer) clearInterval(jobPollTimer);
+    });
+
+    // Wait for auth check
+    const observer = new MutationObserver(() => {
+      if ((window as any).__cadivUser) {
+        observer.disconnect();
+        initSettings();
+      }
+    });
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+    });
+
+    if ((window as any).__cadivUser) initSettings();
+  </script>
+</AppLayout>

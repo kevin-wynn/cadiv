@@ -1,0 +1,170 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Cadiv | Cycling, Reimagined">
+  <main class="cadiv-shell px-6 py-8 sm:px-10 lg:px-16 lg:py-12">
+    <div class="pointer-events-none absolute inset-0 -z-10">
+      <div class="absolute left-0 top-0 h-px w-full bg-[#1e1e1e]"></div>
+      <div class="absolute left-0 top-[180px] h-px w-full bg-[#141414]"></div>
+    </div>
+
+    <section class="cadiv-grid">
+      <div class="cadiv-panel cadiv-fade-up p-8 sm:p-12">
+        <p class="cadiv-pill text-steel">Cadiv.cc</p>
+
+        <h1
+          class="mt-6 font-display text-4xl leading-[1.05] text-chalk sm:text-5xl lg:text-6xl"
+        >
+          Data-rich rides.
+          <span class="mt-1 block text-steel">Precision-crafted training.</span>
+        </h1>
+
+        <p
+          class="mt-6 max-w-2xl text-base leading-relaxed text-steel sm:text-lg"
+        >
+          Cadiv merges performance telemetry, route intelligence, and focused
+          recovery signals in a design language made for cyclists who care about
+          detail.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-2.5">
+          <span class="cadiv-chip">Segment intelligence</span>
+          <span class="cadiv-chip">Route heatmaps</span>
+          <span class="cadiv-chip">Load & fatigue trends</span>
+          <span class="cadiv-chip">Block planning</span>
+        </div>
+
+        <div class="mt-10 grid gap-4 sm:grid-cols-3">
+          <article class="cadiv-kpi">
+            <p class="text-[0.68rem] uppercase tracking-[0.16em] text-steel">
+              Weekly volume
+            </p>
+            <p class="mt-2 font-display text-2xl text-chalk">312 km</p>
+          </article>
+          <article class="cadiv-kpi">
+            <p class="text-[0.68rem] uppercase tracking-[0.16em] text-steel">
+              Fitness trend
+            </p>
+            <p class="mt-2 font-display text-2xl text-glow">+6.8%</p>
+          </article>
+          <article class="cadiv-kpi">
+            <p class="text-[0.68rem] uppercase tracking-[0.16em] text-steel">
+              Readiness
+            </p>
+            <p class="mt-2 font-display text-2xl text-ember">Strong</p>
+          </article>
+        </div>
+      </div>
+
+      <aside class="cadiv-panel cadiv-fade-up-delay p-6 sm:p-8">
+        <h2 class="font-display text-2xl text-chalk">Connect your account</h2>
+        <p id="auth-status" class="mt-3 text-sm leading-relaxed text-steel">
+          Start by linking your data source. We currently support Strava OAuth
+          and provide Garmin integration guidance.
+        </p>
+
+        <p
+          id="auth-message"
+          class="mt-4 hidden border border-[#333333] bg-[#151515] px-3 py-2 text-xs text-slate-300"
+        >
+        </p>
+
+        <div class="mt-8 space-y-3">
+          <a href="/api/auth/strava" class="cadiv-cta cadiv-cta--strava group">
+            <span>
+              <span class="block font-semibold text-chalk"
+                >Continue with Strava</span
+              >
+              <span class="mt-1 block text-xs text-orange-100/80"
+                >OAuth2 connection</span
+              >
+            </span>
+            <span
+              class="text-lg text-ember transition group-hover:translate-x-1"
+              >→</span
+            >
+          </a>
+
+          <a href="/api/auth/garmin" class="cadiv-cta cadiv-cta--garmin group">
+            <span>
+              <span class="block font-semibold text-chalk"
+                >Explore Garmin connection</span
+              >
+              <span class="mt-1 block text-xs text-cyan-100/80"
+                >Current integration path details</span
+              >
+            </span>
+            <span class="text-lg text-glow transition group-hover:translate-x-1"
+              >→</span
+            >
+          </a>
+        </div>
+
+        <p class="mt-6 text-xs leading-relaxed text-steel">
+          By connecting an account, you agree to future Cadiv terms/privacy
+          documents (to be added in a later milestone).
+        </p>
+
+        <button
+          id="logout-btn"
+          type="button"
+          class="mt-5 hidden w-full rounded-[4px] border border-[#353535] bg-[#171717] px-4 py-3 text-sm font-semibold text-chalk transition hover:bg-[#202020]"
+        >
+          Log out
+        </button>
+      </aside>
+    </section>
+
+    <section
+      class="cadiv-photo-grid cadiv-fade-up-delay"
+      aria-label="Cadiv ride visual references"
+    >
+      <article class="cadiv-photo-card">
+        <img
+          src="/images/ride-pack-01.jpg"
+          alt="Cyclists riding together on an open road"
+          class="cadiv-photo"
+          loading="lazy"
+        />
+        <div class="cadiv-photo-meta">
+          <p class="text-[0.62rem] uppercase tracking-[0.18em] text-steel">
+            Cadiv Visual 01
+          </p>
+        </div>
+      </article>
+
+      <article class="cadiv-photo-card">
+        <img
+          src="/images/ride-pack-02.jpg"
+          alt="Cyclist descending a mountain curve"
+          class="cadiv-photo"
+          loading="lazy"
+        />
+        <div class="cadiv-photo-meta">
+          <p class="text-[0.62rem] uppercase tracking-[0.18em] text-steel">
+            Cadiv Visual 02
+          </p>
+        </div>
+      </article>
+
+      <article class="cadiv-photo-card">
+        <img
+          src="/images/ride-pack-03.jpg"
+          alt="Road cyclists riding as a group"
+          class="cadiv-photo"
+          loading="lazy"
+        />
+        <div class="cadiv-photo-meta">
+          <p class="text-[0.62rem] uppercase tracking-[0.18em] text-steel">
+            Cadiv Visual 03
+          </p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    import "../scripts/auth";
+  </script>
+</BaseLayout>

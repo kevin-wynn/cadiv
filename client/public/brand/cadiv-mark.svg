@@ -1,0 +1,15 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1024" height="1024" rx="96" fill="#090909"/>
+  <rect x="80" y="80" width="864" height="864" rx="72" stroke="#252525" stroke-width="16"/>
+
+  <!-- Primary C mark -->
+  <path
+    d="M781 275C724 208 631 167 527 167C343 167 194 316 194 500C194 684 343 833 527 833C631 833 724 792 781 725"
+    stroke="#F3F3F3"
+    stroke-width="84"
+    stroke-linecap="square"
+  />
+
+  <!-- Single pace accent -->
+  <path d="M676 500H804" stroke="#FF4D1F" stroke-width="26" stroke-linecap="square"/>
+</svg>

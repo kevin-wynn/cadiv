@@ -1,0 +1,705 @@
+---
+import TrainingPage from "../../components/training/TrainingPage";
+import AppLayout from "../../layouts/AppLayout.astro";
+---
+
+<AppLayout title="Cadiv | Training">
+  <TrainingPage client:only="react" />
+
+  <style is:global>
+    /* ════════════════════════════════════════════════════════════
+       TRAINING PAGE — GLOBAL STYLES
+       ════════════════════════════════════════════════════════════ */
+
+    .trn-page {
+      max-width: 100%;
+    }
+
+    /* ── Loading / Empty ── */
+    .trn-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 0;
+    }
+    .trn-spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #2a2a2a;
+      border-top-color: #6ee6ff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    .trn-empty {
+      text-align: center;
+      padding: 6rem 0;
+      color: #888;
+      font-size: 0.85rem;
+    }
+    .trn-empty-link {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #6ee6ff;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── Header ── */
+    .trn-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .trn-page-title {
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #f3f3f3;
+    }
+    .trn-page-sub {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 0.15rem;
+    }
+    .trn-back-link {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #888;
+      transition: color 0.15s;
+    }
+    .trn-back-link:hover {
+      color: #f3f3f3;
+    }
+
+    /* ═══ SECTION TITLE ═══ */
+    .trn-sec-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #777;
+      margin-bottom: 0.6rem;
+    }
+    .trn-sec-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .trn-sec-icon svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2;
+    }
+    .trn-section {
+      margin-top: 1.5rem;
+    }
+
+    /* ═══ RIDER LEVEL HERO ═══ */
+    .trn-level-hero {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      border: 1px solid #1e1e1e;
+      border-radius: 4px;
+      background: #111;
+      padding: 1.5rem 2rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 767px) {
+      .trn-level-hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.25rem;
+      }
+    }
+    .trn-level-ring-wrap {
+      position: relative;
+      flex-shrink: 0;
+      width: 160px;
+      height: 160px;
+    }
+    .trn-level-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .trn-level-ring-inner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .trn-level-number {
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: #f3f3f3;
+      line-height: 1;
+    }
+    .trn-level-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #777;
+      margin-top: 2px;
+    }
+    .trn-level-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .trn-level-badge {
+      display: inline-flex;
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 12px;
+      border: 1px solid;
+      border-radius: 2px;
+    }
+    .trn-level-tag {
+      font-size: 0.82rem;
+      color: #999;
+      margin-top: 0.4rem;
+    }
+
+    /* XP bar */
+    .trn-xp-bar-wrap {
+      margin-top: 0.75rem;
+    }
+    .trn-xp-bar-track {
+      height: 6px;
+      background: #1a1a1a;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .trn-xp-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.8s ease;
+    }
+    .trn-xp-bar-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.3rem;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #888;
+    }
+
+    /* Levels link */
+    .trn-levels-link {
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      transition: opacity 0.15s;
+    }
+    .trn-levels-link:hover {
+      opacity: 0.7;
+    }
+
+    /* Level requirements */
+    .trn-level-reqs {
+      margin-top: 1rem;
+    }
+    .trn-level-reqs-title {
+      font-size: 0.75rem;
+      color: #999;
+      margin-bottom: 0.6rem;
+    }
+    .trn-level-reqs-title strong {
+      font-weight: 700;
+    }
+    .trn-level-reqs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.5rem;
+    }
+    .trn-req {
+      background: #0a0a0a;
+      border: 1px solid #1a1a1a;
+      border-radius: 3px;
+      padding: 0.5rem 0.6rem;
+    }
+    .trn-req--met {
+      border-color: #1a3a1a;
+      background: #0a120a;
+    }
+    .trn-req-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.3rem;
+    }
+    .trn-req-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #999;
+    }
+    .trn-req-check {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #4ade80;
+    }
+    .trn-req-target {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #888;
+    }
+    .trn-req-bar {
+      height: 3px;
+      background: #1a1a1a;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .trn-req-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s ease;
+    }
+    .trn-req-current {
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #ccc;
+      margin-top: 0.2rem;
+      display: block;
+    }
+
+    /* ═══ PMC ROW ═══ */
+    .trn-pmc-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .trn-pmc-row {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    .trn-pmc-card {
+      border: 1px solid #1e1e1e;
+      border-radius: 4px;
+      background: #111;
+      padding: 1rem;
+      text-align: center;
+      position: relative;
+    }
+    .trn-pmc-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+    }
+    .trn-pmc-sub-label {
+      font-size: 0.6rem;
+      color: #666;
+      letter-spacing: 0.06em;
+    }
+    .trn-pmc-big {
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+      line-height: 1;
+    }
+    .trn-pmc-unit {
+      font-size: 0.6rem;
+      color: #777;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      display: block;
+      margin-top: 0.15rem;
+    }
+    .trn-pmc-trend {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: capitalize;
+      margin-top: 0.3rem;
+    }
+    .trn-pmc-status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .trn-pmc-status-text {
+      font-size: 0.65rem;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    /* ═══ CHARTS ═══ */
+    .trn-chart-container {
+      border: 1px solid #1e1e1e;
+      border-radius: 4px;
+      background: #111;
+      padding: 1rem;
+    }
+    .trn-chart-legend {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 0.5rem;
+    }
+    .trn-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      color: #888;
+    }
+    .trn-legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* ═══ WEEKLY PROGRESSION ═══ */
+    .trn-week-grid {
+      display: flex;
+      gap: 3px;
+      border: 1px solid #1e1e1e;
+      border-radius: 4px;
+      background: #111;
+      padding: 1rem;
+      height: 200px;
+      align-items: flex-end;
+    }
+    .trn-week-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .trn-week-bars {
+      display: flex;
+      gap: 2px;
+      width: 100%;
+      align-items: flex-end;
+      flex: 1;
+    }
+    .trn-week-bar {
+      flex: 1;
+      border-radius: 2px 2px 0 0;
+      min-height: 2px;
+      transition: height 0.4s ease;
+    }
+    .trn-week-meta {
+      margin-top: 6px;
+      text-align: center;
+    }
+    .trn-week-label {
+      display: block;
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: #888;
+    }
+    .trn-week-rides {
+      display: block;
+      font-size: 0.55rem;
+      color: #777;
+    }
+
+    /* ═══ TWO-COLUMN ═══ */
+    .trn-two-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      .trn-two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.25rem;
+        align-items: start;
+      }
+    }
+
+    /* ═══ ZONE DISTRIBUTION ═══ */
+    .trn-zone-list {
+      border: 1px solid #1e1e1e;
+      border-radius: 4px;
+      background: #111;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .trn-zone-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .trn-zone-label {
+      width: 70px;
+      text-align: right;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #999;
+    }
+    .trn-zone-bar-track {
+      flex: 1;
+      height: 10px;
+      background: #1a1a1a;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .trn-zone-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s ease;
+    }
+    .trn-zone-pct {
+      width: 36px;
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .trn-zone-footnote {
+      font-size: 0.65rem;
+      color: #777;
+      margin-top: 0.3rem;
+    }
+
+    /* ═══ STRIP (THIS WEEK) ═══ */
+    .trn-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: #1a1a1a;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .trn-strip {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+    .trn-strip-cell {
+      background: #111;
+      padding: 0.65rem 0.75rem;
+    }
+    .trn-strip-label {
+      font-size: 0.6rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+    }
+    .trn-strip-value {
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f3f3f3;
+      margin-top: 0.15rem;
+    }
+
+    /* ═══ METRICS GRID ═══ */
+    .trn-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: #1a1a1a;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .trn-metrics-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    @media (min-width: 1024px) {
+      .trn-metrics-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+    .trn-metric-cell {
+      background: #111;
+      padding: 0.75rem 0.85rem;
+    }
+    .trn-metric-label {
+      font-size: 0.6rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+    }
+    .trn-metric-value {
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 0.2rem;
+      line-height: 1.2;
+    }
+    .trn-metric-unit {
+      font-family: "Manrope", system-ui, sans-serif;
+      font-size: 0.6rem;
+      font-weight: 500;
+      color: #777;
+      margin-left: 2px;
+    }
+
+    /* ═══ ALL-TIME RECORDS ═══ */
+    .trn-records-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      .trn-records-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    @media (min-width: 1024px) {
+      .trn-records-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+    .trn-record-card {
+      border: 1px solid #1e1e1e;
+      border-radius: 4px;
+      background: #111;
+      padding: 1rem;
+      text-align: center;
+    }
+    .trn-record-icon {
+      font-size: 1.2rem;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+    .trn-record-label {
+      font-size: 0.6rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+    }
+    .trn-record-value {
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #f3f3f3;
+      margin-top: 0.2rem;
+      line-height: 1.2;
+    }
+    .trn-record-unit {
+      font-family: "Manrope", system-ui, sans-serif;
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: #777;
+      margin-left: 2px;
+    }
+
+    /* ═══ INSIGHTS & RECOMMENDATIONS ═══ */
+    .trn-insight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .trn-rec-card {
+      border: 1px solid #1e1e1e;
+      border-radius: 4px;
+      background: #111;
+      padding: 0.75rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+      transition: border-color 0.15s;
+    }
+    .trn-rec-card:hover {
+      border-color: #2a2a2a;
+    }
+    .trn-rec-icon {
+      font-size: 0.9rem;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+    .trn-rec-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e0e0e0;
+      line-height: 1.3;
+    }
+    .trn-rec-body {
+      font-size: 0.72rem;
+      color: #999;
+      line-height: 1.55;
+      margin-top: 0.2rem;
+    }
+    .trn-insight-card {
+      border: 1px solid #1e1e1e;
+      border-radius: 4px;
+      background: #111;
+      padding: 0.75rem 0.85rem;
+      border-left: 2px solid #2a2a2a;
+      transition: border-color 0.15s;
+    }
+    .trn-insight-card:hover {
+      border-color: #2a2a2a;
+      border-left-color: #444;
+    }
+    .trn-insight-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #e0e0e0;
+      line-height: 1.3;
+    }
+    .trn-insight-body {
+      font-size: 0.72rem;
+      color: #999;
+      line-height: 1.55;
+      margin-top: 0.2rem;
+    }
+    .trn-insight-footer {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
+    .trn-insight-cat {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #666;
+      border: 1px solid #222;
+      border-radius: 2px;
+      padding: 1px 5px;
+      background: #0a0a0a;
+    }
+    .trn-insight-metric {
+      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #6ee6ff;
+    }
+  </style>
+</AppLayout>

@@ -1,0 +1,389 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String?  @unique
+  username  String?  @unique
+  firstName String?
+  lastName  String?
+  avatarUrl String?
+  bio       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  auths            Auth[]
+  stravaActivities StravaActivity[]
+  importJobs       ImportJob[]
+  coachingPlans    CoachingPlan[]
+  coachingGoals    CoachingGoal[]
+  coachMessages    CoachMessage[]
+  coachingProfile  CoachingProfile?
+  preferences      UserPreferences?
+
+  @@map("users")
+}
+
+model StravaActivity {
+  id         String  @id @default(uuid())
+  userId     String
+  stravaId   BigInt
+  uploadId   BigInt?
+  externalId String?
+  athleteId  BigInt
+
+  name               String
+  description        String?
+  distance           Float // meters
+  movingTime         Int // seconds
+  elapsedTime        Int // seconds
+  totalElevationGain Float // meters
+  elevHigh           Float?
+  elevLow            Float?
+
+  type        String // legacy ActivityType (Ride, Run, etc.)
+  sportType   String // SportType enum (MountainBikeRide, GravelRide, etc.)
+  workoutType Int?
+
+  startDate      DateTime
+  startDateLocal DateTime
+  timezone       String?
+  utcOffset      Int?
+
+  startLatlng Float[] // [lat, lng]
+  endLatlng   Float[] // [lat, lng]
+
+  achievementCount Int @default(0)
+  kudosCount       Int @default(0)
+  commentCount     Int @default(0)
+  athleteCount     Int @default(1)
+  photoCount       Int @default(0)
+  totalPhotoCount  Int @default(0)
+
+  mapId              String?
+  mapSummaryPolyline String?
+  mapPolyline        String?
+
+  trainer Boolean @default(false)
+  commute Boolean @default(false)
+  manual  Boolean @default(false)
+  private Boolean @default(false)
+  flagged Boolean @default(false)
+
+  gearId     String?
+  deviceName String?
+
+  averageSpeed Float? // m/s
+  maxSpeed     Float? // m/s
+
+  averageCadence   Float?
+  averageHeartrate Float?
+  maxHeartrate     Float?
+  hasHeartrate     Boolean @default(false)
+  averageTemp      Float?
+
+  averageWatts         Float?
+  maxWatts             Int?
+  weightedAverageWatts Int?
+  kilojoules           Float?
+  deviceWatts          Boolean @default(false)
+
+  calories    Float?
+  sufferScore Float?
+  prCount     Int    @default(0)
+
+  rawJson Json? // full API response for fields we don't have columns for
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, stravaId])
+  @@index([userId, startDate])
+  @@index([userId, sportType])
+  @@map("strava_activities")
+}
+
+model ImportJob {
+  id       String @id @default(uuid())
+  userId   String
+  provider String // "strava"
+  status   String // "pending" | "running" | "completed" | "failed"
+
+  totalCount    Int? // total activities found
+  importedCount Int     @default(0)
+  failedCount   Int     @default(0)
+  error         String?
+
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, provider])
+  @@map("import_jobs")
+}
+
+model Auth {
+  id           String   @id @default(uuid())
+  userId       String
+  provider     String
+  providerId   String
+  accessToken  String?
+  refreshToken String?
+  expiresAt    Int?
+  scope        String?
+  tokenType    String?
+  athleteJson  Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerId])
+  @@map("auths")
+}
+
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], name: "IDX_session_expire")
+  @@map("session")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// COACHING
+// ═══════════════════════════════════════════════════════════════
+
+model CoachingPlan {
+  id     String @id @default(uuid())
+  userId String
+
+  name        String // "Base Building Phase", "FTP Builder", etc.
+  phase       String // "base" | "build" | "peak" | "recovery" | "maintenance"
+  levelTarget Int // rider level this plan targets (1-15)
+  weekCount   Int // how many weeks this plan spans
+  weekCurrent Int    @default(1) // current week in the plan
+  status      String @default("active") // "active" | "completed" | "paused" | "abandoned"
+
+  weeklyHoursTarget Float // prescribed hours per week
+  weeklyTssTarget   Int // prescribed TSS per week
+  ftpTarget         Int? // FTP goal for end of plan
+  distanceGoalMiles Float? // distance goal for end of plan
+
+  summary     String // coach's description of the plan and what it'll achieve
+  methodology String // training philosophy: "polarized" | "sweetspot" | "pyramidal"
+
+  startDate   DateTime
+  endDate     DateTime
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workouts CoachingWorkout[]
+
+  @@index([userId, status])
+  @@map("coaching_plans")
+}
+
+model CoachingWorkout {
+  id     String @id @default(uuid())
+  planId String
+  userId String
+
+  dayOfWeek  Int // 0=Mon, 6=Sun
+  weekNumber Int // which week in the plan
+  date       DateTime // scheduled date
+
+  title       String // "Sweet Spot Intervals", "Recovery Spin", "Long Endurance Ride"
+  description String // detailed instructions from the coach
+  type        String // "endurance" | "sweetspot" | "threshold" | "vo2max" | "recovery" | "rest" | "race"
+
+  durationMin     Int // prescribed duration in minutes
+  tssTarget       Int? // expected TSS
+  intensityLow    Float? // lower IF bound (e.g. 0.65)
+  intensityHigh   Float? // upper IF bound (e.g. 0.75)
+  powerTargetLow  Int? // lower watts target
+  powerTargetHigh Int? // upper watts target
+
+  intervals Json? // structured intervals: [{duration, power, rest, reps}]
+
+  status     String  @default("scheduled") // "scheduled" | "completed" | "skipped" | "modified"
+  activityId String? // linked strava activity if completed
+  actualTss  Int? // actual TSS from the linked ride
+  coachNote  String? // post-ride feedback from the coach
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  plan CoachingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@index([planId, weekNumber])
+  @@map("coaching_workouts")
+}
+
+model CoachingGoal {
+  id     String @id @default(uuid())
+  userId String
+
+  type      String // "ftp" | "distance" | "event" | "weight" | "level" | "consistency" | "endurance"
+  title     String // "Hit 250w FTP by March"
+  target    String // "250" (interpreted based on type)
+  unit      String // "watts" | "miles" | "kg" | "level" | "%" | "hours"
+  deadline  DateTime?
+  current   String? // current value, updated periodically
+  status    String    @default("active") // "active" | "achieved" | "abandoned"
+  coachTake String? // coach's opinion on the goal
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  achievedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@map("coaching_goals")
+}
+
+model CoachMessage {
+  id     String @id @default(uuid())
+  userId String
+
+  type  String // "daily_briefing" | "post_ride" | "rest_day" | "milestone" | "kick_in_the_ass" | "plan_update" | "weekly_review"
+  title String // "Morning Briefing" | "Nice Ride, Now Recover" | "Get Off Your Ass"
+  body  String // the actual coach message with personality
+  mood  String // "fired_up" | "proud" | "tough_love" | "chill" | "serious" | "celebratory"
+
+  relatedWorkoutId  String? // if this is about a specific workout
+  relatedActivityId String? // if this is about a specific ride
+
+  read Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, read])
+  @@map("coach_messages")
+}
+
+model CoachingProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+
+  // Coach personality
+  personality String @default("balanced") // "chill" | "balanced" | "tough_love" | "drill_sergeant" | "science_nerd"
+
+  // Training goal
+  primaryGoal     String  @default("general_fitness") // "weight_loss" | "general_fitness" | "ftp_building" | "endurance" | "racing" | "gran_fondo" | "just_ride"
+  goalDescription String? // free-text user input: "I want to lose 20lbs" or "Prepare for a century ride in June"
+
+  // Availability
+  weeklyHoursAvailable Float   @default(5) // how many hours per week they can train
+  preferredDays        Int[]   @default([1, 2, 3, 4, 5]) // 0=Mon..6=Sun, which days they prefer to ride
+  hasTrainer           Boolean @default(false) // indoor trainer available
+
+  // Rider context
+  ageBracket          String  @default("30-40") // "under_25" | "25-30" | "30-40" | "40-50" | "50-60" | "60_plus"
+  experienceLevel     String  @default("intermediate") // "beginner" | "intermediate" | "experienced" | "racer"
+  hasPowerMeter       Boolean @default(false)
+  hasHeartRateMonitor Boolean @default(true)
+  weight              Float? // kg, optional — for weight loss tracking
+
+  // Preferences
+  coachName       String  @default("Coach Cadiv") // customizable coach name
+  notificationsOn Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("coaching_profiles")
+}
+
+model UserPreferences {
+  id     String @id @default(uuid())
+  userId String @unique
+
+  // Display
+  units      String  @default("imperial") // "imperial" | "metric"
+  dateFormat String  @default("mdy") // "mdy" | "dmy" | "ymd"
+  darkMode   Boolean @default(true) // future: light mode toggle
+
+  // Privacy
+  profilePublic    Boolean @default(true) // show profile to other users
+  activitiesPublic Boolean @default(true) // show activities in feed
+  showAge          Boolean @default(false)
+  showWeight       Boolean @default(false)
+
+  // Feed & notifications
+  showInsightsInFeed Boolean @default(true) // show Cadiv Analysis on feed cards
+  emailNotifications Boolean @default(false)
+
+  // Weather
+  zipCode String? // zip/postal code for local weather forecasts
+
+  // Coaching
+  coachingEnabled Boolean @default(true) // master toggle for coaching features
+  showCoachOnDash Boolean @default(true) // show coach status on dashboard
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WEATHER
+// ═══════════════════════════════════════════════════════════════
+
+model WeatherCache {
+  id String @id @default(uuid())
+
+  lat  Float // latitude rounded to 2 decimal places for cache key
+  lng  Float // longitude rounded to 2 decimal places for cache key
+  date DateTime @db.Date // the calendar date this weather is for
+
+  tempHigh      Float // °C
+  tempLow       Float // °C
+  tempMean      Float // °C
+  apparentHigh  Float // feels-like °C
+  apparentLow   Float // feels-like °C
+  weatherCode   Int // WMO weather code
+  precipSum     Float // mm
+  precipProb    Int // max precipitation probability %
+  windSpeedMax  Float // km/h
+  windGustMax   Float // km/h
+  windDirection Int // dominant wind direction degrees
+  humidity      Int // mean relative humidity %
+  uvIndexMax    Float // UV index
+  sunrise       String? // HH:MM
+  sunset        String? // HH:MM
+
+  isForecast Boolean @default(false) // true = forecast data (may change), false = historical
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([lat, lng, date])
+  @@index([date])
+  @@map("weather_cache")
+}
