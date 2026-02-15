@@ -51,6 +51,7 @@ interface MessageView {
   mood: string;
   read: boolean;
   createdAt: string;
+  technique: string | null;
 }
 
 interface GoalView {
@@ -83,6 +84,12 @@ interface CoachStatus {
   subtext: string;
 }
 
+interface StreakView {
+  current: number;
+  longest: number;
+  lastRideDate: string | null;
+}
+
 interface CoachingProfile {
   personality: string;
   primaryGoal: string;
@@ -96,6 +103,8 @@ interface CoachingProfile {
   hasHeartRateMonitor: boolean;
   weight: number | null;
   coachName: string;
+  currentStreak: number;
+  longestStreak: number;
 }
 
 interface CoachDashboard {
@@ -108,6 +117,7 @@ interface CoachDashboard {
   coachStatus: CoachStatus;
   coachingProfile: CoachingProfile;
   hasProfile: boolean;
+  streak: StreakView;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -166,6 +176,79 @@ const WORKOUT_COLORS: Record<string, { color: string; bg: string }> = {
 };
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+const TECHNIQUE_LABELS: Record<string, { label: string; color: string }> = {
+  "4C": { label: "4C Framework", color: "#6ee6ff" },
+  "4S": { label: "4S Method", color: "#4ade80" },
+  MI: { label: "Motivational Interviewing", color: "#c060ff" },
+  feed_forward: { label: "Feed Forward", color: "#f0a050" },
+  GROW: { label: "GROW Model", color: "#6ee6ff" },
+  SFBC: { label: "Solution-Focused", color: "#4ade80" },
+  AI_4D: { label: "Appreciative Inquiry", color: "#ff4d1f" },
+  SDT: { label: "Self-Determination", color: "#c060ff" },
+  nudge: { label: "Nudge", color: "#f0a050" },
+  CBT: { label: "Cognitive Reframe", color: "#ff6b6b" },
+  PERMA: { label: "Positive Psych", color: "#4ade80" },
+};
+
+// ═══════════════════════════════════════════════════════════════
+// STREAK BADGE
+// ═══════════════════════════════════════════════════════════════
+
+function StreakBadge({ streak }: { streak: StreakView }) {
+  return (
+    <div className="border border-[#1e1e1e] rounded bg-[#111] p-4">
+      <h3 className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#999] mb-3">
+        🔥 Ride Streak
+      </h3>
+      <div className="flex items-center gap-6">
+        <div className="text-center">
+          <p
+            className="font-display text-2xl font-bold"
+            style={{
+              color:
+                streak.current >= 7
+                  ? "#4ade80"
+                  : streak.current >= 3
+                    ? "#f0a050"
+                    : streak.current > 0
+                      ? "#6ee6ff"
+                      : "#555",
+            }}
+          >
+            {streak.current}
+          </p>
+          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-[#888] mt-0.5">
+            Current
+          </p>
+        </div>
+        <div className="h-8 w-px bg-[#1e1e1e]" />
+        <div className="text-center">
+          <p className="font-display text-2xl font-bold text-chalk">
+            {streak.longest}
+          </p>
+          <p className="text-[0.6rem] font-semibold uppercase tracking-[0.1em] text-[#888] mt-0.5">
+            Best
+          </p>
+        </div>
+        <div className="h-8 w-px bg-[#1e1e1e]" />
+        <div className="flex-1 min-w-0">
+          <p className="text-[0.72rem] text-[#bbb]">
+            {streak.current >= 14
+              ? "Legendary consistency. You're in rare territory."
+              : streak.current >= 7
+                ? "One week strong. The compound interest is real."
+                : streak.current >= 3
+                  ? "Streak alive. Keep it going."
+                  : streak.current > 0
+                    ? "It begins. Ride tomorrow to keep it going."
+                    : "Ride today to start your streak."}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // ═══════════════════════════════════════════════════════════════
 // COACH STATUS HERO
@@ -640,6 +723,24 @@ function CoachMessages({
               <p className="text-[0.78rem] text-[#bbb] leading-relaxed whitespace-pre-line">
                 {msg.body}
               </p>
+              {msg.technique && TECHNIQUE_LABELS[msg.technique] && (
+                <div className="mt-2.5 pt-2 border-t border-[#1a1a1a] flex items-center gap-2">
+                  <span
+                    className="text-[0.65rem] font-bold uppercase tracking-[0.1em] px-2 py-1 rounded"
+                    style={{
+                      color: TECHNIQUE_LABELS[msg.technique].color,
+                      borderColor: TECHNIQUE_LABELS[msg.technique].color + "40",
+                      background: TECHNIQUE_LABELS[msg.technique].color + "15",
+                      border: `1px solid ${TECHNIQUE_LABELS[msg.technique].color}40`,
+                    }}
+                  >
+                    {TECHNIQUE_LABELS[msg.technique].label}
+                  </span>
+                  <span className="text-[0.6rem] text-[#555] italic">
+                    coaching technique
+                  </span>
+                </div>
+              )}
             </div>
           );
         })}
@@ -1499,6 +1600,7 @@ export default function CoachingPage() {
 
           {/* RIGHT — Sidebar */}
           <div className="space-y-4 mt-4 md:mt-0 md:sticky md:top-6">
+            <StreakBadge streak={data.streak} />
             {data.plan && <PlanSummaryCard plan={data.plan} />}
             <UpcomingWorkouts workouts={data.upcomingWorkouts} />
             <GoalsSection goals={data.goals} />

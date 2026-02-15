@@ -1,5 +1,6 @@
 export interface Activity {
   id: string;
+  sources?: ("strava" | "whoop")[];
   name: string;
   sportType: string;
   distance: number;
@@ -18,6 +19,22 @@ export interface Activity {
   mapSummaryPolyline?: string;
   trainer: boolean;
   cadivInsight?: { text: string; type: "positive" | "neutral" | "improvement" };
+  // Whoop data (present on merged or whoop-only entries)
+  strain?: number | null;
+  scoreState?: string | null;
+  whoopHeartrate?: number | null;
+  whoopMaxHeartrate?: number | null;
+  whoopKilojoules?: number | null;
+  whoopDistance?: number | null;
+  whoopElevation?: number | null;
+  zoneDurations?: {
+    zone0: number;
+    zone1: number;
+    zone2: number;
+    zone3: number;
+    zone4: number;
+    zone5: number;
+  } | null;
 }
 
 export interface FeedResponse {

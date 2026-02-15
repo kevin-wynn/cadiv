@@ -694,10 +694,28 @@ interface ActivityWithContext {
   achievementCount: number;
 }
 
+// ---- Personality voice helper ----
+// Returns the text variant matching the user's selected coach personality.
+// Falls back to "balanced" if personality is unknown or key is missing.
+type PersonalityKey =
+  | "chill"
+  | "balanced"
+  | "tough_love"
+  | "drill_sergeant"
+  | "science_nerd";
+
+function voiced(
+  personality: string,
+  variants: Record<PersonalityKey, string>,
+): string {
+  return variants[personality as PersonalityKey] ?? variants.balanced;
+}
+
 export function computeActivityInsights(
   activity: ActivityWithContext,
   recentActivities: ActivityWithContext[],
   ftp: number | null,
+  personality: string = "balanced",
 ): ActivityInsight[] {
   const insights: ActivityInsight[] = [];
   const hours = activity.movingTime / 3600;
@@ -718,7 +736,13 @@ export function computeActivityInsights(
         id: "zone-recovery",
         type: "neutral",
         title: "Recovery ride",
-        body: `IF of ${intensityFactor.toFixed(2)} — this was a true recovery effort. Good for active rest between hard sessions.`,
+        body: voiced(personality, {
+          chill: `IF ${intensityFactor.toFixed(2)} — nice and easy, exactly what you needed. Recovery rides like this are underrated.`,
+          balanced: `IF of ${intensityFactor.toFixed(2)} — this was a true recovery effort. Good for active rest between hard sessions.`,
+          tough_love: `IF ${intensityFactor.toFixed(2)} — you kept it honest and easy. That takes discipline. Don't let anyone tell you recovery rides are wasted time.`,
+          drill_sergeant: `IF ${intensityFactor.toFixed(2)} — recovery zone. You followed orders and kept the intensity down. Good. That's how you come back stronger tomorrow.`,
+          science_nerd: `IF ${intensityFactor.toFixed(2)} — well below the 0.55 threshold, placing this firmly in Zone 1 recovery. Active recovery promotes parasympathetic tone and glycogen resynthesis without adding training stress.`,
+        }),
         metric: `IF ${intensityFactor.toFixed(2)}`,
       });
     } else if (intensityFactor >= 0.55 && intensityFactor < 0.75) {
@@ -726,7 +750,13 @@ export function computeActivityInsights(
         id: "zone-endurance",
         type: "positive",
         title: "Endurance zone",
-        body: `IF ${intensityFactor.toFixed(2)} — solidly in Zone 2. This is where aerobic base is built. The foundation of cycling fitness.`,
+        body: voiced(personality, {
+          chill: `IF ${intensityFactor.toFixed(2)} — right in the Zone 2 sweet spot. This is the chill base-building stuff that makes everything else easier over time.`,
+          balanced: `IF ${intensityFactor.toFixed(2)} — solidly in Zone 2. This is where aerobic base is built. The foundation of cycling fitness.`,
+          tough_love: `IF ${intensityFactor.toFixed(2)} — Zone 2 work. Not glamorous, not flashy, but this is where real fitness is forged. Keep stacking these.`,
+          drill_sergeant: `IF ${intensityFactor.toFixed(2)} — Zone 2, the engine room. Every hour here adds bricks to your aerobic foundation. No shortcuts, just work.`,
+          science_nerd: `IF ${intensityFactor.toFixed(2)} — squarely in the Zone 2 aerobic development range (0.55–0.75). This intensity maximizes mitochondrial biogenesis and fat oxidation while keeping lactate below turnpoint. The foundation of endurance adaptation.`,
+        }),
         metric: `IF ${intensityFactor.toFixed(2)}`,
       });
     } else if (intensityFactor >= 0.75 && intensityFactor < 0.9) {
@@ -734,7 +764,13 @@ export function computeActivityInsights(
         id: "zone-tempo",
         type: "neutral",
         title: "Tempo/threshold effort",
-        body: `IF ${intensityFactor.toFixed(2)} — moderate-high intensity. Effective for threshold development but taxing on recovery. Limit these to 2-3× per week.`,
+        body: voiced(personality, {
+          chill: `IF ${intensityFactor.toFixed(2)} — that was a solid push. These tempo efforts are great but they take a toll, so don't overdo them. Maybe 2-3 times a week max.`,
+          balanced: `IF ${intensityFactor.toFixed(2)} — moderate-high intensity. Effective for threshold development but taxing on recovery. Limit these to 2-3× per week.`,
+          tough_love: `IF ${intensityFactor.toFixed(2)} — you were working. Tempo and threshold efforts like this build your ceiling, but they also dig a hole. Cap it at 2-3 per week or you'll burn out.`,
+          drill_sergeant: `IF ${intensityFactor.toFixed(2)} — tempo/threshold zone. This is where races are won. But exceed 2-3 sessions per week and you're writing checks your recovery can't cash.`,
+          science_nerd: `IF ${intensityFactor.toFixed(2)} — this falls in the tempo-to-threshold range (0.75–0.90), stimulating lactate clearance capacity and muscular endurance. Per Seiler's polarized model, limit these "grey zone" efforts to 2-3×/week to avoid chronic glycogen depletion.`,
+        }),
         metric: `IF ${intensityFactor.toFixed(2)}`,
       });
     } else if (intensityFactor >= 0.9) {
@@ -742,7 +778,13 @@ export function computeActivityInsights(
         id: "zone-hard",
         type: "positive",
         title: "High-intensity effort",
-        body: `IF ${intensityFactor.toFixed(2)} — this was a hard effort. Ensure 48h+ recovery before your next intensity session.`,
+        body: voiced(personality, {
+          chill: `IF ${intensityFactor.toFixed(2)} — whoa, you went hard. Respect. Make sure you take it easy for a couple days after this one.`,
+          balanced: `IF ${intensityFactor.toFixed(2)} — this was a hard effort. Ensure 48h+ recovery before your next intensity session.`,
+          tough_love: `IF ${intensityFactor.toFixed(2)} — that was a proper hard effort. Now earn that work by recovering properly. No intensity for at least 48 hours.`,
+          drill_sergeant: `IF ${intensityFactor.toFixed(2)} — maximum effort zone. Outstanding output. Recovery protocol is non-negotiable: 48h+ before any more intensity. That's an order.`,
+          science_nerd: `IF ${intensityFactor.toFixed(2)} — above the 0.90 threshold indicating near-VO2max or supramaximal effort. This stimulus drives central cardiovascular adaptations but requires 48-72h for neuromuscular and glycogen recovery before the next high-intensity session.`,
+        }),
         metric: `IF ${intensityFactor.toFixed(2)}`,
       });
     }
@@ -753,7 +795,13 @@ export function computeActivityInsights(
         id: "tss-high",
         type: "improvement",
         title: "Very high training load",
-        body: `Estimated TSS of ${Math.round(tss)} — this ride created significant fatigue. Plan easy days following big efforts like this.`,
+        body: voiced(personality, {
+          chill: `~${Math.round(tss)} TSS — big day. Your body's going to need some serious couch time after this one. Easy days ahead, friend.`,
+          balanced: `Estimated TSS of ${Math.round(tss)} — this ride created significant fatigue. Plan easy days following big efforts like this.`,
+          tough_love: `${Math.round(tss)} TSS — that's a massive load. I respect the effort, but if you don't follow this with easy days you're asking for trouble.`,
+          drill_sergeant: `${Math.round(tss)} TSS — extreme training load. Mandatory recovery period follows. Easy spin or full rest for the next 48-72h. No exceptions.`,
+          science_nerd: `Estimated TSS of ${Math.round(tss)} — exceeding the 150 TSS threshold significantly elevates acute training load (ATL). Expect 48-72h of supercompensation delay. Successive high-TSS days without recovery risk non-functional overreaching.`,
+        }),
         metric: `${Math.round(tss)} TSS`,
       });
     } else if (tss > 0) {
@@ -761,7 +809,13 @@ export function computeActivityInsights(
         id: "tss-value",
         type: "neutral",
         title: "Training stress",
-        body: `Estimated ${Math.round(tss)} TSS for this ride.`,
+        body: voiced(personality, {
+          chill: `About ${Math.round(tss)} TSS for this ride. Solid contribution to the week.`,
+          balanced: `Estimated ${Math.round(tss)} TSS for this ride.`,
+          tough_love: `${Math.round(tss)} TSS logged. Every point counts.`,
+          drill_sergeant: `${Math.round(tss)} TSS — noted and tracked.`,
+          science_nerd: `Estimated ${Math.round(tss)} TSS (Training Stress Score = duration × IF² × 100). This factors into your chronic training load calculations.`,
+        }),
         metric: `${Math.round(tss)} TSS`,
       });
     }
@@ -785,7 +839,13 @@ export function computeActivityInsights(
           id: "power-above-avg",
           type: "positive",
           title: "Power above your recent average",
-          body: `${Math.round(diff)}% higher avg power than your recent rides. Strong performance — could indicate improving fitness or a particularly hard effort.`,
+          body: voiced(personality, {
+            chill: `${Math.round(diff)}% above your recent average — the legs were feeling it today! Could be fitness gains showing up, or just a great day.`,
+            balanced: `${Math.round(diff)}% higher avg power than your recent rides. Strong performance — could indicate improving fitness or a particularly hard effort.`,
+            tough_love: `${Math.round(diff)}% above recent average. That's not a fluke — something's working. Now prove it wasn't a one-off.`,
+            drill_sergeant: `${Math.round(diff)}% above baseline. Outstanding. Power is trending up. Maintain this trajectory.`,
+            science_nerd: `${Math.round(diff)}% above your 20-ride rolling average (${Math.round(activity.averageWatts)}w vs ${Math.round(recentAvgPower)}w). This positive deviation could reflect acute fitness gains (rising CTL) or indicate this was a harder effort relative to recent training distribution.`,
+          }),
           metric: `+${Math.round(diff)}%`,
         });
       } else if (diff < -15) {
@@ -793,7 +853,13 @@ export function computeActivityInsights(
           id: "power-below-avg",
           type: "neutral",
           title: "Lower power output",
-          body: `${Math.abs(Math.round(diff))}% below your recent average. This could be a recovery ride, endurance focus, or sign of accumulated fatigue.`,
+          body: voiced(personality, {
+            chill: `${Math.abs(Math.round(diff))}% below your usual — totally fine if this was intentional. Recovery rides and easy days are part of the process.`,
+            balanced: `${Math.abs(Math.round(diff))}% below your recent average. This could be a recovery ride, endurance focus, or sign of accumulated fatigue.`,
+            tough_love: `${Math.abs(Math.round(diff))}% below average. If that was by design, good. If not, check your recovery — sleep, nutrition, stress. Something might be off.`,
+            drill_sergeant: `${Math.abs(Math.round(diff))}% below standard output. Assess: was this intentional recovery or are you carrying fatigue? Report honestly.`,
+            science_nerd: `${Math.abs(Math.round(diff))}% below your rolling average. Possible explanations: intentional recovery/endurance focus (expected in polarized training), accumulated fatigue (check TSB), or environmental factors (heat, altitude, wind).`,
+          }),
           metric: `${Math.round(diff)}%`,
         });
       }
@@ -830,7 +896,13 @@ export function computeActivityInsights(
           id: "efficiency-up",
           type: "positive",
           title: "Improved efficiency",
-          body: `Your power-to-HR ratio is ${Math.round(effDiff)}% better than recent rides. Producing more watts per heartbeat is a key fitness marker.`,
+          body: voiced(personality, {
+            chill: `Your power-to-HR ratio is ${Math.round(effDiff)}% better than recent rides. Getting more watts per heartbeat — that's your engine getting more efficient.`,
+            balanced: `Your power-to-HR ratio is ${Math.round(effDiff)}% better than recent rides. Producing more watts per heartbeat is a key fitness marker.`,
+            tough_love: `Power-to-HR ratio up ${Math.round(effDiff)}%. More watts, same heart rate — that's real fitness, not just showing up.`,
+            drill_sergeant: `Efficiency up ${Math.round(effDiff)}%. Your cardiovascular system is adapting. More output per heartbeat. This is measurable progress.`,
+            science_nerd: `Power:HR coupling improved ${Math.round(effDiff)}% (${efficiency.toFixed(2)} w/bpm vs ${recentAvgEff.toFixed(2)} avg). This metric reflects improved cardiac stroke volume and/or peripheral oxygen extraction — a reliable aerobic fitness indicator independent of power meter calibration.`,
+          }),
           metric: `${efficiency.toFixed(2)} w/bpm`,
         });
       } else if (effDiff < -10) {
@@ -838,7 +910,13 @@ export function computeActivityInsights(
           id: "efficiency-down",
           type: "improvement",
           title: "Reduced efficiency",
-          body: `Power-to-HR ratio is ${Math.abs(Math.round(effDiff))}% below recent average. Could indicate fatigue, heat, dehydration, or under-recovery.`,
+          body: voiced(personality, {
+            chill: `Power-to-HR ratio is ${Math.abs(Math.round(effDiff))}% below your recent average. Could be fatigue, heat, or just an off day. Nothing to stress about.`,
+            balanced: `Power-to-HR ratio is ${Math.abs(Math.round(effDiff))}% below recent average. Could indicate fatigue, heat, dehydration, or under-recovery.`,
+            tough_love: `Efficiency down ${Math.abs(Math.round(effDiff))}%. Your heart's working harder for less power. Check your recovery — sleep, hydration, stress. Don't ignore this.`,
+            drill_sergeant: `Efficiency deficit: ${Math.abs(Math.round(effDiff))}%. Heart rate elevated relative to output. Possible causes: fatigue, dehydration, thermal stress. Investigate and correct.`,
+            science_nerd: `Power:HR decoupling of ${Math.abs(Math.round(effDiff))}% (${efficiency.toFixed(2)} vs ${recentAvgEff.toFixed(2)} avg). Cardiac drift beyond 5-8% typically indicates one of: accumulated fatigue (check TSB), thermal load, dehydration (>2% body mass), or insufficient recovery between sessions.`,
+          }),
           metric: `${efficiency.toFixed(2)} w/bpm`,
         });
       }
@@ -854,7 +932,13 @@ export function computeActivityInsights(
       id: "endurance-ride",
       type: "positive",
       title: "Long endurance ride",
-      body: `${hours.toFixed(1)}h of riding builds aerobic capacity, fat metabolism, and mental resilience. These are the backbone of cycling fitness.`,
+      body: voiced(personality, {
+        chill: `${hours.toFixed(1)}h in the saddle — love to see it. These long rides are where the magic happens. Enjoy the recovery tonight.`,
+        balanced: `${hours.toFixed(1)}h of riding builds aerobic capacity, fat metabolism, and mental resilience. These are the backbone of cycling fitness.`,
+        tough_love: `${hours.toFixed(1)}h — that's a proper ride. Long efforts like this separate the committed from the casual. Well done.`,
+        drill_sergeant: `${hours.toFixed(1)}h endurance mission complete. This is the work that builds the foundation. Short rides build short fitness. This builds the real thing.`,
+        science_nerd: `${hours.toFixed(1)}h of sustained aerobic work — beyond the 2h mark, you significantly enhance mitochondrial density, capillarization, and lipid oxidation rate. These metabolic adaptations are duration-dependent and can't be replicated with shorter sessions.`,
+      }),
       metric: `${hours.toFixed(1)}h`,
     });
 
@@ -863,7 +947,13 @@ export function computeActivityInsights(
         id: "stop-time",
         type: "improvement",
         title: "Significant stop time",
-        body: `You were moving ${Math.round(moveRatio * 100)}% of the elapsed time. Reducing stops keeps your heart rate in the training zone longer for more effective adaptation.`,
+        body: voiced(personality, {
+          chill: `You were moving ${Math.round(moveRatio * 100)}% of the time. No big deal — stops happen. But fewer stops means more time in the zone if you're looking to optimize.`,
+          balanced: `You were moving ${Math.round(moveRatio * 100)}% of the elapsed time. Reducing stops keeps your heart rate in the training zone longer for more effective adaptation.`,
+          tough_love: `Only ${Math.round(moveRatio * 100)}% moving time. Every long stop lets your HR drop out of the training zone. Fewer stops, better adaptation.`,
+          drill_sergeant: `${Math.round(moveRatio * 100)}% moving ratio is below standard. Excessive stops compromise training stimulus continuity. Plan your route to minimize interruptions.`,
+          science_nerd: `Moving ratio of ${Math.round(moveRatio * 100)}% — below the 80% threshold. Extended stops allow HR to drop below Zone 2 floor, reducing the effective time-in-zone. For aerobic adaptation, sustained HR elevation (even at low power) is more effective than intermittent efforts with recovery gaps.`,
+        }),
         metric: `${Math.round(moveRatio * 100)}% moving`,
       });
     }
@@ -876,7 +966,13 @@ export function computeActivityInsights(
       id: "big-climbing",
       type: "positive",
       title: "Serious climbing",
-      body: `${Math.round(elevFt).toLocaleString()} ft of elevation gain builds leg strength, threshold power, and mental toughness that flat rides can't replicate.`,
+      body: voiced(personality, {
+        chill: `${Math.round(elevFt).toLocaleString()} ft of climbing — that's a proper mountain day. Your legs earned every foot of that descent.`,
+        balanced: `${Math.round(elevFt).toLocaleString()} ft of elevation gain builds leg strength, threshold power, and mental toughness that flat rides can't replicate.`,
+        tough_love: `${Math.round(elevFt).toLocaleString()} ft climbed. Climbing is where you find out what you're made of. Flat-landers can't build what you just built.`,
+        drill_sergeant: `${Math.round(elevFt).toLocaleString()} ft of vertical gained. Climbing builds power, grit, and race-winning fitness. Flat miles are filler. This is the real work.`,
+        science_nerd: `${Math.round(elevFt).toLocaleString()} ft of elevation gain. Climbing increases force production per pedal stroke, recruiting more Type II muscle fibers and driving neuromuscular adaptations that improve threshold power. The eccentric loading on descents also stimulates muscle remodeling.`,
+      }),
       metric: `${Math.round(elevFt).toLocaleString()} ft`,
     });
   }
@@ -888,7 +984,13 @@ export function computeActivityInsights(
         id: "cadence-low",
         type: "improvement",
         title: "Low cadence",
-        body: `Avg cadence of ${Math.round(activity.averageCadence)} rpm — grinding a big gear increases muscle fatigue. Try targeting 85-95 rpm to shift load to your cardiovascular system.`,
+        body: voiced(personality, {
+          chill: `${Math.round(activity.averageCadence)} rpm avg — that's pretty grindy. Spinning a bit faster (85-95 rpm) is easier on the joints and more sustainable.`,
+          balanced: `Avg cadence of ${Math.round(activity.averageCadence)} rpm — grinding a big gear increases muscle fatigue. Try targeting 85-95 rpm to shift load to your cardiovascular system.`,
+          tough_love: `${Math.round(activity.averageCadence)} rpm — you're mashing. Drop a gear and spin. Your knees will thank you and you'll last longer on big rides.`,
+          drill_sergeant: `${Math.round(activity.averageCadence)} rpm is below acceptable range. Target 85-95 rpm. Muscular fatigue from low cadence limits performance ceiling. Fix this.`,
+          science_nerd: `Average cadence of ${Math.round(activity.averageCadence)} rpm falls below the optimal 85-95 rpm range (Lucia et al., 2004). Lower cadences increase per-pedal-stroke force, accelerating Type II fiber recruitment and glycogen depletion. Higher cadences shift metabolic cost toward the cardiovascular system, which has superior fatigue resistance.`,
+        }),
         metric: `${Math.round(activity.averageCadence)} rpm`,
       });
     } else if (activity.averageCadence >= 85 && activity.averageCadence <= 95) {
@@ -896,7 +998,13 @@ export function computeActivityInsights(
         id: "cadence-optimal",
         type: "positive",
         title: "Optimal cadence",
-        body: `${Math.round(activity.averageCadence)} rpm — right in the 85-95 sweet spot that reduces muscular fatigue and is metabolically efficient.`,
+        body: voiced(personality, {
+          chill: `${Math.round(activity.averageCadence)} rpm — smooth spinning. That's the sweet spot for sustainable riding.`,
+          balanced: `${Math.round(activity.averageCadence)} rpm — right in the 85-95 sweet spot that reduces muscular fatigue and is metabolically efficient.`,
+          tough_love: `${Math.round(activity.averageCadence)} rpm — textbook cadence. Efficient and sustainable. Keep it here.`,
+          drill_sergeant: `${Math.round(activity.averageCadence)} rpm — optimal range achieved. Efficient power delivery with minimal muscular strain. Standard met.`,
+          science_nerd: `${Math.round(activity.averageCadence)} rpm — within the 85-95 rpm optimal window. This cadence minimizes total metabolic cost (Foss & Hallén, 2005) by balancing muscular and cardiovascular demand, reducing peripheral fatigue during extended efforts.`,
+        }),
         metric: `${Math.round(activity.averageCadence)} rpm`,
       });
     }
@@ -908,7 +1016,14 @@ export function computeActivityInsights(
       id: "prs",
       type: "positive",
       title: `${activity.prCount} personal record${activity.prCount > 1 ? "s" : ""}`,
-      body: "PRs are a direct indicator of fitness gains. Your training is producing measurable results on the road.",
+      body: voiced(personality, {
+        chill: `${activity.prCount} PR${activity.prCount > 1 ? "s" : ""} — heck yeah! The training is clicking. Enjoy that one.`,
+        balanced:
+          "PRs are a direct indicator of fitness gains. Your training is producing measurable results on the road.",
+        tough_love: `${activity.prCount} PR${activity.prCount > 1 ? "s" : ""}. Proof that the work is working. Don't get complacent — keep pushing.`,
+        drill_sergeant: `${activity.prCount} personal record${activity.prCount > 1 ? "s" : ""} broken. This is what happens when you follow the program. Results. Keep executing.`,
+        science_nerd: `${activity.prCount} segment PR${activity.prCount > 1 ? "s" : ""} — a concrete performance benchmark. PRs on repeated segments control for environmental variables, making them a reliable indicator of fitness improvement over time.`,
+      }),
       metric: `${activity.prCount} PR${activity.prCount > 1 ? "s" : ""}`,
     });
   }
@@ -1267,6 +1382,13 @@ export async function getActivityInsights(
 
   const ftp = estimateFtp(allForFtp);
 
+  // Fetch user's coaching personality for voiced insights
+  const coachProfile = await prisma.coachingProfile.findUnique({
+    where: { userId },
+    select: { personality: true },
+  });
+  const personality = coachProfile?.personality ?? "balanced";
+
   const toContext = (a: typeof activity): ActivityWithContext => ({
     id: a.id,
     distance: a.distance,
@@ -1294,8 +1416,8 @@ export async function getActivityInsights(
   const recentCtx = allActivities.map(toContext);
   const others = recentCtx.filter((a) => a.id !== actCtx.id);
 
-  // Compute existing insights
-  const insights = computeActivityInsights(actCtx, recentCtx, ftp);
+  // Compute existing insights (personality-aware)
+  const insights = computeActivityInsights(actCtx, recentCtx, ftp, personality);
 
   // ---- Derived metrics ----
   const np = activity.weightedAverageWatts ?? activity.averageWatts ?? 0;
@@ -1619,6 +1741,7 @@ export function computeActivityBrief(
   activity: ActivityWithContext,
   recentActivities: ActivityWithContext[],
   ftp: number | null,
+  personality: string = "balanced",
 ): { text: string; type: "positive" | "neutral" | "improvement" } | null {
   const np = activity.weightedAverageWatts ?? activity.averageWatts ?? 0;
   const hours = activity.movingTime / 3600;
@@ -1634,7 +1757,13 @@ export function computeActivityBrief(
   if (activity.prCount > 0) {
     const extra = tss ? ` TSS ${tss}, IF ${iif.toFixed(2)}.` : "";
     return {
-      text: `${activity.prCount} personal record${activity.prCount > 1 ? "s" : ""} set — your training is paying off.${extra}`,
+      text: voiced(personality, {
+        chill: `${activity.prCount} PR${activity.prCount > 1 ? "s" : ""} — nice! The work is paying off.${extra}`,
+        balanced: `${activity.prCount} personal record${activity.prCount > 1 ? "s" : ""} set — your training is paying off.${extra}`,
+        tough_love: `${activity.prCount} PR${activity.prCount > 1 ? "s" : ""}. That's what happens when you put in the work.${extra}`,
+        drill_sergeant: `${activity.prCount} PR${activity.prCount > 1 ? "s" : ""} broken. Results confirmed.${extra}`,
+        science_nerd: `${activity.prCount} segment PR${activity.prCount > 1 ? "s" : ""} — a measurable fitness indicator.${extra}`,
+      }),
       type: "positive",
     };
   }
@@ -1653,13 +1782,25 @@ export function computeActivityBrief(
 
       if (diff > 10) {
         return {
-          text: `Power ${Math.round(diff)}% above your 15-ride average (${Math.round(activity.averageWatts)}w vs ${Math.round(recentAvg)}w).${tss ? ` TSS ${tss}.` : ""}`,
+          text: voiced(personality, {
+            chill: `Power ${Math.round(diff)}% above your average — strong legs today!${tss ? ` TSS ${tss}.` : ""}`,
+            balanced: `Power ${Math.round(diff)}% above your 15-ride average (${Math.round(activity.averageWatts)}w vs ${Math.round(recentAvg)}w).${tss ? ` TSS ${tss}.` : ""}`,
+            tough_love: `${Math.round(diff)}% above your recent power average. Something's clicking.${tss ? ` TSS ${tss}.` : ""}`,
+            drill_sergeant: `Power +${Math.round(diff)}% above baseline. Trending up.${tss ? ` TSS ${tss}.` : ""}`,
+            science_nerd: `Avg power ${Math.round(diff)}% above 15-ride mean (${Math.round(activity.averageWatts)}w vs ${Math.round(recentAvg)}w).${tss ? ` TSS ${tss}.` : ""}`,
+          }),
           type: "positive",
         };
       }
       if (diff < -15 && iif > 0) {
         return {
-          text: `Lower power output than recent average. IF ${iif.toFixed(2)} — ${iif < 0.65 ? "recovery/endurance effort, good for base building" : "moderate effort"}.`,
+          text: voiced(personality, {
+            chill: `Easy effort today — IF ${iif.toFixed(2)}. ${iif < 0.65 ? "Good recovery ride." : "Moderate pace."}`,
+            balanced: `Lower power output than recent average. IF ${iif.toFixed(2)} — ${iif < 0.65 ? "recovery/endurance effort, good for base building" : "moderate effort"}.`,
+            tough_love: `Power below your average. IF ${iif.toFixed(2)} — ${iif < 0.65 ? "recovery zone. Fine if intentional." : "check if fatigue is accumulating."}`,
+            drill_sergeant: `Output below baseline. IF ${iif.toFixed(2)}. ${iif < 0.65 ? "Recovery classification — acceptable." : "Assess fatigue status."}`,
+            science_nerd: `Power ${Math.abs(Math.round(diff))}% below rolling average. IF ${iif.toFixed(2)} — ${iif < 0.65 ? "Zone 1-2 recovery/endurance, supports aerobic adaptation." : "moderate zone, assess context."}`,
+          }),
           type: "neutral",
         };
       }
@@ -1670,31 +1811,61 @@ export function computeActivityBrief(
   if (ftp && ftp > 0 && np > 0 && tss) {
     if (iif >= 0.95) {
       return {
-        text: `Race-pace effort — IF ${iif.toFixed(2)}, TSS ${tss}. Allow 48-72h recovery before next hard session.`,
+        text: voiced(personality, {
+          chill: `Race-pace effort — IF ${iif.toFixed(2)}, TSS ${tss}. Take it easy for a couple days.`,
+          balanced: `Race-pace effort — IF ${iif.toFixed(2)}, TSS ${tss}. Allow 48-72h recovery before next hard session.`,
+          tough_love: `You went all-out — IF ${iif.toFixed(2)}, TSS ${tss}. Now recover properly or pay the price.`,
+          drill_sergeant: `Maximum effort logged. IF ${iif.toFixed(2)}, TSS ${tss}. 48-72h recovery mandatory.`,
+          science_nerd: `Supramaximal effort — IF ${iif.toFixed(2)}, TSS ${tss}. Requires 48-72h for neuromuscular recovery.`,
+        }),
         type: "improvement",
       };
     }
     if (iif >= 0.85) {
       return {
-        text: `Threshold work — IF ${iif.toFixed(2)}, TSS ${tss}. ${np}w avg for ${hours.toFixed(1)}h. Strong stimulus for FTP development.`,
+        text: voiced(personality, {
+          chill: `Solid threshold work — IF ${iif.toFixed(2)}, TSS ${tss}. That's the stuff that builds FTP.`,
+          balanced: `Threshold work — IF ${iif.toFixed(2)}, TSS ${tss}. ${np}w avg for ${hours.toFixed(1)}h. Strong stimulus for FTP development.`,
+          tough_love: `Threshold zone — IF ${iif.toFixed(2)}, TSS ${tss}. This is where you raise your ceiling. Good.`,
+          drill_sergeant: `Threshold stimulus delivered. IF ${iif.toFixed(2)}, TSS ${tss}. ${np}w for ${hours.toFixed(1)}h. FTP development on track.`,
+          science_nerd: `Threshold work — IF ${iif.toFixed(2)}, TSS ${tss}. ${np}w NP stimulates lactate turnpoint adaptation.`,
+        }),
         type: "positive",
       };
     }
     if (iif >= 0.75) {
       return {
-        text: `Tempo effort — IF ${iif.toFixed(2)}, TSS ${tss}. Effective for building sustained power, but limit to 2-3x/week.`,
+        text: voiced(personality, {
+          chill: `Tempo effort — IF ${iif.toFixed(2)}, TSS ${tss}. Good push, don't overdo these.`,
+          balanced: `Tempo effort — IF ${iif.toFixed(2)}, TSS ${tss}. Effective for building sustained power, but limit to 2-3x/week.`,
+          tough_love: `Tempo zone — IF ${iif.toFixed(2)}, TSS ${tss}. Effective but draining. Keep these to 2-3x/week.`,
+          drill_sergeant: `Tempo zone. IF ${iif.toFixed(2)}, TSS ${tss}. Limit to 2-3 sessions weekly. More is counterproductive.`,
+          science_nerd: `Tempo effort — IF ${iif.toFixed(2)}, TSS ${tss}. Grey zone per Seiler's model; limit to 2-3×/week.`,
+        }),
         type: "neutral",
       };
     }
     if (iif >= 0.55 && hours >= 1) {
       return {
-        text: `Endurance zone — IF ${iif.toFixed(2)}, TSS ${tss}. ${hours.toFixed(1)}h of aerobic base building. This is where fitness is made.`,
+        text: voiced(personality, {
+          chill: `Zone 2 riding — IF ${iif.toFixed(2)}, TSS ${tss}. ${hours.toFixed(1)}h of pure base building. Love it.`,
+          balanced: `Endurance zone — IF ${iif.toFixed(2)}, TSS ${tss}. ${hours.toFixed(1)}h of aerobic base building. This is where fitness is made.`,
+          tough_love: `Zone 2 work — IF ${iif.toFixed(2)}, TSS ${tss}. ${hours.toFixed(1)}h building the engine. This is the real work.`,
+          drill_sergeant: `Endurance zone logged. IF ${iif.toFixed(2)}, TSS ${tss}. ${hours.toFixed(1)}h of aerobic foundation work.`,
+          science_nerd: `Zone 2 aerobic — IF ${iif.toFixed(2)}, TSS ${tss}. ${hours.toFixed(1)}h maximizing mitochondrial adaptation.`,
+        }),
         type: "positive",
       };
     }
     if (iif < 0.55 && hours >= 0.3) {
       return {
-        text: `Recovery spin — IF ${iif.toFixed(2)}, TSS ${tss}. Active recovery promotes blood flow and adaptation.`,
+        text: voiced(personality, {
+          chill: `Easy spin — IF ${iif.toFixed(2)}, TSS ${tss}. Recovery rides are underrated.`,
+          balanced: `Recovery spin — IF ${iif.toFixed(2)}, TSS ${tss}. Active recovery promotes blood flow and adaptation.`,
+          tough_love: `Recovery ride — IF ${iif.toFixed(2)}, TSS ${tss}. Good discipline keeping it easy.`,
+          drill_sergeant: `Recovery protocol. IF ${iif.toFixed(2)}, TSS ${tss}. Intensity kept appropriately low.`,
+          science_nerd: `Zone 1 recovery — IF ${iif.toFixed(2)}, TSS ${tss}. Promotes parasympathetic tone and glycogen resynthesis.`,
+        }),
         type: "neutral",
       };
     }
@@ -1703,7 +1874,13 @@ export function computeActivityBrief(
   // Big climbing day
   if (elevFt > 3000) {
     return {
-      text: `${Math.round(elevFt).toLocaleString()} ft climbed over ${miles.toFixed(1)} mi. Building climbing strength and mental toughness.`,
+      text: voiced(personality, {
+        chill: `${Math.round(elevFt).toLocaleString()} ft of climbing over ${miles.toFixed(1)} mi — proper mountain day.`,
+        balanced: `${Math.round(elevFt).toLocaleString()} ft climbed over ${miles.toFixed(1)} mi. Building climbing strength and mental toughness.`,
+        tough_love: `${Math.round(elevFt).toLocaleString()} ft gained. That's where you separate yourself from flat-landers.`,
+        drill_sergeant: `${Math.round(elevFt).toLocaleString()} ft of vertical. ${miles.toFixed(1)} mi. Climbing builds what flat miles can't.`,
+        science_nerd: `${Math.round(elevFt).toLocaleString()} ft elevation gain. High force-per-pedal-stroke climbing drives neuromuscular adaptation.`,
+      }),
       type: "positive",
     };
   }
@@ -1711,13 +1888,25 @@ export function computeActivityBrief(
   // Long ride
   if (hours >= 2.5) {
     return {
-      text: `${hours.toFixed(1)}h long ride — ${miles.toFixed(1)} mi. Extended endurance efforts expand aerobic capacity and fat oxidation.`,
+      text: voiced(personality, {
+        chill: `${hours.toFixed(1)}h long ride — ${miles.toFixed(1)} mi. That's a proper adventure.`,
+        balanced: `${hours.toFixed(1)}h long ride — ${miles.toFixed(1)} mi. Extended endurance efforts expand aerobic capacity and fat oxidation.`,
+        tough_love: `${hours.toFixed(1)}h, ${miles.toFixed(1)} mi. Long rides build what short rides can't. Well done.`,
+        drill_sergeant: `${hours.toFixed(1)}h endurance mission. ${miles.toFixed(1)} mi. Duration-dependent adaptations achieved.`,
+        science_nerd: `${hours.toFixed(1)}h ride — ${miles.toFixed(1)} mi. Beyond 2.5h, mitochondrial biogenesis and lipid oxidation are significantly enhanced.`,
+      }),
       type: "positive",
     };
   }
   if (hours >= 1.5) {
     return {
-      text: `${hours.toFixed(1)}h ride, ${miles.toFixed(1)} mi${elevFt > 500 ? `, ${Math.round(elevFt).toLocaleString()} ft gained` : ""}. Solid training volume.`,
+      text: voiced(personality, {
+        chill: `${hours.toFixed(1)}h ride, ${miles.toFixed(1)} mi${elevFt > 500 ? `, ${Math.round(elevFt).toLocaleString()} ft gained` : ""}. Solid day on the bike.`,
+        balanced: `${hours.toFixed(1)}h ride, ${miles.toFixed(1)} mi${elevFt > 500 ? `, ${Math.round(elevFt).toLocaleString()} ft gained` : ""}. Solid training volume.`,
+        tough_love: `${hours.toFixed(1)}h, ${miles.toFixed(1)} mi${elevFt > 500 ? `, ${Math.round(elevFt).toLocaleString()} ft` : ""}. Good volume. Keep stacking.`,
+        drill_sergeant: `${hours.toFixed(1)}h logged. ${miles.toFixed(1)} mi${elevFt > 500 ? `, ${Math.round(elevFt).toLocaleString()} ft` : ""}. Volume targets met.`,
+        science_nerd: `${hours.toFixed(1)}h, ${miles.toFixed(1)} mi${elevFt > 500 ? `, ${Math.round(elevFt).toLocaleString()} ft elevation` : ""}. Meaningful aerobic training stimulus.`,
+      }),
       type: "positive",
     };
   }
@@ -1725,7 +1914,13 @@ export function computeActivityBrief(
   // Cadence feedback
   if (activity.averageCadence && activity.averageCadence < 70) {
     return {
-      text: `Avg cadence ${Math.round(activity.averageCadence)} rpm is low — target 85-95 rpm to reduce joint stress and improve efficiency.`,
+      text: voiced(personality, {
+        chill: `${Math.round(activity.averageCadence)} rpm is pretty grindy — try spinning a bit faster for easier joints.`,
+        balanced: `Avg cadence ${Math.round(activity.averageCadence)} rpm is low — target 85-95 rpm to reduce joint stress and improve efficiency.`,
+        tough_love: `${Math.round(activity.averageCadence)} rpm — you're mashing. Drop a gear and spin. Your knees will thank you.`,
+        drill_sergeant: `Cadence ${Math.round(activity.averageCadence)} rpm — below standard. Target 85-95 rpm. Fix this.`,
+        science_nerd: `Cadence ${Math.round(activity.averageCadence)} rpm — below the 85-95 rpm optimal range for metabolic efficiency.`,
+      }),
       type: "improvement",
     };
   }
@@ -1733,7 +1928,13 @@ export function computeActivityBrief(
   // Short ride fallback
   if (hours >= 0.3) {
     return {
-      text: `${Math.round(hours * 60)} min, ${miles.toFixed(1)} mi${activity.averageWatts ? `, ${Math.round(activity.averageWatts)}w avg` : ""}. Every ride counts toward consistency.`,
+      text: voiced(personality, {
+        chill: `${Math.round(hours * 60)} min, ${miles.toFixed(1)} mi${activity.averageWatts ? `, ${Math.round(activity.averageWatts)}w avg` : ""}. Every ride counts.`,
+        balanced: `${Math.round(hours * 60)} min, ${miles.toFixed(1)} mi${activity.averageWatts ? `, ${Math.round(activity.averageWatts)}w avg` : ""}. Every ride counts toward consistency.`,
+        tough_love: `${Math.round(hours * 60)} min${activity.averageWatts ? ` at ${Math.round(activity.averageWatts)}w` : ""}. Short, but you showed up. That matters.`,
+        drill_sergeant: `${Math.round(hours * 60)} min logged. ${miles.toFixed(1)} mi. Consistency maintained.`,
+        science_nerd: `${Math.round(hours * 60)} min, ${miles.toFixed(1)} mi${activity.averageWatts ? `, ${Math.round(activity.averageWatts)}w avg` : ""}. Contributes to weekly training frequency metrics.`,
+      }),
       type: "neutral",
     };
   }

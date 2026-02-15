@@ -938,8 +938,11 @@ import AppLayout from "../../layouts/AppLayout.astro";
       // Connected accounts
       const container = document.getElementById("connected-accounts");
       if (container) {
+        let html = "";
+
+        // Strava
         if (providers.includes("strava")) {
-          container.innerHTML = `
+          html += `
             <div class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3">
               <div class="flex items-center gap-3">
                 <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#fc4c02]/10 text-xs font-bold text-ember">S</div>
@@ -952,16 +955,78 @@ import AppLayout from "../../layouts/AppLayout.astro";
             </div>
           `;
         } else {
-          container.innerHTML = `
+          html += `
             <a href="/api/auth/strava" class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3 transition hover:border-ember">
               <div>
                 <p class="text-sm font-semibold text-chalk">Connect Strava</p>
-                <p class="text-xs text-steel">Link your Strava account</p>
+                <p class="text-xs text-steel">Link your Strava account to import rides</p>
               </div>
               <span class="text-ember">→</span>
             </a>
           `;
         }
+
+        // Whoop
+        if (providers.includes("whoop")) {
+          html += `
+            <div class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3">
+              <div class="flex items-center gap-3">
+                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#44b860]/10 text-xs font-bold" style="color:#44b860">W</div>
+                <div>
+                  <p class="text-sm font-semibold text-chalk">WHOOP</p>
+                  <p class="text-xs text-steel">Connected</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <button id="whoop-import-btn" class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-steel transition hover:border-ember hover:text-chalk">Import</button>
+                <span class="text-xs text-glow">Active</span>
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <a href="/api/auth/whoop" class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3 transition hover:border-[#44b860]">
+              <div>
+                <p class="text-sm font-semibold text-chalk">Connect WHOOP</p>
+                <p class="text-xs text-steel">Link your WHOOP band for recovery &amp; strain data</p>
+              </div>
+              <span style="color:#44b860">→</span>
+            </a>
+          `;
+        }
+
+        container.innerHTML = html;
+
+        // Whoop import button handler
+        const whoopImportBtn = document.getElementById("whoop-import-btn");
+        whoopImportBtn?.addEventListener("click", async () => {
+          whoopImportBtn.textContent = "Starting...";
+          (whoopImportBtn as HTMLButtonElement).disabled = true;
+          try {
+            const r = await fetch("/api/import/whoop", {
+              method: "POST",
+              credentials: "include",
+            });
+            if (r.ok) {
+              whoopImportBtn.textContent = "Importing...";
+              // Refresh import jobs list
+              loadImportJobs();
+            } else {
+              const data = await r.json();
+              whoopImportBtn.textContent = data.error || "Failed";
+              setTimeout(() => {
+                whoopImportBtn.textContent = "Import";
+                (whoopImportBtn as HTMLButtonElement).disabled = false;
+              }, 2000);
+            }
+          } catch {
+            whoopImportBtn.textContent = "Error";
+            setTimeout(() => {
+              whoopImportBtn.textContent = "Import";
+              (whoopImportBtn as HTMLButtonElement).disabled = false;
+            }, 2000);
+          }
+        });
       }
     }
 

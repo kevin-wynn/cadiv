@@ -182,15 +182,46 @@ Attribution note:
 
 ---
 
-## 12) Future Expansion Notes
+## 12) Implemented Pages & Components
 
-When adding pages, keep this sequence:
-1. Route planner
-2. Dashboard / training load
-3. Activity details
-4. Settings and integrations
+### Pages (Astro routes)
+- `/` — Landing page with auth hero, ride imagery strip
+- `/app/dash` — Dashboard: activity feed (left) + training panel (right)
+- `/app/activity/[id]` — Activity detail with analysis, charts, fitness impact
+- `/app/training` — PMC chart, TSS bars, load curve, insights
+- `/app/training/levels` — 15-tier rider progression with progress bars
+- `/app/coaching` — Onboarding flow, plan view, messaging, workouts
+- `/app/settings` — Profile, preferences, connected providers, import history
 
-Each new page must:
+### React Islands
+- `ActivityFeed` — Ride cards with Leaflet maps, insight callouts, pagination
+- `TrainingPanel` — PMC metrics, zone bars, recommendations, stats
+- `ImportBanner` — Strava import modal + progress polling
+- `ActivityPage` — Full ride analysis (classification, score ring, comparisons)
+- `CoachingPage` — 4-step onboarding, plan view, messaging
+- `TrainingPage` — Canvas-drawn PMC chart and TSS bars
+- `LevelsPage` — Rider level progression display
+- `WeatherBadge` — Per-ride weather conditions
+- `ForecastPanel` — 7-day forecast with ride-ability scoring
+- `ActivityMap` / `RideMap` — Leaflet dark map rendering
+- `Tooltip` — Glossary-powered hover explanations for cycling acronyms
+
+### Shared Components
+- `cadiv-panel` — Feature surfaces, cards, sidebar modules
+- `cadiv-pill` — Compact brand labels and section flags
+- `cadiv-chip` — Metadata tags and capability descriptors
+- `cadiv-cta` — High-confidence action rows
+
+### Mobile (React Native / Expo)
+When building mobile components, maintain visual parity with the web:
+- Same color tokens (dark surfaces, chalk text, ember/cyan accents)
+- Same font choices where possible (Chakra Petch display, Manrope body)
+- Same spacing rhythm (8px-derived scale)
+- Adapt layout patterns to mobile conventions (bottom tabs, card stacks)
+
+## 13) Future Expansion Notes
+
+Each new page or component must:
 - Reuse tokens and component classes from global styles
 - Keep one primary CTA and one secondary CTA max per viewport section
 - Preserve stealth premium aesthetic and restrained accent use
@@ -198,7 +229,7 @@ Each new page must:
 
 ---
 
-## 13) Governance
+## 14) Governance
 
 Any future design change should document:
 - What token/component changed

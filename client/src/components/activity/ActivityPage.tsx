@@ -15,9 +15,32 @@ import { WeatherSection } from "../shared/WeatherBadge";
 // TYPES
 // ════════════════════════════════════════════════════════════════
 
+interface WhoopData {
+  whoopId: string;
+  sportName: string;
+  strain: number | null;
+  scoreState: string | null;
+  averageHeartRate: number | null;
+  maxHeartRate: number | null;
+  kilojoules: number | null;
+  percentRecorded: number | null;
+  distanceMeters: number | null;
+  altitudeGainMeters: number | null;
+  zoneDurations: {
+    zone0: number;
+    zone1: number;
+    zone2: number;
+    zone3: number;
+    zone4: number;
+    zone5: number;
+  } | null;
+}
+
 interface Activity {
   id: string;
   stravaId?: string;
+  sources?: ("strava" | "whoop")[];
+  whoopData?: WhoopData | null;
   name: string;
   sportType: string;
   startDateLocal: string;
@@ -322,6 +345,301 @@ function XpGainedBanner({
         </a>
       )}
     </div>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════
+// SOURCE LOGOS & COLORS
+// ════════════════════════════════════════════════════════════════
+
+const STRAVA_COLOR = "#FC4C02";
+const WHOOP_COLOR = "#44B4A6";
+
+function StravaIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={STRAVA_COLOR}>
+      <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" />
+    </svg>
+  );
+}
+
+function WhoopIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="10" stroke={WHOOP_COLOR} strokeWidth="2.5" />
+      <circle cx="12" cy="12" r="5" stroke={WHOOP_COLOR} strokeWidth="2" />
+    </svg>
+  );
+}
+
+function SourceBadgesDetail({ sources }: { sources?: ("strava" | "whoop")[] }) {
+  if (!sources || sources.length === 0) return null;
+  return (
+    <span className="inline-flex items-center gap-1.5 border border-[#222] rounded-sm px-2 py-0.5 bg-[#111]">
+      {sources.includes("strava") && (
+        <span className="flex items-center gap-1">
+          <StravaIcon size={12} />
+          <span
+            className="text-[0.55rem] font-bold uppercase tracking-[0.1em]"
+            style={{ color: STRAVA_COLOR }}
+          >
+            Strava
+          </span>
+        </span>
+      )}
+      {sources.length > 1 && <span className="text-[#333]">+</span>}
+      {sources.includes("whoop") && (
+        <span className="flex items-center gap-1">
+          <WhoopIcon size={12} />
+          <span
+            className="text-[0.55rem] font-bold uppercase tracking-[0.1em]"
+            style={{ color: WHOOP_COLOR }}
+          >
+            Whoop
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════
+// DATA COMPARISON (side-by-side Strava vs Whoop)
+// ════════════════════════════════════════════════════════════════
+
+interface ComparisonRow {
+  label: string;
+  stravaValue: string | null;
+  whoopValue: string | null;
+  unit: string;
+}
+
+function DataComparisonSection({ activity }: { activity: Activity }) {
+  const wd = activity.whoopData;
+  if (!wd || !activity.sources?.includes("strava")) return null;
+
+  const rows: ComparisonRow[] = [];
+
+  // Heart rate comparison
+  if (activity.averageHeartrate || wd.averageHeartRate) {
+    rows.push({
+      label: "Avg Heart Rate",
+      stravaValue: activity.averageHeartrate
+        ? Math.round(activity.averageHeartrate).toString()
+        : null,
+      whoopValue: wd.averageHeartRate
+        ? Math.round(wd.averageHeartRate).toString()
+        : null,
+      unit: "bpm",
+    });
+  }
+  if (activity.maxHeartrate || wd.maxHeartRate) {
+    rows.push({
+      label: "Max Heart Rate",
+      stravaValue: activity.maxHeartrate
+        ? Math.round(activity.maxHeartrate).toString()
+        : null,
+      whoopValue: wd.maxHeartRate
+        ? Math.round(wd.maxHeartRate).toString()
+        : null,
+      unit: "bpm",
+    });
+  }
+  // Kilojoules
+  if (activity.kilojoules || wd.kilojoules) {
+    rows.push({
+      label: "Energy",
+      stravaValue: activity.kilojoules
+        ? Math.round(activity.kilojoules).toString()
+        : null,
+      whoopValue: wd.kilojoules ? Math.round(wd.kilojoules).toString() : null,
+      unit: "kJ",
+    });
+  }
+  // Distance
+  if (activity.distance || wd.distanceMeters) {
+    rows.push({
+      label: "Distance",
+      stravaValue: activity.distance ? fmtDist(activity.distance) : null,
+      whoopValue: wd.distanceMeters ? fmtDist(wd.distanceMeters) : null,
+      unit: fmtDistUnit(),
+    });
+  }
+  // Elevation
+  if (activity.totalElevationGain || wd.altitudeGainMeters) {
+    rows.push({
+      label: "Elevation Gain",
+      stravaValue: activity.totalElevationGain
+        ? fmtElev(activity.totalElevationGain)
+        : null,
+      whoopValue: wd.altitudeGainMeters ? fmtElev(wd.altitudeGainMeters) : null,
+      unit: fmtElevUnit(),
+    });
+  }
+
+  if (rows.length === 0) return null;
+
+  return (
+    <Section title="Source Comparison" icon="compare" color="#6ee6ff">
+      <div className="border border-[#1e1e1e] rounded bg-[#111] overflow-hidden">
+        {/* Header */}
+        <div className="grid grid-cols-[1fr_90px_90px] gap-px px-3 py-2 bg-[#0d0d0d] border-b border-[#1a1a1a]">
+          <span className="text-[0.6rem] font-bold uppercase tracking-[0.12em] text-[#666]">
+            Metric
+          </span>
+          <span
+            className="text-[0.6rem] font-bold uppercase tracking-[0.12em] text-center"
+            style={{ color: STRAVA_COLOR }}
+          >
+            <span className="flex items-center justify-center gap-1">
+              <StravaIcon size={10} /> Strava
+            </span>
+          </span>
+          <span
+            className="text-[0.6rem] font-bold uppercase tracking-[0.12em] text-center"
+            style={{ color: WHOOP_COLOR }}
+          >
+            <span className="flex items-center justify-center gap-1">
+              <WhoopIcon size={10} /> Whoop
+            </span>
+          </span>
+        </div>
+        {/* Rows */}
+        {rows.map((r) => (
+          <div
+            key={r.label}
+            className="grid grid-cols-[1fr_90px_90px] gap-px px-3 py-2 border-b border-[#1a1a1a] last:border-b-0"
+          >
+            <span className="text-[0.72rem] text-[#aaa]">{r.label}</span>
+            <span
+              className="text-center font-display text-[0.78rem] font-semibold"
+              style={{ color: r.stravaValue ? STRAVA_COLOR : "#333" }}
+            >
+              {r.stravaValue ?? "—"}
+              {r.stravaValue && (
+                <span className="font-sans text-[0.55rem] text-[#777] ml-0.5">
+                  {r.unit}
+                </span>
+              )}
+            </span>
+            <span
+              className="text-center font-display text-[0.78rem] font-semibold"
+              style={{ color: r.whoopValue ? WHOOP_COLOR : "#333" }}
+            >
+              {r.whoopValue ?? "—"}
+              {r.whoopValue && (
+                <span className="font-sans text-[0.55rem] text-[#777] ml-0.5">
+                  {r.unit}
+                </span>
+              )}
+            </span>
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+// ════════════════════════════════════════════════════════════════
+// WHOOP EXCLUSIVE DATA
+// ════════════════════════════════════════════════════════════════
+
+function WhoopExclusiveSection({ whoopData }: { whoopData: WhoopData }) {
+  const zd = whoopData.zoneDurations;
+  const totalMs = zd ? Object.values(zd).reduce((s, v) => s + v, 0) : 0;
+
+  const zones =
+    zd && totalMs > 0
+      ? [
+          { label: "Zone 0–1", ms: zd.zone0 + zd.zone1, color: "#2d4a2d" },
+          { label: "Zone 2", ms: zd.zone2, color: "#38a56e" },
+          { label: "Zone 3", ms: zd.zone3, color: "#d49040" },
+          { label: "Zone 4", ms: zd.zone4, color: "#e05555" },
+          { label: "Zone 5", ms: zd.zone5, color: "#a855f7" },
+        ]
+      : null;
+
+  return (
+    <Section title="Whoop Data" icon="hr" color={WHOOP_COLOR}>
+      <div className="border border-[#1a2a28] rounded bg-[#0d1514] overflow-hidden">
+        {/* Strain + % recorded */}
+        <div className="grid grid-cols-2 gap-px">
+          {whoopData.strain != null && (
+            <div className="bg-[#111] px-3 py-2.5 text-center">
+              <p
+                className="text-[0.55rem] font-bold uppercase tracking-[0.12em]"
+                style={{ color: WHOOP_COLOR }}
+              >
+                Strain
+              </p>
+              <p className="font-display text-xl font-bold text-chalk mt-0.5">
+                {whoopData.strain.toFixed(1)}
+              </p>
+            </div>
+          )}
+          {whoopData.percentRecorded != null && (
+            <div className="bg-[#111] px-3 py-2.5 text-center">
+              <p
+                className="text-[0.55rem] font-bold uppercase tracking-[0.12em]"
+                style={{ color: WHOOP_COLOR }}
+              >
+                Recorded
+              </p>
+              <p className="font-display text-xl font-bold text-chalk mt-0.5">
+                {Math.round(whoopData.percentRecorded)}%
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* HR Zone distribution */}
+        {zones && (
+          <div className="px-3 py-3 border-t border-[#1a2a28]">
+            <p
+              className="text-[0.6rem] font-bold uppercase tracking-[0.12em] mb-2"
+              style={{ color: WHOOP_COLOR }}
+            >
+              HR Zone Distribution
+            </p>
+            {/* Zone bar */}
+            <div className="flex h-2.5 rounded-sm overflow-hidden gap-px mb-2">
+              {zones.map((z, i) => {
+                const pct = (z.ms / totalMs) * 100;
+                return pct > 0 ? (
+                  <div
+                    key={i}
+                    style={{ width: `${pct}%`, background: z.color }}
+                    className="h-full rounded-sm"
+                  />
+                ) : null;
+              })}
+            </div>
+            {/* Zone labels */}
+            <div className="grid grid-cols-5 gap-1">
+              {zones.map((z) => {
+                const mins = Math.round(z.ms / 60000);
+                const pct = Math.round((z.ms / totalMs) * 100);
+                return (
+                  <div key={z.label} className="text-center">
+                    <div
+                      className="w-2 h-2 rounded-sm mx-auto mb-0.5"
+                      style={{ background: z.color }}
+                    />
+                    <p className="text-[0.5rem] font-bold text-[#888]">
+                      {z.label}
+                    </p>
+                    <p className="text-[0.6rem] font-semibold text-chalk">
+                      {mins}m
+                    </p>
+                    <p className="text-[0.5rem] text-[#666]">{pct}%</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </Section>
   );
 }
 
@@ -961,6 +1279,12 @@ function DetailsList({ activity }: { activity: Activity }) {
       value: `<a href="https://www.strava.com/activities/${activity.stravaId}" target="_blank" rel="noopener" class="text-glow hover:underline">${activity.stravaId}</a>`,
       html: true,
     });
+  if (activity.whoopData?.whoopId)
+    rows.push({
+      label: "Whoop Workout",
+      value: `<a href="https://app.whoop.com/workout/${activity.whoopData.whoopId}" target="_blank" rel="noopener" style="color:#44B4A6" class="hover:underline">${activity.whoopData.whoopId}</a>`,
+      html: true,
+    });
 
   return (
     <Section title="Details" icon="details" color="#888">
@@ -1522,6 +1846,7 @@ export default function ActivityPage() {
                 <p className="text-[0.75rem] text-[#aaa]">
                   {fmtFullDate(new Date(a.startDateLocal))}
                 </p>
+                <SourceBadgesDetail sources={a.sources} />
                 <SportBadge sportType={a.sportType} />
                 {a.prCount > 0 && (
                   <span className="inline-flex items-center gap-1 text-[0.6rem] font-bold tracking-[0.08em] uppercase text-[#6ee6ff] border border-[#1a3a40] rounded-sm px-1.5 py-0.5 bg-[#0f1a1d]">
@@ -1571,6 +1896,12 @@ export default function ActivityPage() {
           {an && an.insights.length > 0 && (
             <InsightsSection insights={an.insights} />
           )}
+
+          {/* Source comparison table (Strava vs Whoop side-by-side) */}
+          {a.whoopData && <DataComparisonSection activity={a} />}
+
+          {/* Whoop-exclusive data (strain, HR zones) */}
+          {a.whoopData && <WhoopExclusiveSection whoopData={a.whoopData} />}
         </div>
 
         {/* RIGHT */}

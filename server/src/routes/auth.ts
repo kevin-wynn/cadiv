@@ -1,4 +1,5 @@
 import { Router, type Request, type Response } from "express";
+import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import { prisma } from "../lib/db.js";
 
@@ -233,6 +234,388 @@ router.get("/strava/callback", async (req: Request, res: Response) => {
   } catch (callbackError) {
     console.error("Unexpected Strava callback error", callbackError);
     return res.redirect(`${failureRedirect}&reason=callback_exception`);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Mobile auth: accepts Strava auth code, exchanges for tokens, returns JWT
+// ---------------------------------------------------------------------------
+const jwtSecret = process.env.SESSION_SECRET ?? "dev-session-secret-change-me";
+
+router.post("/mobile/callback", async (req: Request, res: Response) => {
+  const { code } = req.body;
+
+  if (!code || typeof code !== "string") {
+    return res.status(400).json({ error: "Missing auth code" });
+  }
+
+  if (!stravaClientId || !stravaClientSecret) {
+    return res.status(500).json({ error: "Strava OAuth not configured" });
+  }
+
+  try {
+    const response = await fetch("https://www.strava.com/oauth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: stravaClientId,
+        client_secret: stravaClientSecret,
+        code,
+        grant_type: "authorization_code",
+      }),
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      console.error("Strava mobile token exchange failed", {
+        status: response.status,
+        body: errorBody,
+      });
+      return res.status(502).json({ error: "Strava token exchange failed" });
+    }
+
+    const tokenData = (await response.json()) as StravaTokenResponse;
+    const stravaId = String(tokenData.athlete.id);
+
+    const auth = await prisma.auth.upsert({
+      where: {
+        provider_providerId: { provider: "strava", providerId: stravaId },
+      },
+      update: {
+        accessToken: tokenData.access_token,
+        refreshToken: tokenData.refresh_token,
+        expiresAt: tokenData.expires_at,
+        scope: "read,activity:read_all,profile:read_all",
+        tokenType: tokenData.token_type,
+        athleteJson: JSON.parse(JSON.stringify(tokenData.athlete)),
+      },
+      create: {
+        provider: "strava",
+        providerId: stravaId,
+        accessToken: tokenData.access_token,
+        refreshToken: tokenData.refresh_token,
+        expiresAt: tokenData.expires_at,
+        scope: "read,activity:read_all,profile:read_all",
+        tokenType: tokenData.token_type,
+        athleteJson: JSON.parse(JSON.stringify(tokenData.athlete)),
+        user: {
+          create: {
+            username: tokenData.athlete.username,
+            firstName: tokenData.athlete.firstname,
+            lastName: tokenData.athlete.lastname,
+            avatarUrl: tokenData.athlete.profile,
+          },
+        },
+      },
+      include: { user: true },
+    });
+
+    const user = auth.user;
+    const updates: Record<string, string> = {};
+    if (!user.firstName && tokenData.athlete.firstname)
+      updates.firstName = tokenData.athlete.firstname;
+    if (!user.lastName && tokenData.athlete.lastname)
+      updates.lastName = tokenData.athlete.lastname;
+    if (!user.avatarUrl && tokenData.athlete.profile)
+      updates.avatarUrl = tokenData.athlete.profile;
+    if (!user.username && tokenData.athlete.username)
+      updates.username = tokenData.athlete.username;
+
+    if (Object.keys(updates).length > 0) {
+      await prisma.user.update({ where: { id: user.id }, data: updates });
+    }
+
+    const token = jwt.sign({ userId: user.id }, jwtSecret, {
+      expiresIn: "30d",
+    });
+
+    return res.json({
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        username: user.username,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        avatarUrl: user.avatarUrl,
+      },
+    });
+  } catch (err) {
+    console.error("Mobile auth callback error", err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Mobile auth: server-side redirect flow
+// Strava redirects here → server exchanges code → redirects to app with JWT
+// ---------------------------------------------------------------------------
+router.get("/mobile/strava/redirect", async (req: Request, res: Response) => {
+  const code = typeof req.query.code === "string" ? req.query.code : undefined;
+  const returnTo =
+    typeof req.query.returnTo === "string" ? req.query.returnTo : undefined;
+  const error =
+    typeof req.query.error === "string" ? req.query.error : undefined;
+
+  console.log("[mobile-auth] redirect received", {
+    code: !!code,
+    returnTo,
+    error,
+  });
+
+  if (error || !code || !returnTo) {
+    return res.status(400).send("OAuth failed: missing code or returnTo");
+  }
+
+  if (!stravaClientId || !stravaClientSecret) {
+    return res.status(500).send("Strava not configured");
+  }
+
+  try {
+    const response = await fetch("https://www.strava.com/oauth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: stravaClientId,
+        client_secret: stravaClientSecret,
+        code,
+        grant_type: "authorization_code",
+      }),
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      console.error("Strava mobile token exchange failed", {
+        status: response.status,
+        body: errorBody,
+      });
+      return res.status(502).send("Strava token exchange failed");
+    }
+
+    const tokenData = (await response.json()) as StravaTokenResponse;
+    const stravaId = String(tokenData.athlete.id);
+
+    const auth = await prisma.auth.upsert({
+      where: {
+        provider_providerId: { provider: "strava", providerId: stravaId },
+      },
+      update: {
+        accessToken: tokenData.access_token,
+        refreshToken: tokenData.refresh_token,
+        expiresAt: tokenData.expires_at,
+        scope: "read,activity:read_all,profile:read_all",
+        tokenType: tokenData.token_type,
+        athleteJson: JSON.parse(JSON.stringify(tokenData.athlete)),
+      },
+      create: {
+        provider: "strava",
+        providerId: stravaId,
+        accessToken: tokenData.access_token,
+        refreshToken: tokenData.refresh_token,
+        expiresAt: tokenData.expires_at,
+        scope: "read,activity:read_all,profile:read_all",
+        tokenType: tokenData.token_type,
+        athleteJson: JSON.parse(JSON.stringify(tokenData.athlete)),
+        user: {
+          create: {
+            username: tokenData.athlete.username,
+            firstName: tokenData.athlete.firstname,
+            lastName: tokenData.athlete.lastname,
+            avatarUrl: tokenData.athlete.profile,
+          },
+        },
+      },
+      include: { user: true },
+    });
+
+    const user = auth.user;
+    const updates: Record<string, string> = {};
+    if (!user.firstName && tokenData.athlete.firstname)
+      updates.firstName = tokenData.athlete.firstname;
+    if (!user.lastName && tokenData.athlete.lastname)
+      updates.lastName = tokenData.athlete.lastname;
+    if (!user.avatarUrl && tokenData.athlete.profile)
+      updates.avatarUrl = tokenData.athlete.profile;
+    if (!user.username && tokenData.athlete.username)
+      updates.username = tokenData.athlete.username;
+
+    if (Object.keys(updates).length > 0) {
+      await prisma.user.update({ where: { id: user.id }, data: updates });
+    }
+
+    const token = jwt.sign({ userId: user.id }, jwtSecret, {
+      expiresIn: "30d",
+    });
+
+    // Redirect back to the Expo app via deep link with the JWT
+    const deepLink = `${returnTo}?token=${encodeURIComponent(token)}`;
+    console.log("[mobile-auth] redirecting to app:", deepLink.slice(0, 80));
+    return res.redirect(deepLink);
+  } catch (err) {
+    console.error("Mobile auth redirect error", err);
+    return res.status(500).send("Internal server error");
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Whoop OAuth
+// ---------------------------------------------------------------------------
+const whoopClientId = process.env.WHOOP_CLIENT_ID;
+const whoopClientSecret = process.env.WHOOP_CLIENT_SECRET;
+const whoopRedirectUri = process.env.WHOOP_REDIRECT_URI;
+const whoopSuccessRedirect =
+  process.env.WHOOP_SUCCESS_REDIRECT ?? `${appOrigin}/app/dash`;
+const whoopFailureRedirect =
+  process.env.WHOOP_FAILURE_REDIRECT ?? `${appOrigin}/app/settings?whoop=error`;
+
+const WHOOP_AUTH_URL = "https://api.prod.whoop.com/oauth/oauth2/auth";
+const WHOOP_TOKEN_URL = "https://api.prod.whoop.com/oauth/oauth2/token";
+const WHOOP_SCOPES =
+  "offline read:recovery read:cycles read:workout read:sleep read:profile read:body_measurement";
+
+router.get("/whoop", (req: Request, res: Response) => {
+  if (!whoopClientId || !whoopClientSecret || !whoopRedirectUri) {
+    return res.status(500).json({
+      error: "Whoop OAuth is not configured",
+      missing: [
+        !whoopClientId ? "WHOOP_CLIENT_ID" : null,
+        !whoopClientSecret ? "WHOOP_CLIENT_SECRET" : null,
+        !whoopRedirectUri ? "WHOOP_REDIRECT_URI" : null,
+      ].filter(Boolean),
+    });
+  }
+
+  const state = crypto.randomBytes(24).toString("hex");
+  req.session.oauthState = state;
+
+  const authUrl = new URL(WHOOP_AUTH_URL);
+  authUrl.searchParams.set("client_id", whoopClientId);
+  authUrl.searchParams.set("redirect_uri", whoopRedirectUri);
+  authUrl.searchParams.set("response_type", "code");
+  authUrl.searchParams.set("scope", WHOOP_SCOPES);
+  authUrl.searchParams.set("state", state);
+
+  return res.redirect(authUrl.toString());
+});
+
+router.get("/whoop/callback", async (req: Request, res: Response) => {
+  const code = typeof req.query.code === "string" ? req.query.code : undefined;
+  const error =
+    typeof req.query.error === "string" ? req.query.error : undefined;
+  const state =
+    typeof req.query.state === "string" ? req.query.state : undefined;
+
+  if (error) {
+    return res.redirect(
+      `${whoopFailureRedirect}&reason=${encodeURIComponent(error)}`,
+    );
+  }
+
+  if (!code) {
+    return res.redirect(`${whoopFailureRedirect}&reason=missing_code`);
+  }
+
+  if (!state || !req.session.oauthState || req.session.oauthState !== state) {
+    return res.redirect(`${whoopFailureRedirect}&reason=state_mismatch`);
+  }
+
+  if (!whoopClientId || !whoopClientSecret || !whoopRedirectUri) {
+    return res.redirect(`${whoopFailureRedirect}&reason=missing_config`);
+  }
+
+  try {
+    // Exchange authorization code for tokens
+    const response = await fetch(WHOOP_TOKEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_id: whoopClientId,
+        client_secret: whoopClientSecret,
+        code,
+        grant_type: "authorization_code",
+        redirect_uri: whoopRedirectUri,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      console.error("Whoop token exchange failed", {
+        status: response.status,
+        body: errorBody,
+      });
+      return res.redirect(
+        `${whoopFailureRedirect}&reason=token_exchange_failed`,
+      );
+    }
+
+    const tokenData = (await response.json()) as {
+      access_token: string;
+      expires_in: number;
+      refresh_token: string;
+      scope: string;
+      token_type: string;
+    };
+
+    // Fetch Whoop user profile to get their user_id
+    const profileRes = await fetch(
+      "https://api.prod.whoop.com/developer/v2/user/profile/basic",
+      { headers: { Authorization: `Bearer ${tokenData.access_token}` } },
+    );
+
+    if (!profileRes.ok) {
+      console.error("Whoop profile fetch failed", profileRes.status);
+      return res.redirect(
+        `${whoopFailureRedirect}&reason=profile_fetch_failed`,
+      );
+    }
+
+    const profile = (await profileRes.json()) as {
+      user_id: number;
+      email: string;
+      first_name: string;
+      last_name: string;
+    };
+
+    const whoopProviderId = String(profile.user_id);
+    const expiresAt = Math.floor(Date.now() / 1000) + tokenData.expires_in;
+
+    // The user must already be logged in (Whoop is a secondary connection, not primary auth)
+    if (!req.session.userId) {
+      return res.redirect(`${whoopFailureRedirect}&reason=not_logged_in`);
+    }
+
+    // Upsert auth record linked to the current user
+    await prisma.auth.upsert({
+      where: {
+        provider_providerId: { provider: "whoop", providerId: whoopProviderId },
+      },
+      update: {
+        accessToken: tokenData.access_token,
+        refreshToken: tokenData.refresh_token,
+        expiresAt,
+        scope: tokenData.scope,
+        tokenType: tokenData.token_type,
+        athleteJson: JSON.parse(JSON.stringify(profile)),
+      },
+      create: {
+        userId: req.session.userId,
+        provider: "whoop",
+        providerId: whoopProviderId,
+        accessToken: tokenData.access_token,
+        refreshToken: tokenData.refresh_token,
+        expiresAt,
+        scope: tokenData.scope,
+        tokenType: tokenData.token_type,
+        athleteJson: JSON.parse(JSON.stringify(profile)),
+      },
+    });
+
+    delete req.session.oauthState;
+
+    return res.redirect(whoopSuccessRedirect);
+  } catch (callbackError) {
+    console.error("Unexpected Whoop callback error", callbackError);
+    return res.redirect(`${whoopFailureRedirect}&reason=callback_exception`);
   }
 });
 

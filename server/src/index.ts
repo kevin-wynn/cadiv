@@ -1,7 +1,13 @@
 import connectPgSimple from "connect-pg-simple";
+import cors from "cors";
 import "dotenv/config";
-import express, { type Request, type Response } from "express";
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from "express";
 import session from "express-session";
+import jwt from "jsonwebtoken";
 import { pool } from "./lib/db.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import activitiesRoutes from "./routes/activities.js";
@@ -20,6 +26,7 @@ const appOrigin = process.env.APP_ORIGIN ?? "http://localhost:4321";
 const sessionSecret =
   process.env.SESSION_SECRET ?? "dev-session-secret-change-me";
 
+app.use(cors());
 app.use(express.json());
 app.use(
   session({
@@ -40,6 +47,24 @@ app.use(
     },
   }),
 );
+
+// If a Bearer JWT is present and no session exists, populate session.userId
+// so existing session-based routes work for mobile clients too.
+const jwtSecret = sessionSecret;
+app.use((req: Request, _res: Response, next: NextFunction) => {
+  if (req.session.userId) return next();
+  const authHeader = req.headers.authorization;
+  if (!authHeader?.startsWith("Bearer ")) return next();
+  try {
+    const decoded = jwt.verify(authHeader.slice(7), jwtSecret) as {
+      userId: string;
+    };
+    req.session.userId = decoded.userId;
+  } catch {
+    // invalid token — let downstream routes handle 401
+  }
+  next();
+});
 
 app.get("/api/health", (_req: Request, res: Response) => {
   res.json({
@@ -65,8 +90,9 @@ app.get("/api/app/dash", async (req: Request, res: Response) => {
   });
 });
 
-app.listen(port, () => {
-  console.log(`Cadiv server running on http://localhost:${port}`);
+app.listen(port, "0.0.0.0", () => {
+  console.log(`Cadiv server running on http://0.0.0.0:${port}`);
   console.log(`Expected frontend origin: ${appOrigin}`);
   console.log("Strava auth endpoints ready at /api/auth/strava");
+  console.log("Mobile auth endpoint ready at POST /api/auth/mobile/callback");
 });

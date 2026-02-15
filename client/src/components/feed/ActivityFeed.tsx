@@ -208,6 +208,37 @@ const DEFAULT_META = {
   accentBg: "#6ee6ff",
 };
 
+// ---- Source badges (Strava / Whoop logos) ----
+const STRAVA_COLOR = "#FC4C02";
+const WHOOP_COLOR = "#44B4A6";
+
+function StravaIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill={STRAVA_COLOR}>
+      <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" />
+    </svg>
+  );
+}
+
+function WhoopIcon({ size = 12 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="10" stroke={WHOOP_COLOR} strokeWidth="2.5" />
+      <circle cx="12" cy="12" r="5" stroke={WHOOP_COLOR} strokeWidth="2" />
+    </svg>
+  );
+}
+
+function SourceBadges({ sources }: { sources?: ("strava" | "whoop")[] }) {
+  if (!sources || sources.length <= 1) return null;
+  return (
+    <span className="inline-flex items-center gap-1 border border-[#222] rounded-sm px-1.5 py-0.5 bg-[#111]">
+      {sources.includes("strava") && <StravaIcon size={11} />}
+      {sources.includes("whoop") && <WhoopIcon size={11} />}
+    </span>
+  );
+}
+
 // ---- Sport badge helpers ----
 function sportBadgeClass(sportType: string): string {
   const base =
@@ -417,6 +448,7 @@ function RideCard({
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 pt-0.5">
+            <SourceBadges sources={activity.sources} />
             {weather && <WeatherBadgeCompact weather={weather} />}
             <span className={sportBadgeClass(activity.sportType)}>
               {SPORT_LABELS[activity.sportType] || activity.sportType}
@@ -452,6 +484,50 @@ function RideCard({
           />
         ))}
       </div>
+
+      {/* Whoop strain strip for merged activities */}
+      {activity.strain != null && activity.sources?.includes("whoop") && (
+        <div className="flex items-center gap-2 px-4 py-2 bg-[#0d1514] border-t border-[#1a2a28]">
+          <WhoopIcon size={10} />
+          <span
+            className="text-[0.6rem] font-bold uppercase tracking-[0.12em]"
+            style={{ color: WHOOP_COLOR }}
+          >
+            Strain
+          </span>
+          <span className="font-display text-[0.8rem] font-bold text-chalk">
+            {activity.strain.toFixed(1)}
+          </span>
+          {activity.zoneDurations && (
+            <div className="flex-1 flex items-center gap-px ml-2 h-1.5 rounded-sm overflow-hidden">
+              {[
+                {
+                  val:
+                    activity.zoneDurations.zone0 + activity.zoneDurations.zone1,
+                  color: "#2d4a2d",
+                },
+                { val: activity.zoneDurations.zone2, color: "#38a56e" },
+                { val: activity.zoneDurations.zone3, color: "#d49040" },
+                { val: activity.zoneDurations.zone4, color: "#e05555" },
+                { val: activity.zoneDurations.zone5, color: "#a855f7" },
+              ].map((z, i) => {
+                const total = Object.values(activity.zoneDurations!).reduce(
+                  (s, v) => s + v,
+                  0,
+                );
+                const pct = total > 0 ? (z.val / total) * 100 : 0;
+                return pct > 0 ? (
+                  <div
+                    key={i}
+                    style={{ width: `${pct}%`, background: z.color }}
+                    className="h-full"
+                  />
+                ) : null;
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </a>
   );
 }
@@ -469,11 +545,23 @@ export default function ActivityFeed() {
     if (loadingRef.current) return;
     loadingRef.current = true;
     try {
-      const res = await fetch(`/api/activities?page=${page}&limit=15`, {
+      const res = await fetch(`/api/activities/feed?page=${page}&limit=15`, {
         credentials: "include",
       });
       if (!res.ok) throw new Error("Failed to fetch");
-      const data: FeedResponse = await res.json();
+      const raw = await res.json();
+      // Map unified feed shape → Activity interface
+      const mapped: Activity[] = (raw.activities ?? []).map((a: any) => ({
+        ...a,
+        startDateLocal: a.startDateLocal ?? a.startDate,
+        totalElevationGain: a.elevationGain ?? a.totalElevationGain ?? 0,
+        distance: a.distance ?? 0,
+        movingTime: a.movingTime ?? 0,
+      }));
+      const data: FeedResponse = {
+        activities: mapped,
+        pagination: raw.pagination,
+      };
       setActivities((prev) =>
         page === 1 ? data.activities : [...prev, ...data.activities],
       );

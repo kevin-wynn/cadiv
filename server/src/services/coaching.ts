@@ -15,6 +15,13 @@ export interface CoachDashboard {
   coachStatus: CoachStatus;
   coachingProfile: CoachingProfileView;
   hasProfile: boolean;
+  streak: StreakView;
+}
+
+export interface StreakView {
+  current: number;
+  longest: number;
+  lastRideDate: string | null;
 }
 
 export interface PlanSummary {
@@ -75,6 +82,7 @@ export interface MessageView {
   mood: string;
   read: boolean;
   createdAt: string;
+  technique: string | null;
 }
 
 export interface WeekProgressView {
@@ -116,9 +124,11 @@ export interface CoachingProfileView {
   hasHeartRateMonitor: boolean;
   weight: number | null;
   coachName: string;
+  currentStreak: number;
+  longestStreak: number;
 }
 
-async function getProfile(userId: string): Promise<CoachingProfileView> {
+export async function getProfile(userId: string): Promise<CoachingProfileView> {
   const p = await prisma.coachingProfile.findUnique({ where: { userId } });
   if (!p) {
     return {
@@ -134,6 +144,8 @@ async function getProfile(userId: string): Promise<CoachingProfileView> {
       hasHeartRateMonitor: true,
       weight: null,
       coachName: "Coach Cadiv",
+      currentStreak: 0,
+      longestStreak: 0,
     };
   }
   return {
@@ -149,6 +161,8 @@ async function getProfile(userId: string): Promise<CoachingProfileView> {
     hasHeartRateMonitor: p.hasHeartRateMonitor,
     weight: p.weight,
     coachName: p.coachName,
+    currentStreak: p.currentStreak,
+    longestStreak: p.longestStreak,
   };
 }
 
@@ -997,13 +1011,16 @@ export async function createTrainingPlan(userId: string): Promise<PlanSummary> {
     await prisma.coachingWorkout.createMany({ data: workoutData });
   }
 
-  // Create welcome message
+  // Create welcome message (4C: Connect, Confirm, Coach, Continue)
   await createCoachMessage(
     userId,
     "plan_update",
     "fired_up",
     "New Training Plan: Let's Go",
     `I've built you a ${config.weeks}-week ${config.name} plan. ${config.summary}\n\nHere's the deal: I'll tell you what to ride and when. You show up and do the work. Skip a workout? I'll know. Crush one? I'll be the first to say so.\n\nThis isn't a set-it-and-forget-it plan. I'm watching your numbers. If something needs to change, I'll change it. Trust the process, be consistent, and you WILL get faster.\n\nLet's ride.`,
+    undefined,
+    undefined,
+    "4C",
   );
 
   return formatPlanSummary(plan);
@@ -1140,7 +1157,16 @@ export async function generateDailyBriefing(
   const weekNum = plan.weekCurrent;
   body += `\n\n📊 Week ${weekNum}/${plan.weekCount} of ${plan.name} | CTL: ${Math.round(ctl)} | TSB: ${Math.round(tsb) > 0 ? "+" : ""}${Math.round(tsb)}`;
 
-  return await createCoachMessage(userId, "daily_briefing", mood, title, body);
+  return await createCoachMessage(
+    userId,
+    "daily_briefing",
+    mood,
+    title,
+    body,
+    undefined,
+    undefined,
+    "4C",
+  );
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1271,6 +1297,7 @@ export async function generatePostRideFeedback(
     body,
     undefined,
     activityId,
+    "4S",
   );
 }
 
@@ -1475,7 +1502,16 @@ export async function generateMotivation(
     body += `\n\nTraining is a long game. Show up, follow the plan, recover smart. The compound interest of consistent training is remarkable.${recoveryAdvice}`;
   }
 
-  return await createCoachMessage(userId, "kick_in_the_ass", mood, title, body);
+  return await createCoachMessage(
+    userId,
+    "kick_in_the_ass",
+    mood,
+    title,
+    body,
+    undefined,
+    undefined,
+    "MI",
+  );
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1543,16 +1579,49 @@ export async function getCoachDashboard(
     await generateDailyBriefing(userId);
   }
 
+  // Auto streak update (keeps streak current on every dashboard load)
+  if (dbProfile) {
+    await updateStreak(userId);
+  }
+
+  // Auto re-engagement check (MI graduated escalation for inactive riders)
+  if (dbProfile && tProfile.restDaysSinceLastRide >= 10) {
+    await checkReEngagement(userId);
+  }
+
+  // Auto week summary on Sunday/Monday (GROW + SFBC exception finding)
+  const dayOfWeek = new Date().getDay();
+  if (dbProfile && plan && (dayOfWeek === 0 || dayOfWeek === 1)) {
+    await generateWeekSummary(userId);
+  }
+
+  // Re-fetch messages after auto-generation
+  const updatedMessages = await prisma.coachMessage.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+  });
+
+  // Streak data
+  const streak: StreakView = {
+    current: dbProfile?.currentStreak ?? 0,
+    longest: dbProfile?.longestStreak ?? 0,
+    lastRideDate: dbProfile?.lastRideDate?.toISOString() ?? null,
+  };
+
+  const formattedMessages = updatedMessages.map(formatMessage);
+
   return {
     plan: plan ? formatPlanSummary(plan) : null,
     todayWorkout,
     upcomingWorkouts,
-    recentMessages: messages.map(formatMessage),
+    recentMessages: formattedMessages,
     goals: goals.map((g: any) => formatGoal(g, tProfile)),
     weekProgress,
     coachStatus,
     coachingProfile,
     hasProfile: !!dbProfile,
+    streak,
   };
 }
 
@@ -1674,6 +1743,7 @@ async function createCoachMessage(
   body: string,
   workoutId?: string,
   activityId?: string,
+  technique?: string,
 ): Promise<MessageView> {
   const msg = await prisma.coachMessage.create({
     data: {
@@ -1684,6 +1754,7 @@ async function createCoachMessage(
       mood,
       relatedWorkoutId: workoutId,
       relatedActivityId: activityId,
+      technique: technique ?? null,
     },
   });
   return formatMessage(msg);
@@ -1739,6 +1810,7 @@ function formatMessage(m: any): MessageView {
     mood: m.mood,
     read: m.read,
     createdAt: m.createdAt.toISOString(),
+    technique: m.technique ?? null,
   };
 }
 
@@ -1848,12 +1920,16 @@ export async function markWorkoutSkipped(
     where: { id: workoutId },
   });
   if (workout) {
+    // Feed Forward + MI: acknowledge, normalize, redirect to future (2:1 future:past ratio)
     await createCoachMessage(
       userId,
       "post_ride",
       "tough_love",
       "Workout Skipped",
-      `You skipped today's ${workout.title}. I'm not going to sugarcoat it — skipped workouts compound.\n\nOne skip? No big deal. Two in a row? We have a problem. Three? The plan starts falling apart.\n\nIf there's a reason — injury, life, whatever — I get it. But if it's just not feeling like it? That's exactly when you need to show up. The workout you least want to do is usually the one you need most.\n\nTomorrow's a new day. Don't skip that one too.`,
+      `You skipped today's ${workout.title}. One skip? Data, not a pattern.\n\nIf there's a reason — injury, life, whatever — that's human. But here's what matters now: tomorrow is a fresh opportunity. The next time you feel resistance, remember that the workout you least want to do is usually the one you need most.\n\nIn the future, even a 20-minute easy spin counts. Showing up imperfectly beats not showing up at all. Tomorrow's ride is what defines this week — not today's skip.`,
+      undefined,
+      undefined,
+      "feed_forward",
     );
   }
 }
@@ -1866,4 +1942,532 @@ export async function markMessageRead(
     where: { id: messageId },
     data: { read: true },
   });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STREAK TRACKING
+// Technique: Nudge (commitment device) + PERMA (achievement)
+// ═══════════════════════════════════════════════════════════════
+
+export async function updateStreak(userId: string): Promise<void> {
+  const profile = await prisma.coachingProfile.findUnique({
+    where: { userId },
+  });
+  if (!profile) return;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  // Check if there was a ride today
+  const todayEnd = new Date(today);
+  todayEnd.setDate(todayEnd.getDate() + 1);
+  const todayRide = await prisma.stravaActivity.findFirst({
+    where: { userId, startDate: { gte: today, lt: todayEnd } },
+  });
+
+  if (!todayRide) return;
+
+  let newStreak = 1;
+
+  if (profile.lastRideDate) {
+    const lastRide = new Date(profile.lastRideDate);
+    lastRide.setHours(0, 0, 0, 0);
+
+    const diffDays = Math.round(
+      (today.getTime() - lastRide.getTime()) / 86400000,
+    );
+
+    if (diffDays === 0) {
+      // Same day — streak unchanged
+      return;
+    } else if (diffDays === 1) {
+      // Consecutive day — extend streak
+      newStreak = profile.currentStreak + 1;
+    }
+    // diffDays > 1 means streak broken, starts at 1
+  }
+
+  const newLongest = Math.max(profile.longestStreak, newStreak);
+
+  await prisma.coachingProfile.update({
+    where: { userId },
+    data: {
+      currentStreak: newStreak,
+      longestStreak: newLongest,
+      lastRideDate: today,
+    },
+  });
+
+  // Check for streak milestones (4S: Small wins + PERMA: Achievement)
+  const milestones = [3, 5, 7, 10, 14, 21, 30, 50, 100];
+  if (milestones.includes(newStreak)) {
+    const coachProfile = await getProfile(userId);
+    const personality = coachProfile.personality;
+    const recentBodies = await getRecentBodies(userId, 10);
+
+    const streakMessages: Record<string, string[]> = {
+      chill: [
+        `${newStreak} days straight? Look at you being all consistent. 🔥`,
+        `${newStreak}-day streak! You're in a beautiful groove right now.`,
+        `${newStreak} rides in a row. This is how legends are made. Casually.`,
+      ],
+      balanced: [
+        `${newStreak}-day ride streak. This is what building fitness actually looks like.`,
+        `${newStreak} consecutive days on the bike. Consistency is your superpower.`,
+        `Streak milestone: ${newStreak} days. The compound interest of training is real.`,
+      ],
+      tough_love: [
+        `${newStreak} days. Don't break it now. This streak is worth protecting.`,
+        `${newStreak}-day streak. About time you showed this kind of commitment.`,
+        `${newStreak} straight. I'm starting to believe in you. Don't make me regret it.`,
+      ],
+      drill_sergeant: [
+        `${newStreak}-DAY STREAK! THAT is discipline! MAINTAIN IT, SOLDIER!`,
+        `${newStreak} CONSECUTIVE DAYS! NOW we're talking! DO NOT break formation!`,
+        `ATTENTION: ${newStreak}-day streak achieved! OUTSTANDING commitment!`,
+      ],
+      science_nerd: [
+        `${newStreak}-day streak. Research shows consistency is the #1 predictor of improvement (r² = 0.87).`,
+        `Streak data: ${newStreak} consecutive ride days. Your mitochondrial density thanks you.`,
+        `${newStreak}-day streak milestone. The dose-response curve for aerobic adaptation favors frequency.`,
+      ],
+    };
+
+    const msgs = streakMessages[personality] || streakMessages.balanced;
+    const available = msgs.filter((m) => !recentBodies.includes(m));
+    const body =
+      available.length > 0 ? pickRandom(available) : pickRandom(msgs);
+
+    await createCoachMessage(
+      userId,
+      "streak_milestone",
+      "celebratory",
+      `🔥 ${newStreak}-Day Streak!`,
+      body,
+      undefined,
+      undefined,
+      "nudge",
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WEEKLY SUMMARY
+// Techniques: GROW (Reality), 4S (Small wins), SFBC (Exception finding)
+// ═══════════════════════════════════════════════════════════════
+
+export async function generateWeekSummary(
+  userId: string,
+): Promise<MessageView | null> {
+  const profile = await prisma.coachingProfile.findUnique({
+    where: { userId },
+  });
+  if (!profile) return null;
+
+  // Check if already sent this week
+  const now = new Date();
+  const dayOfWeek = now.getDay(); // 0=Sun
+  const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  const weekStart = new Date(now);
+  weekStart.setDate(weekStart.getDate() + mondayOffset);
+  weekStart.setHours(0, 0, 0, 0);
+
+  if (profile.lastWeekSummaryDate && profile.lastWeekSummaryDate >= weekStart) {
+    return null; // Already sent this week
+  }
+
+  const plan = await prisma.coachingPlan.findFirst({
+    where: { userId, status: "active" },
+    orderBy: { createdAt: "desc" },
+  });
+  if (!plan) return null;
+
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekEnd.getDate() + 7);
+
+  // Get week's workouts
+  const workouts = await prisma.coachingWorkout.findMany({
+    where: { planId: plan.id, date: { gte: weekStart, lt: weekEnd } },
+  });
+
+  const completed = workouts.filter((w) => w.status === "completed");
+  const skipped = workouts.filter((w) => w.status === "skipped");
+  const scheduled = workouts.length;
+  const compliancePct =
+    scheduled > 0 ? Math.round((completed.length / scheduled) * 100) : 0;
+
+  // Get week's activities for actual metrics
+  const activities = await prisma.stravaActivity.findMany({
+    where: { userId, startDate: { gte: weekStart, lt: weekEnd } },
+    orderBy: { startDate: "desc" },
+  });
+
+  const totalHours =
+    activities.reduce((sum, a) => sum + a.movingTime, 0) / 3600;
+  const totalDistance =
+    activities.reduce((sum, a) => sum + a.distance, 0) / 1609.34;
+  const totalTss = workouts.reduce((sum, w) => sum + (w.actualTss ?? 0), 0);
+
+  // Exception finding (SFBC) — find the best ride even in a bad week
+  let bestRideNote = "";
+  if (activities.length > 0) {
+    const best = activities.reduce((best, act) => {
+      const score =
+        (act.weightedAverageWatts ?? act.averageWatts ?? 0) *
+        (act.movingTime / 3600);
+      const bestScore =
+        (best.weightedAverageWatts ?? best.averageWatts ?? 0) *
+        (best.movingTime / 3600);
+      return score > bestScore ? act : best;
+    });
+    const bestDist = Math.round((best.distance / 1609.34) * 10) / 10;
+    const bestDur = Math.round(best.movingTime / 60);
+    const bestPower = best.weightedAverageWatts ?? best.averageWatts;
+    bestRideNote = `\n\n⭐ Highlight ride: ${best.name} — ${bestDist} mi, ${bestDur} min${bestPower ? `, ${Math.round(bestPower)}w avg` : ""}`;
+  }
+
+  const tProfile = await computeTrainingProfile(userId);
+  const coachProfile = await getProfile(userId);
+  const personality = coachProfile.personality;
+  const recentBodies = await getRecentBodies(userId, 10);
+
+  let mood: string;
+  let title: string;
+  let body: string;
+
+  const greeting = pickGreeting(
+    personality,
+    compliancePct >= 70
+      ? "proud"
+      : compliancePct >= 40
+        ? "serious"
+        : "tough_love",
+    recentBodies,
+  );
+
+  if (compliancePct >= 80) {
+    // Great week
+    mood = "proud";
+    title = "Week in Review — Crushed It";
+    body = `${greeting}\n\n📊 Week ${plan.weekCurrent} Summary:\n✅ ${completed.length}/${scheduled} workouts completed (${compliancePct}%)\n⏱ ${totalHours.toFixed(1)} hours on the bike\n📏 ${Math.round(totalDistance)} miles\n${totalTss > 0 ? `📈 ${totalTss} TSS accumulated\n` : ""}`;
+    body += `\nThis is exactly what disciplined training looks like. You showed up, followed the plan, and your body is adapting. The fitness you can't see yet is being built right now.`;
+    body += bestRideNote;
+    body += `\n\n📅 Week ${plan.weekCurrent + 1 <= plan.weekCount ? plan.weekCurrent + 1 : plan.weekCurrent} preview: ${(plan.weekCurrent + 1) % 4 === 0 ? "Recovery week — time to absorb the training." : "We keep building. Stay the course."}`;
+  } else if (compliancePct >= 50) {
+    // Decent week
+    mood = "serious";
+    title = "Week in Review — Room to Grow";
+    body = `${greeting}\n\n📊 Week ${plan.weekCurrent} Summary:\n✅ ${completed.length}/${scheduled} workouts (${compliancePct}%)\n⏱ ${totalHours.toFixed(1)} hours\n📏 ${Math.round(totalDistance)} miles\n`;
+    body += `\nYou showed up for most of it — and that counts. But ${compliancePct}% compliance means we're leaving fitness on the table.`;
+    if (skipped.length > 0) {
+      body += ` ${skipped.length} skipped session${skipped.length > 1 ? "s" : ""} — each one is a missed adaptation signal.`;
+    }
+    body += bestRideNote;
+    // Feed Forward: future-focused improvement
+    body += `\n\nFor next week: what's the one barrier that caused the misses? If it's time, we can adjust the plan. If it's motivation, that's what I'm here for. Let's make next week better.`;
+  } else {
+    // Tough week
+    mood = "tough_love";
+    title = "Week in Review — We Need to Talk";
+    body = `${greeting}\n\n📊 Week ${plan.weekCurrent} Summary:\n✅ ${completed.length}/${scheduled} workouts (${compliancePct}%)\n`;
+
+    if (activities.length > 0) {
+      // SFBC: Exception finding — they DID ride, just not the plan
+      body += `\nYou got ${activities.length} ride${activities.length > 1 ? "s" : ""} in (${totalHours.toFixed(1)} hours) — that's not nothing. But plan compliance at ${compliancePct}% means the structured progression isn't happening.`;
+      body += bestRideNote;
+    } else {
+      body += `\nZero rides this week. That's a hard data point, but it's just one week. The question is what happens next.`;
+    }
+
+    // MI: normalize + Feed Forward
+    body += `\n\nEvery cyclist has off weeks. It's the ones who come back that get faster. Next week is a clean slate — ${scheduled} sessions, each one a chance to build something real.`;
+  }
+
+  // Streak context
+  if (profile.currentStreak > 0) {
+    body += `\n\n🔥 Current streak: ${profile.currentStreak} day${profile.currentStreak > 1 ? "s" : ""}`;
+  }
+
+  // Update last summary date
+  await prisma.coachingProfile.update({
+    where: { userId },
+    data: { lastWeekSummaryDate: now },
+  });
+
+  return await createCoachMessage(
+    userId,
+    "weekly_summary",
+    mood,
+    title,
+    body,
+    undefined,
+    undefined,
+    "GROW",
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RE-ENGAGEMENT SEQUENCES
+// Techniques: MI (roll with resistance) + SDT (autonomy) + Stages of Change
+// Graduated escalation: 3d → 7d → 14d → 30d+
+// ═══════════════════════════════════════════════════════════════
+
+export async function checkReEngagement(
+  userId: string,
+): Promise<MessageView | null> {
+  const tProfile = await computeTrainingProfile(userId);
+  const restDays = tProfile.restDaysSinceLastRide;
+
+  // Only fire re-engagement for significant gaps not already covered by motivation
+  if (restDays < 10) return null;
+
+  // Check if we already sent a re-engagement message recently (cooldown: 3 days)
+  const threeDaysAgo = new Date();
+  threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+  const recentReEngagement = await prisma.coachMessage.findFirst({
+    where: {
+      userId,
+      type: "re_engagement",
+      createdAt: { gte: threeDaysAgo },
+    },
+  });
+  if (recentReEngagement) return null;
+
+  const coachProfile = await getProfile(userId);
+  const personality = coachProfile.personality;
+  const recentBodies = await getRecentBodies(userId, 20);
+  const ctl = tProfile.fitnessScore;
+
+  let mood: string;
+  let title: string;
+  let body: string;
+
+  if (restDays >= 30) {
+    // Stage: Contemplation — gentle re-entry, maximum autonomy
+    mood = "chill";
+    title = pickRandom([
+      "Whenever You're Ready",
+      "The Bike Remembers You",
+      "Fresh Start Available",
+      "No Judgment, Just an Invite",
+    ]);
+    const greeting = pickGreeting(personality, "chill", recentBodies);
+    body = `${greeting}\n\nIt's been ${restDays} days. No lectures — life happens, and sometimes the bike has to wait.`;
+    body += `\n\nBut here's the thing: your body still remembers how to ride. Previously trained muscles regain fitness faster than untrained ones — it's called muscle memory, and the science is real.`;
+    body += `\n\nIf you want to come back, here's all it takes: one easy ride. 20 minutes. Zone 1. Just spin the legs and remember why you started.`;
+    body += `\n\nNo plan, no targets, no pressure. Just you and the bike. Whenever you're ready, I'm here.`;
+
+    // Offer plan reset for extended absence
+    if (restDays >= 45) {
+      body += `\n\n💡 Want a fresh start? I can build you a new plan based on where you are now — not where you were. Sometimes starting clean is the best move.`;
+    }
+  } else if (restDays >= 14) {
+    // Stage: Preparation — acknowledge gap, lower the bar, build confidence
+    mood = "serious";
+    title = pickRandom([
+      "Let's Get Back On Track",
+      "Time to Rebuild",
+      "The Comeback Starts Now",
+      "Ready When You Are",
+    ]);
+    const greeting = pickGreeting(personality, "serious", recentBodies);
+    body = `${greeting}\n\n${restDays} days off the bike. Your CTL has dropped to ${Math.round(ctl)} — that's real, but it's recoverable.`;
+    body += `\n\nHere's the honest truth from the research: you'll lose some VO2max after 2-3 weeks, but the structural adaptations (capillaries, mitochondria) fade much slower. You haven't lost everything.`;
+    body += `\n\nThe re-entry plan is simple:\n• Week 1: 3 easy rides, 30-45 min each. Zone 2 max.\n• Week 2: Add one quality session. Keep the rest easy.\n• Week 3: Back to normal plan structure.`;
+    body += `\n\nThe hardest part is the first ride back. Everything after that gets easier. I believe in the rider I saw before the break.`;
+  } else {
+    // 10-13 days: Nudge with data
+    mood = "tough_love";
+    title = pickRandom([
+      "Fitness Alert",
+      "The Numbers Are Talking",
+      "Missing You on the Road",
+    ]);
+    const greeting = pickGreeting(personality, "tough_love", recentBodies);
+    body = `${greeting}\n\n${restDays} days since your last ride.`;
+    body += ` Your CTL is at ${Math.round(ctl)} and declining. Every day of inactivity costs approximately 1-2% of your aerobic fitness.`;
+    body += `\n\nI know you know this. The question isn't whether you should ride — it's what's stopping you. If it's a real barrier, let's solve it. If it's inertia... well, that's what this message is for.`;
+    body += `\n\nJust 30 minutes. Recovery pace. Break the streak of zeros. Tomorrow's version of you will be grateful.`;
+  }
+
+  return await createCoachMessage(
+    userId,
+    "re_engagement",
+    mood,
+    title,
+    body,
+    undefined,
+    undefined,
+    "MI",
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════
+// COGNITIVE REFRAMING LIBRARY
+// Technique: CBT — transform negative interpretations
+// Used by post-ride feedback when targets are missed
+// ═══════════════════════════════════════════════════════════════
+
+const REFRAMES: Record<string, { negative: string; reframe: string }[]> = {
+  missed_target: [
+    {
+      negative: "I failed the workout",
+      reframe:
+        "You discovered your current limit — now we know exactly where to train.",
+    },
+    {
+      negative: "I'm getting slower",
+      reframe:
+        "One data point isn't a trend. Your body adapts in waves, not straight lines.",
+    },
+    {
+      negative: "The plan isn't working",
+      reframe:
+        "The plan worked — it showed us what needs adjusting. That's the whole point of structured training.",
+    },
+    {
+      negative: "I should have gone harder",
+      reframe:
+        "Finishing the session matters more than nailing every watt. Consistency of completion beats perfection of execution.",
+    },
+  ],
+  low_motivation: [
+    {
+      negative: "I don't feel like riding",
+      reframe:
+        "Motivation follows action, not the other way around. The first 10 minutes are the hardest.",
+    },
+    {
+      negative: "I'm not improving",
+      reframe:
+        "Adaptation is invisible until it isn't. The fitness you can't feel yet is being built right now.",
+    },
+    {
+      negative: "Everyone else is faster",
+      reframe:
+        "You're comparing your chapter 3 to their chapter 20. Run your own race.",
+    },
+  ],
+  consistency: [
+    {
+      negative: "I missed too many days",
+      reframe:
+        "A 60% week beats a 0% week by infinity percent. Imperfect consistency still builds fitness.",
+    },
+    {
+      negative: "I'll never be consistent",
+      reframe:
+        "You rode last Tuesday. And Thursday. That IS consistency — just not the unrealistic daily standard you're holding yourself to.",
+    },
+  ],
+  recovery: [
+    {
+      negative: "I should be training, not resting",
+      reframe:
+        "Rest IS training. Adaptation happens during recovery, not during intervals. The science is unambiguous.",
+    },
+    {
+      negative: "I'm being lazy",
+      reframe:
+        "Strategic recovery is the opposite of lazy. The best athletes in the world rest aggressively.",
+    },
+  ],
+};
+
+function pickReframe(
+  category: string,
+): { negative: string; reframe: string } | null {
+  const frames = REFRAMES[category];
+  if (!frames || frames.length === 0) return null;
+  return pickRandom(frames);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PHASE TRANSITION CEREMONIES
+// Techniques: Appreciative Inquiry (4D) + Feed Forward + PERMA
+// ═══════════════════════════════════════════════════════════════
+
+export async function generatePhaseTransition(
+  userId: string,
+  fromPhase: string,
+  toPhase: string,
+): Promise<MessageView> {
+  const coachProfile = await getProfile(userId);
+  const personality = coachProfile.personality;
+  const tProfile = await computeTrainingProfile(userId);
+  const ctl = tProfile.fitnessScore;
+  const ftp = tProfile.estimatedFtp;
+
+  // Appreciative Inquiry: Discover what worked → Dream about what's next → Design the path
+  const phaseNames: Record<string, string> = {
+    base: "Foundation Builder",
+    build: "Power Builder",
+    peak: "Race Sharpener",
+    maintenance: "Steady State",
+    recovery: "Strategic Recovery",
+  };
+
+  const fromName = phaseNames[fromPhase] || fromPhase;
+  const toName = phaseNames[toPhase] || toPhase;
+
+  let body = `🎯 Phase complete: ${fromName} → ${toName}\n\n`;
+
+  // DISCOVER: What was achieved
+  body += `What you built: CTL is now at ${Math.round(ctl)}${ftp ? ` with an estimated FTP of ${ftp}w` : ""}. `;
+
+  if (fromPhase === "base") {
+    body += `Your aerobic foundation is stronger. Capillary density has increased, fat oxidation is more efficient, and your engine is primed for intensity.`;
+  } else if (fromPhase === "build") {
+    body += `You've pushed your threshold higher and built race-ready power. The hard work of structured intensity is paying dividends.`;
+  } else if (fromPhase === "peak") {
+    body += `You've sharpened the blade. Accumulated fatigue has been shed while keeping the fitness. This is what peak form feels like.`;
+  } else {
+    body += `You've maintained your fitness foundation while keeping life in balance.`;
+  }
+
+  // DREAM: What's possible now
+  body += `\n\n`;
+  if (toPhase === "build") {
+    body += `What's next: structured intensity. Sweet spot and threshold work that will push your FTP ceiling higher. This is where the real power gains happen.`;
+  } else if (toPhase === "peak") {
+    body += `What's next: the sharpening phase. We reduce volume, increase intensity, and let accumulated fatigue drain. By the end, you'll feel like a different rider.`;
+  } else if (toPhase === "maintenance") {
+    body += `What's next: sustainable training. We protect what you've built while keeping life manageable. Smart, efficient, year-round fitness.`;
+  } else {
+    body += `What's next: building your aerobic engine from the ground up. This is the foundation everything else is built on.`;
+  }
+
+  // DESIGN: The specific path forward
+  body += `\n\nThe plan has been updated. Trust the process, follow the sessions, and let the adaptation happen. You've proven you can do this.`;
+
+  return await createCoachMessage(
+    userId,
+    "phase_transition",
+    "fired_up",
+    `Phase Complete: ${toName}`,
+    body,
+    undefined,
+    undefined,
+    "AI_4D",
+  );
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ENHANCED POST-RIDE WITH REFRAMING
+// Applies CBT reframing when targets are missed
+// ═══════════════════════════════════════════════════════════════
+
+export function getReframeForMissedTarget(): string {
+  const reframe = pickReframe("missed_target");
+  if (!reframe) return "";
+  return `\n\n💡 Reframe: "${reframe.reframe}"`;
+}
+
+export function getReframeForRecovery(): string {
+  const reframe = pickReframe("recovery");
+  if (!reframe) return "";
+  return `\n\n💡 ${reframe.reframe}`;
 }

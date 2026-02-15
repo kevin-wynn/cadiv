@@ -3,14 +3,17 @@ import { prisma } from "../lib/db.js";
 import { requireAuth } from "../middleware/requireAuth.js";
 import {
   addGoal,
+  checkReEngagement,
   createTrainingPlan,
   generateDailyBriefing,
   generateMotivation,
   generatePostRideFeedback,
+  generateWeekSummary,
   getCoachDashboard,
   markMessageRead,
   markWorkoutSkipped,
   saveProfile,
+  updateStreak,
 } from "../services/coaching.js";
 
 const router = Router();
@@ -49,9 +52,11 @@ router.post("/briefing", async (req: Request, res: Response) => {
   }
 });
 
-// POST /api/coaching/feedback/:activityId — post-ride feedback
+// POST /api/coaching/feedback/:activityId — post-ride feedback + streak update
 router.post("/feedback/:activityId", async (req: Request, res: Response) => {
   try {
+    // Update streak on every ride feedback (Nudge: commitment device)
+    await updateStreak(req.session.userId!);
     const message = await generatePostRideFeedback(
       req.session.userId!,
       req.params.activityId as string,
@@ -131,6 +136,42 @@ router.post("/messages/:id/read", async (req: Request, res: Response) => {
   } catch (err) {
     console.error("Error marking message read:", err);
     res.status(500).json({ error: "Failed to mark message read" });
+  }
+});
+
+// POST /api/coaching/week-summary — generate weekly summary (GROW + SFBC exception finding)
+router.post("/week-summary", async (req: Request, res: Response) => {
+  try {
+    const message = await generateWeekSummary(req.session.userId!);
+    if (!message) {
+      return res.json({ message: null, note: "Already sent this week" });
+    }
+    res.json({ message });
+  } catch (err) {
+    console.error("Error generating week summary:", err);
+    res.status(500).json({ error: "Failed to generate week summary" });
+  }
+});
+
+// POST /api/coaching/re-engage — check re-engagement (MI + SDT + Stages of Change)
+router.post("/re-engage", async (req: Request, res: Response) => {
+  try {
+    const message = await checkReEngagement(req.session.userId!);
+    res.json({ message });
+  } catch (err) {
+    console.error("Error checking re-engagement:", err);
+    res.status(500).json({ error: "Failed to check re-engagement" });
+  }
+});
+
+// POST /api/coaching/streak — update streak from activity sync
+router.post("/streak", async (req: Request, res: Response) => {
+  try {
+    await updateStreak(req.session.userId!);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Error updating streak:", err);
+    res.status(500).json({ error: "Failed to update streak" });
   }
 });
 

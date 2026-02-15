@@ -20,6 +20,7 @@ model User {
 
   auths            Auth[]
   stravaActivities StravaActivity[]
+  whoopActivities  WhoopActivity[]
   importJobs       ImportJob[]
   coachingPlans    CoachingPlan[]
   coachingGoals    CoachingGoal[]
@@ -109,6 +110,52 @@ model StravaActivity {
   @@index([userId, startDate])
   @@index([userId, sportType])
   @@map("strava_activities")
+}
+
+model WhoopActivity {
+  id     String @id @default(uuid())
+  userId String
+
+  whoopId     String // Whoop workout UUID
+  whoopUserId Int // Whoop numeric user ID
+  scoreState  String // "SCORED" | "PENDING_SCORE" | "UNSCORABLE"
+
+  sportId   Int // Whoop sport ID
+  sportName String // "cycling", "running", etc.
+
+  startTime      DateTime
+  endTime        DateTime
+  timezoneOffset String? // e.g. "-05:00"
+
+  // Score fields (null if not SCORED)
+  strain               Float?
+  averageHeartRate     Int?
+  maxHeartRate         Int?
+  kilojoules           Float?
+  percentRecorded      Float?
+  distanceMeters       Float?
+  altitudeGainMeters   Float?
+  altitudeChangeMeters Float?
+
+  // Zone durations in milliseconds
+  zoneZeroMilli  Int?
+  zoneOneMilli   Int?
+  zoneTwoMilli   Int?
+  zoneThreeMilli Int?
+  zoneFourMilli  Int?
+  zoneFiveMilli  Int?
+
+  rawJson Json? // full API response
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, whoopId])
+  @@index([userId, startTime])
+  @@index([userId, sportName])
+  @@map("whoop_activities")
 }
 
 model ImportJob {
@@ -263,10 +310,13 @@ model CoachMessage {
   id     String @id @default(uuid())
   userId String
 
-  type  String // "daily_briefing" | "post_ride" | "rest_day" | "milestone" | "kick_in_the_ass" | "plan_update" | "weekly_review"
+  type  String // "daily_briefing" | "post_ride" | "rest_day" | "milestone" | "kick_in_the_ass" | "plan_update" | "weekly_summary" | "phase_transition" | "streak_milestone" | "re_engagement"
   title String // "Morning Briefing" | "Nice Ride, Now Recover" | "Get Off Your Ass"
   body  String // the actual coach message with personality
   mood  String // "fired_up" | "proud" | "tough_love" | "chill" | "serious" | "celebratory"
+
+  // Coaching framework traceability (from agents/coaching.md)
+  technique String? // "4C" | "4S" | "MI" | "feed_forward" | "GROW" | "SFBC" | "AI_4D" | "SDT" | "nudge" | "CBT" | "PERMA"
 
   relatedWorkoutId  String? // if this is about a specific workout
   relatedActivityId String? // if this is about a specific ride
@@ -308,6 +358,12 @@ model CoachingProfile {
   // Preferences
   coachName       String  @default("Coach Cadiv") // customizable coach name
   notificationsOn Boolean @default(true)
+
+  // Streak tracking
+  currentStreak       Int       @default(0) // consecutive days with a ride
+  longestStreak       Int       @default(0) // all-time longest streak
+  lastRideDate        DateTime? // date of most recent ride (for streak calc)
+  lastWeekSummaryDate DateTime? // prevent duplicate week summaries
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
