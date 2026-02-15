@@ -298,3 +298,203 @@ a {
     transform: translateX(-50%) translateY(0);
   }
 }
+
+/* ═══════════ LANDING PAGE ═══════════ */
+
+/* Hero background slideshow */
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+  filter: grayscale(0.2) saturate(0.75) brightness(0.55) contrast(1.05);
+  animation: hero-ken-burns 18s ease-in-out infinite alternate;
+}
+.hero-slide.active {
+  opacity: 1;
+}
+@keyframes hero-ken-burns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+/* Staggered fade-up delays */
+.cadiv-fade-up-d2 {
+  animation: cadiv-fade-up 700ms 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d3 {
+  animation: cadiv-fade-up 700ms 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d4 {
+  animation: cadiv-fade-up 700ms 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d5 {
+  animation: cadiv-fade-up 700ms 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d6 {
+  animation: cadiv-fade-up 700ms 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d7 {
+  animation: cadiv-fade-up 700ms 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d8 {
+  animation: cadiv-fade-up 700ms 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Slide in from left */
+@keyframes cadiv-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.cadiv-slide-left {
+  animation: cadiv-slide-in-left 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Pulse accent dot */
+@keyframes cadiv-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.8);
+  }
+}
+.cadiv-pulse {
+  animation: cadiv-pulse 2.4s ease-in-out infinite;
+}
+
+/* GPS route draw-on */
+@keyframes cadiv-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Rider dot travel along route */
+@keyframes cadiv-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+}
+
+/* Subtle float */
+@keyframes cadiv-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.cadiv-float {
+  animation: cadiv-float 4s ease-in-out infinite;
+}
+
+/* Horizontal scroll for logos / integrations */
+@keyframes cadiv-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.cadiv-marquee {
+  animation: cadiv-scroll 30s linear infinite;
+}
+
+/* Counter / number roll-up */
+@keyframes cadiv-count-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Intersection observer reveal */
+.cadiv-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cadiv-reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Feature card hover lift */
+.cadiv-feature-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  padding: 2rem 1.75rem;
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+.cadiv-feature-card:hover {
+  transform: translateY(-4px);
+  border-color: #333;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* Section divider line with gradient */
+.cadiv-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #252525 20%,
+    #343434 50%,
+    #252525 80%,
+    transparent 100%
+  );
+}
+
+/* Stat counter large */
+.cadiv-stat-lg {
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Landing nav */
+.cadiv-landing-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: rgba(9, 9, 9, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1a1a1a;
+}

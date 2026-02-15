@@ -221,6 +221,10 @@ STRAVA_REDIRECT_URI=http://localhost:4000/api/auth/strava/callback
 
 4. On first login, the app will prompt to import your Strava history.
 
+## Whoop
+
+1. Create a token at [developer-dashboard.whoop.com](https://developer-dashboard.whoop.com/)
+
 ## Garmin
 
 Garmin Connect does not provide a public OAuth flow for consumer apps. Current route returns 501 with guidance. Future options: Garmin Health API partnership, GPX/FIT file upload.
