@@ -132,11 +132,15 @@ async function fetchWorkoutsPage(
   accessToken: string,
   nextToken?: string | null,
   limit: number = 25,
+  startDate?: string,
 ): Promise<WhoopPaginatedResponse<WhoopWorkout>> {
   const url = new URL(`${WHOOP_API_BASE}/activity/workout`);
   url.searchParams.set("limit", String(limit));
   if (nextToken) {
     url.searchParams.set("nextToken", nextToken);
+  }
+  if (startDate) {
+    url.searchParams.set("start", startDate);
   }
 
   const response = await fetch(url.toString(), {
@@ -147,7 +151,7 @@ async function fetchWorkoutsPage(
     const retryAfter = Number(response.headers.get("retry-after") || 60);
     console.log(`Whoop rate limited, waiting ${retryAfter}s...`);
     await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
-    return fetchWorkoutsPage(accessToken, nextToken, limit);
+    return fetchWorkoutsPage(accessToken, nextToken, limit, startDate);
   }
 
   if (!response.ok) {
@@ -188,6 +192,32 @@ export async function fetchAllWhoopWorkouts(
   console.log(
     `Whoop: ${totalFetched} total workouts fetched, ${allWorkouts.length} cycling workouts kept`,
   );
+  return allWorkouts;
+}
+
+/**
+ * Fetch workouts created after a given ISO date string (for incremental sync).
+ * Returns only cycling-related workouts.
+ */
+export async function fetchWhoopWorkoutsAfter(
+  accessToken: string,
+  afterIso: string,
+): Promise<WhoopWorkout[]> {
+  const allWorkouts: WhoopWorkout[] = [];
+  let nextToken: string | null = null;
+
+  while (true) {
+    const page = await fetchWorkoutsPage(accessToken, nextToken, 25, afterIso);
+
+    const cycling = page.records.filter((w) =>
+      CYCLING_SPORT_NAMES.has(w.sport_name.toLowerCase()),
+    );
+    allWorkouts.push(...cycling);
+
+    if (!page.next_token || page.records.length === 0) break;
+    nextToken = page.next_token;
+  }
+
   return allWorkouts;
 }
 

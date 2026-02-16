@@ -3,6 +3,30 @@ import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import { prisma } from "../lib/db.js";
 
+const stateSecret =
+  process.env.SESSION_SECRET ?? "dev-session-secret-change-me";
+
+function signState(): string {
+  const nonce = crypto.randomBytes(24).toString("hex");
+  const sig = crypto
+    .createHmac("sha256", stateSecret)
+    .update(nonce)
+    .digest("hex");
+  return `${nonce}.${sig}`;
+}
+
+function verifyState(state: string): boolean {
+  const dot = state.indexOf(".");
+  if (dot === -1) return false;
+  const nonce = state.slice(0, dot);
+  const sig = state.slice(dot + 1);
+  const expected = crypto
+    .createHmac("sha256", stateSecret)
+    .update(nonce)
+    .digest("hex");
+  return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+}
+
 interface StravaTokenResponse {
   token_type: string;
   expires_at: number;
@@ -114,8 +138,7 @@ router.get("/strava", (req: Request, res: Response) => {
     });
   }
 
-  const state = crypto.randomBytes(24).toString("hex");
-  req.session.oauthState = state;
+  const state = signState();
 
   const authUrl = new URL("https://www.strava.com/oauth/authorize");
   authUrl.searchParams.set("client_id", stravaClientId);
@@ -145,7 +168,7 @@ router.get("/strava/callback", async (req: Request, res: Response) => {
     return res.redirect(`${failureRedirect}&reason=missing_code`);
   }
 
-  if (!state || !req.session.oauthState || req.session.oauthState !== state) {
+  if (!state || !verifyState(state)) {
     return res.redirect(`${failureRedirect}&reason=state_mismatch`);
   }
 
@@ -228,7 +251,6 @@ router.get("/strava/callback", async (req: Request, res: Response) => {
     }
 
     req.session.userId = user.id;
-    delete req.session.oauthState;
 
     return res.redirect(successRedirect);
   } catch (callbackError) {
@@ -485,8 +507,7 @@ router.get("/whoop", (req: Request, res: Response) => {
     });
   }
 
-  const state = crypto.randomBytes(24).toString("hex");
-  req.session.oauthState = state;
+  const state = signState();
 
   const authUrl = new URL(WHOOP_AUTH_URL);
   authUrl.searchParams.set("client_id", whoopClientId);
@@ -515,7 +536,7 @@ router.get("/whoop/callback", async (req: Request, res: Response) => {
     return res.redirect(`${whoopFailureRedirect}&reason=missing_code`);
   }
 
-  if (!state || !req.session.oauthState || req.session.oauthState !== state) {
+  if (!state || !verifyState(state)) {
     return res.redirect(`${whoopFailureRedirect}&reason=state_mismatch`);
   }
 
@@ -609,8 +630,6 @@ router.get("/whoop/callback", async (req: Request, res: Response) => {
         athleteJson: JSON.parse(JSON.stringify(profile)),
       },
     });
-
-    delete req.session.oauthState;
 
     return res.redirect(whoopSuccessRedirect);
   } catch (callbackError) {

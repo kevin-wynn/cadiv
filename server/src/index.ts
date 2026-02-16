@@ -15,8 +15,11 @@ import authRoutes from "./routes/auth.js";
 import coachingRoutes from "./routes/coaching.js";
 import importRoutes from "./routes/import.js";
 import insightsRoutes from "./routes/insights.js";
+import notificationRoutes from "./routes/notifications.js";
+import nutritionRoutes from "./routes/nutrition.js";
 import userRoutes from "./routes/user.js";
 import weatherRoutes from "./routes/weather.js";
+import { startSyncScheduler } from "./services/sync.js";
 
 const PgSession = connectPgSimple(session);
 
@@ -79,6 +82,8 @@ app.use("/api/import", importRoutes);
 app.use("/api/activities", activitiesRoutes);
 app.use("/api/insights", insightsRoutes);
 app.use("/api/coaching", coachingRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/nutrition", nutritionRoutes);
 app.use("/api/weather", weatherRoutes);
 
 app.use("/api/app", requireAuth);
@@ -95,4 +100,7 @@ app.listen(port, "0.0.0.0", () => {
   console.log(`Expected frontend origin: ${appOrigin}`);
   console.log("Strava auth endpoints ready at /api/auth/strava");
   console.log("Mobile auth endpoint ready at POST /api/auth/mobile/callback");
+
+  // Start background sync (Strava + Whoop every 5 min)
+  startSyncScheduler();
 });

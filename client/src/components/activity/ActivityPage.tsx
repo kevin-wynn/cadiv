@@ -213,13 +213,13 @@ function RideScore({ score }: { score: number }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const dpr = window.devicePixelRatio || 1;
-    const size = 220;
+    const size = 260;
     canvas.width = size * dpr;
     canvas.height = size * dpr;
     ctx.scale(dpr, dpr);
     const cx = size / 2,
       cy = size / 2,
-      r = 90,
+      r = 108,
       lw = 5;
     const startAngle = -Math.PI / 2;
     const endAngle = startAngle + 2 * Math.PI * (score / 100);
@@ -256,18 +256,18 @@ function RideScore({ score }: { score: number }) {
   }, [score]);
 
   return (
-    <div className="relative w-[220px] h-[220px] flex-shrink-0">
+    <div className="relative w-[260px] h-[260px] flex-shrink-0">
       <canvas
         ref={canvasRef}
         className="block w-full h-full"
-        width={220}
-        height={220}
+        width={260}
+        height={260}
       />
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-display text-[3.2rem] font-bold text-chalk leading-none">
+        <span className="font-display text-[3.8rem] font-bold text-chalk leading-none">
           {score}
         </span>
-        <span className="text-[0.6rem] font-bold tracking-[0.18em] uppercase text-[#555] text-center mt-1 leading-tight">
+        <span className="text-[0.65rem] font-bold tracking-[0.18em] uppercase text-[#555] text-center mt-1.5 leading-tight">
           RIDE
           <br />
           SCORE
@@ -1820,30 +1820,36 @@ export default function ActivityPage() {
       </a>
 
       {/* ═══ HERO WITH MAP BACKGROUND ═══ */}
-      <div className="relative rounded overflow-hidden border border-[#1a1a1a]">
+      <div className="relative rounded overflow-hidden border border-[#1a1a1a] min-h-[520px]">
         {/* Map background */}
         {(a.mapSummaryPolyline || a.mapPolyline) && (
           <div className="absolute inset-0 z-0 opacity-[1] pointer-events-none">
             <RideMap
               polyline={(a.mapSummaryPolyline || a.mapPolyline)!}
-              height={420}
+              height={560}
               className="!rounded-none"
+              strokeColor={
+                an
+                  ? (RIDE_TYPE_COLORS[an.rideType] || RIDE_TYPE_COLORS.unknown)
+                      .text
+                  : "#6ee6ff"
+              }
             />
           </div>
         )}
         {/* Gradient overlay so text is readable */}
-        <div className="absolute inset-0 z-[1] bg-gradient-to-t from-[#090909] via-[#090909cc] to-[#09090966] pointer-events-none" />
+        <div className="absolute inset-0 z-[1] bg-gradient-to-t from-[#090909ee] via-[#090909a0] to-[#09090920] pointer-events-none" />
 
         {/* Hero content */}
-        <div className="relative z-[2] p-6 pb-5">
-          <div className="flex items-center justify-between gap-8 max-md:flex-col-reverse max-md:gap-4">
+        <div className="relative z-[2] px-10 pb-10 pt-24 max-md:px-6">
+          <div className="flex items-end justify-between gap-8 max-md:flex-col-reverse max-md:gap-6">
             <div className="flex-1 min-w-0">
               {an && <RideTypeBadge type={an.rideType} label={an.rideLabel} />}
-              <h1 className="font-display text-[1.65rem] font-bold text-chalk leading-tight mt-1.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
+              <h1 className="font-display text-[2rem] font-bold text-chalk leading-tight mt-2 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]">
                 {a.name}
               </h1>
-              <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                <p className="text-[0.75rem] text-[#aaa]">
+              <div className="flex flex-wrap items-center gap-2.5 mt-2">
+                <p className="text-[0.8rem] text-[#aaa]">
                   {fmtFullDate(new Date(a.startDateLocal))}
                 </p>
                 <SourceBadgesDetail sources={a.sources} />
@@ -1855,12 +1861,12 @@ export default function ActivityPage() {
                 )}
               </div>
               {a.description && (
-                <p className="text-[0.75rem] text-[#aaa] mt-2">
+                <p className="text-[0.8rem] text-[#aaa] mt-3">
                   {a.description}
                 </p>
               )}
               {an && (
-                <p className="text-[0.78rem] text-[#bbb] mt-2 leading-relaxed max-w-[540px]">
+                <p className="text-[0.85rem] text-[#bbb] mt-3 leading-relaxed max-w-[560px]">
                   {an.rideDescription}
                 </p>
               )}

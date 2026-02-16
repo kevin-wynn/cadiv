@@ -28,6 +28,16 @@ import {
 } from "../../src/lib/format";
 import { colors, fonts, radius, spacing } from "../../src/lib/theme";
 
+interface AppNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  meta: { provider?: string; count?: number } | null;
+  read: boolean;
+  createdAt: string;
+}
+
 interface Activity {
   id: string;
   sources?: ("strava" | "whoop")[];
@@ -47,6 +57,7 @@ interface Activity {
   mapSummaryPolyline?: string;
   trainer?: boolean;
   cadivInsight?: { text: string; type: string };
+  rideType?: string | null;
   strain?: number | null;
   scoreState?: string | null;
   zoneDurations?: {
@@ -142,6 +153,19 @@ const SPORT_COLORS: Record<string, string> = {
 
 function sportColor(s: string): string {
   return SPORT_COLORS[s] || colors.steelDark;
+}
+
+const RIDE_TYPE_ROUTE_COLORS: Record<string, string> = {
+  recovery: "#3a5a3a",
+  endurance: colors.cyan,
+  tempo: colors.metricTime,
+  threshold: colors.metricHr,
+  race: "#c060ff",
+};
+
+function rideTypeRouteColor(rideType?: string | null): string {
+  if (!rideType) return colors.cyan;
+  return RIDE_TYPE_ROUTE_COLORS[rideType] || colors.cyan;
 }
 
 // ---- Metric cell ----
@@ -321,6 +345,14 @@ function RideCard({
       unit: fmtSpeedUnit(),
     });
   }
+  if (activity.kilojoules && activity.kilojoules > 0) {
+    const cal = Math.round(activity.kilojoules * 1.05); // rough kj → kcal
+    metrics.push({
+      label: "Energy",
+      value: cal.toLocaleString(),
+      unit: "kcal",
+    });
+  }
 
   const hasMap = !!activity.mapSummaryPolyline && !activity.trainer;
 
@@ -346,9 +378,9 @@ function RideCard({
             <RouteMap
               polyline={activity.mapSummaryPolyline!}
               width={CARD_MAP_W}
-              height={100}
-              strokeWidth={1.5}
-              padding={10}
+              height={180}
+              strokeWidth={2.5}
+              strokeColor={rideTypeRouteColor(activity.rideType)}
             />
           </View>
         )}
@@ -637,6 +669,7 @@ export default function DashScreen() {
   >({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
 
   const fetchFeed = useCallback(async () => {
     try {
@@ -670,13 +703,38 @@ export default function DashScreen() {
     }
   }, []);
 
+  const fetchNotifications = useCallback(async () => {
+    try {
+      const data = await apiFetch<{
+        notifications: AppNotification[];
+        unreadCount: number;
+      }>("/api/notifications?limit=5");
+      setNotifications(data.notifications.filter((n) => !n.read));
+    } catch {
+      // silent
+    }
+  }, []);
+
   useEffect(() => {
     fetchFeed();
-  }, [fetchFeed]);
+    fetchNotifications();
+    const timer = setInterval(fetchNotifications, 30_000);
+    return () => clearInterval(timer);
+  }, [fetchFeed, fetchNotifications]);
 
   function onRefresh() {
     setRefreshing(true);
     fetchFeed();
+    fetchNotifications();
+  }
+
+  async function dismissNotification(id: string) {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    try {
+      await apiPost(`/api/notifications/${id}/dismiss`);
+    } catch {
+      // silent
+    }
   }
 
   const displayName = user
@@ -721,6 +779,36 @@ export default function DashScreen() {
                 </Text>
               </View>
             </View>
+
+            {/* Notification banners */}
+            {notifications.map((n) => (
+              <Pressable
+                key={n.id}
+                onPress={() => dismissNotification(n.id)}
+                style={notifStyles.banner}
+              >
+                <View
+                  style={[
+                    notifStyles.dot,
+                    {
+                      backgroundColor:
+                        n.meta?.provider === "strava"
+                          ? STRAVA_COLOR
+                          : n.meta?.provider === "whoop"
+                            ? WHOOP_COLOR
+                            : colors.ember,
+                    },
+                  ]}
+                />
+                <View style={notifStyles.content}>
+                  <Text style={notifStyles.title}>{n.title}</Text>
+                  <Text style={notifStyles.body} numberOfLines={1}>
+                    {n.body}
+                  </Text>
+                </View>
+                <Ionicons name="close" size={14} color={colors.steelDark} />
+              </Pressable>
+            ))}
           </View>
         }
         refreshControl={
@@ -807,5 +895,39 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.steelDark,
     marginTop: 4,
+  },
+});
+
+const notifStyles = StyleSheet.create({
+  banner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: colors.panel,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginTop: spacing.sm,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  content: {
+    flex: 1,
+  },
+  title: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: 13,
+    color: colors.chalk,
+  },
+  body: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    color: colors.steelDark,
+    marginTop: 1,
   },
 });

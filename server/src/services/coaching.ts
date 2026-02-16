@@ -1,5 +1,9 @@
 import { prisma } from "../lib/db.js";
 import { computeTrainingProfile, type TrainingProfile } from "./insights.js";
+import {
+  getNutritionCoachingContext,
+  type NutritionCoachingContext,
+} from "./nutrition.js";
 
 // ═══════════════════════════════════════════════════════════════
 // TYPES
@@ -1157,6 +1161,20 @@ export async function generateDailyBriefing(
   const weekNum = plan.weekCurrent;
   body += `\n\n📊 Week ${weekNum}/${plan.weekCount} of ${plan.name} | CTL: ${Math.round(ctl)} | TSB: ${Math.round(tsb) > 0 ? "+" : ""}${Math.round(tsb)}`;
 
+  // Nutrition coaching integration
+  try {
+    const nutCtx = await getNutritionCoachingContext(userId);
+    if (nutCtx.hasGoal) {
+      body += buildNutritionBriefingNote(
+        nutCtx,
+        todayWorkout,
+        coachProfile.primaryGoal,
+      );
+    }
+  } catch {
+    /* nutrition context is optional */
+  }
+
   return await createCoachMessage(
     userId,
     "daily_briefing",
@@ -1167,6 +1185,54 @@ export async function generateDailyBriefing(
     undefined,
     "4C",
   );
+}
+
+// Nutrition coaching note for daily briefings
+function buildNutritionBriefingNote(
+  nutCtx: NutritionCoachingContext,
+  todayWorkout: any,
+  primaryGoal: string,
+): string {
+  if (!nutCtx.dailyCalorieTarget) return "";
+
+  let note = "\n\n🍽 ";
+
+  // Workout day fueling advice
+  if (todayWorkout && todayWorkout.type !== "rest") {
+    const estBurn = Math.round(todayWorkout.durationMin * 8); // ~8 kcal/min cycling
+    const isHard = ["threshold", "vo2max", "sweetspot"].includes(
+      todayWorkout.type,
+    );
+
+    if (primaryGoal === "weight_loss") {
+      note += `Today's ride burns ~${estBurn} kcal. Fuel enough to perform (don't starve before intensity), but keep your daily target at ${nutCtx.dailyCalorieTarget} kcal.`;
+      if (isHard) {
+        note +=
+          " Pre-ride carbs are essential for quality intervals — eat to train, then manage the rest of the day.";
+      }
+    } else if (primaryGoal === "muscle_gain") {
+      note += `Today's ride burns ~${estBurn} kcal. Make sure you're eating above maintenance — protein within 30min post-ride is critical for adaptation.`;
+    } else {
+      note += `Today's ride burns ~${estBurn} kcal. ${isHard ? "Fuel well before intensity — 30-60g carbs 2h before hard efforts." : "Standard fueling is fine for today's effort level."}`;
+    }
+  } else {
+    // Rest day nutrition
+    if (primaryGoal === "weight_loss") {
+      note += `Rest day — keep calories at or slightly below target (${nutCtx.dailyCalorieTarget} kcal). Focus on protein and fiber to stay satiated.`;
+    } else {
+      note += `Rest day — prioritize recovery nutrition. Protein, anti-inflammatory foods, and hydration help your body adapt to training.`;
+    }
+  }
+
+  // Logging streak nudge
+  if (nutCtx.loggingStreakDays > 0 && nutCtx.loggingStreakDays >= 3) {
+    note += ` (${nutCtx.loggingStreakDays}-day logging streak 🔥)`;
+  } else if (nutCtx.daysLogged === 0) {
+    note +=
+      " Don't forget to log your meals — tracking is the first step to optimization.";
+  }
+
+  return note;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2189,6 +2255,47 @@ export async function generateWeekSummary(
   // Streak context
   if (profile.currentStreak > 0) {
     body += `\n\n🔥 Current streak: ${profile.currentStreak} day${profile.currentStreak > 1 ? "s" : ""}`;
+  }
+
+  // Nutrition weekly rollup
+  try {
+    const nutCtx = await getNutritionCoachingContext(userId);
+    if (nutCtx.hasGoal && nutCtx.daysLogged > 0) {
+      body += `\n\n🍽 Nutrition this week:`;
+      body += `\n• Avg daily intake: ${nutCtx.weekAvgCalories} kcal${nutCtx.dailyCalorieTarget ? ` (target: ${nutCtx.dailyCalorieTarget})` : ""}`;
+      body += `\n• Days logged: ${nutCtx.daysLogged}/7`;
+      if (nutCtx.weekGoalAdherence !== null) {
+        body += `\n• Goal adherence: ${nutCtx.weekGoalAdherence}%`;
+      }
+
+      // Goal-specific nutrition coaching
+      if (nutCtx.goal === "weight_loss") {
+        if (
+          nutCtx.weekGoalAdherence !== null &&
+          nutCtx.weekGoalAdherence >= 80
+        ) {
+          body += `\n\nNutrition discipline is on point. Combined with ${Math.round(totalHours)}h of training, you're creating a healthy calorie deficit. Stay consistent.`;
+        } else if (
+          nutCtx.weekGoalAdherence !== null &&
+          nutCtx.weekGoalAdherence < 60
+        ) {
+          body += `\n\nNutrition needs attention — you're significantly off target. Weight loss requires a consistent calorie deficit. Track every meal, even the snacks.`;
+        }
+      } else if (
+        nutCtx.goal === "muscle_gain" ||
+        nutCtx.goal === "performance"
+      ) {
+        if (nutCtx.weekAvgCalories < (nutCtx.dailyCalorieTarget ?? 0) * 0.9) {
+          body += `\n\nYou're under-fueling for your goal. Under-eating sabotages training adaptations — make sure you're hitting your calorie and protein targets.`;
+        }
+      }
+
+      if (nutCtx.daysLogged < 4) {
+        body += `\n\nLogging only ${nutCtx.daysLogged} of 7 days gives an incomplete picture. Aim for daily tracking — what gets measured gets managed.`;
+      }
+    }
+  } catch {
+    /* nutrition context is optional */
   }
 
   // Update last summary date

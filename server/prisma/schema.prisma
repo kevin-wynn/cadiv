@@ -27,6 +27,10 @@ model User {
   coachMessages    CoachMessage[]
   coachingProfile  CoachingProfile?
   preferences      UserPreferences?
+  nutritionGoal    NutritionGoal?
+  foodLogs         FoodLog[]
+  notifications    Notification[]
+  syncCursors      SyncCursor[]
 
   @@map("users")
 }
@@ -442,4 +446,129 @@ model WeatherCache {
   @@unique([lat, lng, date])
   @@index([date])
   @@map("weather_cache")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NUTRITION
+// ═══════════════════════════════════════════════════════════════
+
+model NutritionGoal {
+  id     String @id @default(uuid())
+  userId String @unique
+
+  // Body metrics (for TDEE calculation)
+  weightKg Float? // current weight in kg
+  heightCm Float? // height in cm
+  age      Int? // years
+  sex      String? // "male" | "female"
+
+  // Activity baseline (non-exercise)
+  activityLevel String @default("moderate") // "sedentary" | "light" | "moderate" | "active" | "very_active"
+
+  // Computed values (recalculated when metrics or activity changes)
+  computedBmr  Int? // Basal Metabolic Rate (Mifflin-St Jeor)
+  computedTdee Int? // Total Daily Energy Expenditure (BMR × activity multiplier)
+
+  // Targets (may be user-overridden or auto-calculated from TDEE + goal)
+  dailyCalorieTarget Int // kcal — the active daily target
+  proteinGrams       Int? // g
+  carbGrams          Int? // g
+  fatGrams           Int? // g
+  fiberGrams         Int? // g
+
+  goal                 String // "weight_loss" | "maintenance" | "muscle_gain" | "performance"
+  targetWeightKg       Float? // goal weight
+  weeklyWeightChangeKg Float? // +/- kg per week target (negative = loss)
+  activityMultiplier   Float  @default(1.55) // PAL factor (legacy / override)
+
+  // Whether the calorie target is auto-managed or manually overridden
+  autoCalories Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("nutrition_goals")
+}
+
+model FoodLog {
+  id     String @id @default(uuid())
+  userId String
+
+  date DateTime @db.Date // calendar date
+  meal String // "breakfast" | "lunch" | "dinner" | "snack"
+
+  // Food identification
+  name         String
+  brand        String?
+  barcode      String? // EAN/UPC from Open Food Facts
+  offProductId String? // Open Food Facts product code
+
+  // Serving
+  servingSize Float // amount consumed
+  servingUnit String // "g" | "ml" | "serving" | "oz"
+
+  // Nutrition per serving consumed (already scaled)
+  calories     Float // kcal
+  protein      Float? // g
+  carbs        Float? // g
+  fat          Float? // g
+  fiber        Float? // g
+  sugar        Float? // g
+  sodium       Float? // mg
+  saturatedFat Float? // g
+
+  // For custom/manual entries
+  isManual Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@index([userId, date, meal])
+  @@map("food_logs")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTIFICATIONS & SYNC
+// ═══════════════════════════════════════════════════════════════
+
+model Notification {
+  id     String @id @default(uuid())
+  userId String
+
+  type  String // "new_activities" | "sync_error" | "system"
+  title String
+  body  String
+  meta  Json? // e.g. { provider: "strava", count: 3, activityNames: [...] }
+
+  read      Boolean @default(false)
+  dismissed Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, dismissed, createdAt])
+  @@map("notifications")
+}
+
+model SyncCursor {
+  id       String @id @default(uuid())
+  userId   String
+  provider String // "strava" | "whoop"
+
+  lastSyncAt     DateTime // when we last ran a sync for this user+provider
+  lastActivityAt DateTime? // timestamp of the most recent activity we've seen
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider])
+  @@map("sync_cursors")
 }

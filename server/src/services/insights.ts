@@ -1122,7 +1122,7 @@ function computePercentile(value: number, values: number[]): number {
 }
 
 // ---- Ride classification ----
-function classifyRide(
+export function classifyRide(
   iif: number | null,
   hours: number,
   elevFt: number,

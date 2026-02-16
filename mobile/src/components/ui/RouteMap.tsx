@@ -1,6 +1,10 @@
-import React, { useMemo } from "react";
-import { View } from "react-native";
-import Svg, { Polyline, Defs, LinearGradient, Stop } from "react-native-svg";
+import React, { useCallback, useMemo, useRef } from "react";
+import { Platform, View } from "react-native";
+import MapView, {
+  Polyline as MapPolyline,
+  PROVIDER_GOOGLE,
+  UrlTile,
+} from "react-native-maps";
 import { decodePolyline, getBounds } from "../../lib/polyline";
 import { colors } from "../../lib/theme";
 
@@ -14,67 +18,130 @@ interface RouteMapProps {
   gradient?: boolean;
 }
 
+const DARK_MAP_STYLE = [
+  { elementType: "geometry", stylers: [{ color: "#0d0d0d" }] },
+  { elementType: "labels", stylers: [{ visibility: "off" }] },
+  {
+    featureType: "road",
+    elementType: "geometry",
+    stylers: [{ color: "#1a1a1a" }],
+  },
+  {
+    featureType: "road",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#111111" }],
+  },
+  {
+    featureType: "water",
+    elementType: "geometry",
+    stylers: [{ color: "#080810" }],
+  },
+  {
+    featureType: "landscape.natural",
+    elementType: "geometry",
+    stylers: [{ color: "#0e0e0e" }],
+  },
+  {
+    featureType: "poi.park",
+    elementType: "geometry",
+    stylers: [{ color: "#0c0e0c" }],
+  },
+  {
+    featureType: "transit",
+    stylers: [{ visibility: "off" }],
+  },
+  {
+    featureType: "administrative",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#151515" }],
+  },
+];
+
+const CARTO_DARK_TILE =
+  "https://a.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}@2x.png";
+
 export function RouteMap({
   polyline,
   width,
   height,
   strokeColor = colors.cyan,
   strokeWidth = 2,
-  padding = 12,
-  gradient = true,
+  padding = 16,
 }: RouteMapProps) {
-  const svgPoints = useMemo(() => {
-    if (!polyline) return "";
+  const mapRef = useRef<MapView>(null);
+
+  const coords = useMemo(() => {
+    if (!polyline) return [];
     const decoded = decodePolyline(polyline);
-    if (decoded.length < 2) return "";
+    if (decoded.length < 2) return [];
+    return decoded.map(([lat, lng]) => ({ latitude: lat, longitude: lng }));
+  }, [polyline]);
 
-    const bounds = getBounds(decoded);
-    const latRange = bounds.maxLat - bounds.minLat || 0.001;
-    const lngRange = bounds.maxLng - bounds.minLng || 0.001;
+  const onMapReady = useCallback(() => {
+    if (mapRef.current && coords.length >= 2) {
+      mapRef.current.fitToCoordinates(coords, {
+        edgePadding: {
+          top: padding,
+          right: padding,
+          bottom: padding,
+          left: padding,
+        },
+        animated: false,
+      });
+    }
+  }, [coords, padding]);
 
-    const drawW = width - padding * 2;
-    const drawH = height - padding * 2;
+  if (coords.length < 2) return null;
 
-    // Maintain aspect ratio
-    const latScale = drawH / latRange;
-    const lngScale = drawW / lngRange;
-    const scale = Math.min(latScale, lngScale);
-
-    const offsetX = padding + (drawW - lngRange * scale) / 2;
-    const offsetY = padding + (drawH - latRange * scale) / 2;
-
-    return decoded
-      .map(([lat, lng]) => {
-        const x = offsetX + (lng - bounds.minLng) * scale;
-        const y = offsetY + (bounds.maxLat - lat) * scale;
-        return `${x},${y}`;
-      })
-      .join(" ");
-  }, [polyline, width, height, padding]);
-
-  if (!svgPoints) return null;
+  // Rough initial region so the map has something to render before fitToCoordinates fires
+  const bounds = getBounds(
+    coords.map((c) => [c.latitude, c.longitude] as [number, number]),
+  );
+  const initialRegion = {
+    latitude: (bounds.minLat + bounds.maxLat) / 2,
+    longitude: (bounds.minLng + bounds.maxLng) / 2,
+    latitudeDelta: (bounds.maxLat - bounds.minLat) * 1.5 || 0.01,
+    longitudeDelta: (bounds.maxLng - bounds.minLng) * 1.5 || 0.01,
+  };
 
   return (
-    <View style={{ width, height }}>
-      <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-        {gradient && (
-          <Defs>
-            <LinearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor={strokeColor} stopOpacity="0.3" />
-              <Stop offset="0.5" stopColor={strokeColor} stopOpacity="0.8" />
-              <Stop offset="1" stopColor={strokeColor} stopOpacity="1" />
-            </LinearGradient>
-          </Defs>
+    <View style={{ width, height, overflow: "hidden" }}>
+      <MapView
+        ref={mapRef}
+        style={{ width, height }}
+        initialRegion={initialRegion}
+        onMapReady={onMapReady}
+        provider={Platform.OS === "android" ? PROVIDER_GOOGLE : undefined}
+        customMapStyle={Platform.OS === "android" ? DARK_MAP_STYLE : undefined}
+        userInterfaceStyle="dark"
+        mapType={Platform.OS === "ios" ? "mutedStandard" : "standard"}
+        scrollEnabled={false}
+        zoomEnabled={false}
+        rotateEnabled={false}
+        pitchEnabled={false}
+        toolbarEnabled={false}
+        showsUserLocation={false}
+        showsMyLocationButton={false}
+        showsCompass={false}
+        showsScale={false}
+        showsTraffic={false}
+        showsBuildings={false}
+        showsIndoors={false}
+        showsPointsOfInterest={false}
+        legalLabelInsets={{ top: 0, left: 0, bottom: -20, right: -20 }}
+        pointerEvents="none"
+      >
+        {Platform.OS === "ios" && (
+          <UrlTile urlTemplate={CARTO_DARK_TILE} maximumZ={19} tileSize={512} />
         )}
-        <Polyline
-          points={svgPoints}
-          fill="none"
-          stroke={gradient ? "url(#routeGrad)" : strokeColor}
+        <MapPolyline
+          coordinates={coords}
+          strokeColor={strokeColor}
           strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          lineCap="round"
+          lineJoin="round"
         />
-      </Svg>
+      </MapView>
     </View>
   );
 }

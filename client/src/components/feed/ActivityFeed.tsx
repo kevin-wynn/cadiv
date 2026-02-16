@@ -208,6 +208,20 @@ const DEFAULT_META = {
   accentBg: "#6ee6ff",
 };
 
+// ---- Ride type → route color mapping ----
+const RIDE_TYPE_ROUTE_COLORS: Record<string, string> = {
+  recovery: "#3a5a3a",
+  endurance: "#6ee6ff",
+  tempo: "#f0a050",
+  threshold: "#ff6b6b",
+  race: "#c060ff",
+};
+
+function rideTypeRouteColor(rideType?: string | null): string {
+  if (!rideType) return "#6ee6ff";
+  return RIDE_TYPE_ROUTE_COLORS[rideType] || "#6ee6ff";
+}
+
 // ---- Source badges (Strava / Whoop logos) ----
 const STRAVA_COLOR = "#FC4C02";
 const WHOOP_COLOR = "#44B4A6";
@@ -414,7 +428,11 @@ function RideCard({
       className="group block no-underline text-inherit border border-[#1e1e1e] rounded bg-[#141414] overflow-hidden cursor-pointer transition-all duration-200 hover:border-[#2a2a2a] hover:bg-[#181818]"
     >
       {hasMap ? (
-        <RideMap polyline={activity.mapSummaryPolyline!} height={200} />
+        <RideMap
+          polyline={activity.mapSummaryPolyline!}
+          height={200}
+          strokeColor={rideTypeRouteColor(activity.rideType)}
+        />
       ) : (
         <div className="w-full h-[200px] bg-[#0a0a0a] relative flex items-center justify-center">
           <svg

@@ -1,7 +1,11 @@
 import { Router, type Request, type Response } from "express";
 import { prisma } from "../lib/db.js";
 import { requireAuth } from "../middleware/requireAuth.js";
-import { computeActivityBrief, estimateFtp } from "../services/insights.js";
+import {
+  classifyRide,
+  computeActivityBrief,
+  estimateFtp,
+} from "../services/insights.js";
 
 const router = Router();
 
@@ -74,7 +78,7 @@ router.get("/", async (req: Request, res: Response) => {
     const recentForContext = await prisma.stravaActivity.findMany({
       where: { userId },
       orderBy: { startDate: "desc" },
-      take: 30,
+      take: 100,
       select: {
         id: true,
         distance: true,
@@ -311,6 +315,7 @@ router.get("/feed", async (req: Request, res: Response) => {
         text: string;
         type: "positive" | "neutral" | "improvement";
       } | null;
+      rideType: string | null;
       // Whoop data (present when whoop is a source)
       strain: number | null;
       scoreState: string | null;
@@ -330,7 +335,8 @@ router.get("/feed", async (req: Request, res: Response) => {
     };
 
     // Build FTP context from strava for insights
-    const recentForContext = stravaActivities.slice(0, 30);
+    // Use up to 100 most recent rides for FTP (matches activity detail page)
+    const recentForContext = stravaActivities.slice(0, 100);
     const ftpContext = recentForContext.map((a) => ({
       distance: a.distance,
       movingTime: a.movingTime,
@@ -410,6 +416,13 @@ router.get("/feed", async (req: Request, res: Response) => {
           feedPersonality,
         );
 
+        // Compute ride type for map color
+        const np = a.weightedAverageWatts ?? a.averageWatts;
+        const iif = np && ftp ? np / ftp : null;
+        const hours = a.movingTime / 3600;
+        const elevFt = a.totalElevationGain * 3.28084;
+        const classification = classifyRide(iif, hours, elevFt, a.prCount);
+
         return {
           id: a.id,
           sources: ["strava" as const],
@@ -433,6 +446,7 @@ router.get("/feed", async (req: Request, res: Response) => {
           trainer: a.trainer,
           prCount: a.prCount,
           cadivInsight: brief,
+          rideType: classification.type,
           strain: null,
           scoreState: null,
           whoopHeartrate: null,
@@ -524,6 +538,7 @@ router.get("/feed", async (req: Request, res: Response) => {
           trainer: false,
           prCount: 0,
           cadivInsight: null,
+          rideType: null,
           strain: w.strain,
           scoreState: w.scoreState,
           whoopHeartrate: w.averageHeartRate,

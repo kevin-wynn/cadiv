@@ -6,6 +6,7 @@ interface RideMapProps {
   height?: number;
   interactive?: boolean;
   className?: string;
+  strokeColor?: string;
 }
 
 /**
@@ -18,6 +19,7 @@ export default function RideMap({
   height = 200,
   interactive = false,
   className = "",
+  strokeColor = "#6ee6ff",
 }: RideMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<any>(null);
@@ -57,7 +59,7 @@ export default function RideMap({
     });
 
     const line = L.polyline(points, {
-      color: "#6ee6ff",
+      color: strokeColor,
       weight: 2.5,
       opacity: 0.85,
       lineCap: "round",
@@ -71,7 +73,7 @@ export default function RideMap({
       map.remove();
       mapRef.current = null;
     };
-  }, [polyline, interactive]);
+  }, [polyline, interactive, strokeColor]);
 
   return (
     <div

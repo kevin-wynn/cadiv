@@ -142,10 +142,12 @@ async function fetchActivitiesPage(
   accessToken: string,
   page: number,
   perPage: number = 200,
+  after?: number,
 ): Promise<StravaSummaryActivity[]> {
   const url = new URL(`${STRAVA_API_BASE}/athlete/activities`);
   url.searchParams.set("page", String(page));
   url.searchParams.set("per_page", String(perPage));
+  if (after) url.searchParams.set("after", String(after));
 
   const response = await fetch(url.toString(), {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -156,7 +158,7 @@ async function fetchActivitiesPage(
     const retryAfter = Number(response.headers.get("retry-after") || 60);
     console.log(`Strava rate limited, waiting ${retryAfter}s...`);
     await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
-    return fetchActivitiesPage(accessToken, page, perPage);
+    return fetchActivitiesPage(accessToken, page, perPage, after);
   }
 
   if (!response.ok) {
@@ -184,6 +186,39 @@ export async function fetchAllCyclingActivities(
     console.log(`Fetching Strava activities page ${page}...`);
     const activities = await fetchActivitiesPage(accessToken, page, perPage);
 
+    if (activities.length === 0) break;
+
+    const cycling = activities.filter((a) =>
+      CYCLING_SPORT_TYPES.has(a.sport_type),
+    );
+    allActivities.push(...cycling);
+
+    if (activities.length < perPage) break;
+    page++;
+  }
+
+  return allActivities;
+}
+
+/**
+ * Fetch cycling activities created after a given epoch (for incremental sync).
+ * Returns only activities matching cycling sport types.
+ */
+export async function fetchCyclingActivitiesAfter(
+  accessToken: string,
+  afterEpoch: number,
+): Promise<StravaSummaryActivity[]> {
+  const allActivities: StravaSummaryActivity[] = [];
+  let page = 1;
+  const perPage = 200;
+
+  while (true) {
+    const activities = await fetchActivitiesPage(
+      accessToken,
+      page,
+      perPage,
+      afterEpoch,
+    );
     if (activities.length === 0) break;
 
     const cycling = activities.filter((a) =>

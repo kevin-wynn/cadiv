@@ -84,6 +84,16 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
   return res.json();
 }
 
+export async function apiDelete<T>(path: string): Promise<T> {
+  const headers = authHeaders();
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "DELETE",
+    headers,
+  });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  return res.json();
+}
+
 export async function apiPatch<T>(path: string, body?: unknown): Promise<T> {
   const headers = authHeaders();
   const res = await fetch(`${API_BASE}${path}`, {

@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import NotificationBell from "../components/shared/NotificationBell";
 
 interface Props {
   title?: string;
@@ -58,9 +59,15 @@ const { title = "Cadiv" } = Astro.props;
               class="text-sm text-steel transition hover:text-chalk">Coach</a
             >
             <a
+              href="/app/nutrition"
+              class="text-sm text-steel transition hover:text-chalk"
+              >Nutrition</a
+            >
+            <a
               href="/app/settings"
               class="text-sm text-steel transition hover:text-chalk">Settings</a
             >
+            <NotificationBell client:load />
             <button
               id="nav-logout"
               type="button"

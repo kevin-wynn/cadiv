@@ -19,6 +19,7 @@ export interface Activity {
   mapSummaryPolyline?: string;
   trainer: boolean;
   cadivInsight?: { text: string; type: "positive" | "neutral" | "improvement" };
+  rideType?: string | null;
   // Whoop data (present on merged or whoop-only entries)
   strain?: number | null;
   scoreState?: string | null;
@@ -147,4 +148,151 @@ export interface RideAdvice {
 export interface ForecastReport {
   days: DayWeather[];
   rideAdvice: RideAdvice[];
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NUTRITION
+// ═══════════════════════════════════════════════════════════════
+
+export interface NutritionGoal {
+  id: string;
+  weightKg: number | null;
+  heightCm: number | null;
+  age: number | null;
+  sex: string | null;
+  activityLevel: string;
+  computedBmr: number | null;
+  computedTdee: number | null;
+  dailyCalorieTarget: number;
+  proteinGrams: number | null;
+  carbGrams: number | null;
+  fatGrams: number | null;
+  fiberGrams: number | null;
+  goal: string;
+  targetWeightKg: number | null;
+  weeklyWeightChangeKg: number | null;
+  activityMultiplier: number;
+  autoCalories: boolean;
+}
+
+export interface FoodLogEntry {
+  id: string;
+  date: string;
+  meal: string;
+  name: string;
+  brand: string | null;
+  barcode: string | null;
+  servingSize: number;
+  servingUnit: string;
+  calories: number;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+  fiber: number | null;
+  sugar: number | null;
+  sodium: number | null;
+  saturatedFat: number | null;
+  isManual: boolean;
+  createdAt: string;
+}
+
+export interface MacroTotals {
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number;
+  sugar: number;
+  sodium: number;
+  saturatedFat: number;
+}
+
+export interface MealBreakdown {
+  meal: string;
+  entries: FoodLogEntry[];
+  totals: MacroTotals;
+}
+
+export interface DailySummary {
+  date: string;
+  meals: MealBreakdown[];
+  totals: MacroTotals;
+  goal: NutritionGoal | null;
+  caloriesBurned: number;
+  netCalories: number;
+  goalDelta: number | null;
+}
+
+export interface WeeklyNutritionSummary {
+  weekStart: string;
+  weekEnd: string;
+  days: {
+    date: string;
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    caloriesBurned: number;
+    netCalories: number;
+    logged: boolean;
+  }[];
+  avgCalories: number;
+  avgProtein: number;
+  avgCarbs: number;
+  avgFat: number;
+  avgFiber: number;
+  totalCaloriesBurned: number;
+  totalCaloriesConsumed: number;
+  netWeeklyCalories: number;
+  daysLogged: number;
+  compliancePct: number;
+  goalAdherence: number | null;
+}
+
+export interface NutritionDashboard {
+  goal: NutritionGoal | null;
+  today: DailySummary;
+  weekSummary: WeeklyNutritionSummary;
+  recentLogs: FoodLogEntry[];
+  streakDays: number;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════════════
+
+export interface AppNotification {
+  id: string;
+  type: string;
+  title: string;
+  body: string;
+  meta: { provider?: string; count?: number; activityNames?: string[] } | null;
+  read: boolean;
+  dismissed: boolean;
+  createdAt: string;
+}
+
+export interface NotificationsResponse {
+  notifications: AppNotification[];
+  unreadCount: number;
+}
+
+export interface NormalizedFood {
+  offCode: string;
+  name: string;
+  brand: string;
+  imageUrl?: string;
+  nutriScore?: string;
+  servingSize: number;
+  servingLabel: string;
+  per100g: {
+    calories: number;
+    protein: number;
+    carbs: number;
+    fat: number;
+    fiber: number;
+    sugar: number;
+    sodium: number;
+    saturatedFat: number;
+  };
 }
