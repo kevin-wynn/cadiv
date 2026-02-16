@@ -1,7 +1,10 @@
+import bcrypt from "bcrypt";
 import { Router, type Request, type Response } from "express";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import { prisma } from "../lib/db.js";
+
+const SALT_ROUNDS = 12;
 
 const stateSecret =
   process.env.SESSION_SECRET ?? "dev-session-secret-change-me";
@@ -56,6 +59,47 @@ const successRedirect =
   process.env.STRAVA_SUCCESS_REDIRECT ?? `${appOrigin}/app/dash`;
 const failureRedirect =
   process.env.STRAVA_FAILURE_REDIRECT ?? `${appOrigin}/?auth=error`;
+
+// ---------------------------------------------------------------------------
+// Local auth: login only (user provisioned via env vars on startup)
+// ---------------------------------------------------------------------------
+router.post("/login", async (req: Request, res: Response) => {
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res
+      .status(400)
+      .json({ error: "Username and password are required" });
+  }
+
+  try {
+    const user = await prisma.user.findUnique({ where: { username } });
+    if (!user || !user.passwordHash) {
+      return res.status(401).json({ error: "Invalid username or password" });
+    }
+
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ error: "Invalid username or password" });
+    }
+
+    req.session.userId = user.id;
+
+    return res.json({
+      ok: true,
+      user: {
+        id: user.id,
+        username: user.username,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        avatarUrl: user.avatarUrl,
+      },
+    });
+  } catch (err) {
+    console.error("Login error", err);
+    return res.status(500).json({ error: "Internal error" });
+  }
+});
 
 router.get("/me", async (req: Request, res: Response) => {
   if (!req.session.userId) {
@@ -127,6 +171,11 @@ router.post("/logout", (req: Request, res: Response) => {
 });
 
 router.get("/strava", (req: Request, res: Response) => {
+  // User must be logged in before connecting Strava
+  if (!req.session.userId) {
+    return res.redirect(`${failureRedirect}&reason=not_logged_in`);
+  }
+
   if (!stravaClientId || !stravaClientSecret || !stravaRedirectUri) {
     return res.status(500).json({
       error: "Strava OAuth is not configured",
@@ -197,11 +246,16 @@ router.get("/strava/callback", async (req: Request, res: Response) => {
       return res.redirect(`${failureRedirect}&reason=token_exchange_failed`);
     }
 
+    // User must be logged in to link Strava
+    if (!req.session.userId) {
+      return res.redirect(`${failureRedirect}&reason=not_logged_in`);
+    }
+
     const tokenData = (await response.json()) as StravaTokenResponse;
     const stravaId = String(tokenData.athlete.id);
 
-    // Upsert auth record + user in a transaction
-    const auth = await prisma.auth.upsert({
+    // Upsert auth record linked to the current authenticated user
+    await prisma.auth.upsert({
       where: {
         provider_providerId: { provider: "strava", providerId: stravaId },
       },
@@ -214,6 +268,7 @@ router.get("/strava/callback", async (req: Request, res: Response) => {
         athleteJson: JSON.parse(JSON.stringify(tokenData.athlete)),
       },
       create: {
+        userId: req.session.userId,
         provider: "strava",
         providerId: stravaId,
         accessToken: tokenData.access_token,
@@ -222,35 +277,26 @@ router.get("/strava/callback", async (req: Request, res: Response) => {
         scope: "read,activity:read_all,profile:read_all",
         tokenType: tokenData.token_type,
         athleteJson: JSON.parse(JSON.stringify(tokenData.athlete)),
-        user: {
-          create: {
-            username: tokenData.athlete.username,
-            firstName: tokenData.athlete.firstname,
-            lastName: tokenData.athlete.lastname,
-            avatarUrl: tokenData.athlete.profile,
-          },
-        },
       },
-      include: { user: true },
     });
 
-    // Backfill user details if they were empty (returning user)
-    const user = auth.user;
-    const updates: Record<string, string> = {};
-    if (!user.firstName && tokenData.athlete.firstname)
-      updates.firstName = tokenData.athlete.firstname;
-    if (!user.lastName && tokenData.athlete.lastname)
-      updates.lastName = tokenData.athlete.lastname;
-    if (!user.avatarUrl && tokenData.athlete.profile)
-      updates.avatarUrl = tokenData.athlete.profile;
-    if (!user.username && tokenData.athlete.username)
-      updates.username = tokenData.athlete.username;
+    // Backfill user profile from Strava if fields are empty
+    const user = await prisma.user.findUnique({
+      where: { id: req.session.userId },
+    });
+    if (user) {
+      const updates: Record<string, string> = {};
+      if (!user.firstName && tokenData.athlete.firstname)
+        updates.firstName = tokenData.athlete.firstname;
+      if (!user.lastName && tokenData.athlete.lastname)
+        updates.lastName = tokenData.athlete.lastname;
+      if (!user.avatarUrl && tokenData.athlete.profile)
+        updates.avatarUrl = tokenData.athlete.profile;
 
-    if (Object.keys(updates).length > 0) {
-      await prisma.user.update({ where: { id: user.id }, data: updates });
+      if (Object.keys(updates).length > 0) {
+        await prisma.user.update({ where: { id: user.id }, data: updates });
+      }
     }
-
-    req.session.userId = user.id;
 
     return res.redirect(successRedirect);
   } catch (callbackError) {
@@ -260,15 +306,63 @@ router.get("/strava/callback", async (req: Request, res: Response) => {
 });
 
 // ---------------------------------------------------------------------------
-// Mobile auth: accepts Strava auth code, exchanges for tokens, returns JWT
+// Mobile auth: username/password login → JWT
 // ---------------------------------------------------------------------------
 const jwtSecret = process.env.SESSION_SECRET ?? "dev-session-secret-change-me";
 
+router.post("/mobile/login", async (req: Request, res: Response) => {
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res
+      .status(400)
+      .json({ error: "Username and password are required" });
+  }
+
+  try {
+    const user = await prisma.user.findUnique({ where: { username } });
+    if (!user || !user.passwordHash) {
+      return res.status(401).json({ error: "Invalid username or password" });
+    }
+
+    const valid = await bcrypt.compare(password, user.passwordHash);
+    if (!valid) {
+      return res.status(401).json({ error: "Invalid username or password" });
+    }
+
+    const token = jwt.sign({ userId: user.id }, jwtSecret, {
+      expiresIn: "30d",
+    });
+
+    return res.json({
+      token,
+      user: {
+        id: user.id,
+        username: user.username,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        avatarUrl: user.avatarUrl,
+      },
+    });
+  } catch (err) {
+    console.error("Mobile login error", err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Mobile: link Strava to authenticated user (code exchange → upsert auth)
+// ---------------------------------------------------------------------------
 router.post("/mobile/callback", async (req: Request, res: Response) => {
   const { code } = req.body;
 
   if (!code || typeof code !== "string") {
     return res.status(400).json({ error: "Missing auth code" });
+  }
+
+  // Must be authenticated (JWT middleware populates session.userId)
+  if (!req.session.userId) {
+    return res.status(401).json({ error: "Authentication required" });
   }
 
   if (!stravaClientId || !stravaClientSecret) {
@@ -299,7 +393,7 @@ router.post("/mobile/callback", async (req: Request, res: Response) => {
     const tokenData = (await response.json()) as StravaTokenResponse;
     const stravaId = String(tokenData.athlete.id);
 
-    const auth = await prisma.auth.upsert({
+    await prisma.auth.upsert({
       where: {
         provider_providerId: { provider: "strava", providerId: stravaId },
       },
@@ -312,6 +406,7 @@ router.post("/mobile/callback", async (req: Request, res: Response) => {
         athleteJson: JSON.parse(JSON.stringify(tokenData.athlete)),
       },
       create: {
+        userId: req.session.userId,
         provider: "strava",
         providerId: stravaId,
         accessToken: tokenData.access_token,
@@ -320,73 +415,61 @@ router.post("/mobile/callback", async (req: Request, res: Response) => {
         scope: "read,activity:read_all,profile:read_all",
         tokenType: tokenData.token_type,
         athleteJson: JSON.parse(JSON.stringify(tokenData.athlete)),
-        user: {
-          create: {
-            username: tokenData.athlete.username,
-            firstName: tokenData.athlete.firstname,
-            lastName: tokenData.athlete.lastname,
-            avatarUrl: tokenData.athlete.profile,
-          },
-        },
       },
-      include: { user: true },
     });
 
-    const user = auth.user;
-    const updates: Record<string, string> = {};
-    if (!user.firstName && tokenData.athlete.firstname)
-      updates.firstName = tokenData.athlete.firstname;
-    if (!user.lastName && tokenData.athlete.lastname)
-      updates.lastName = tokenData.athlete.lastname;
-    if (!user.avatarUrl && tokenData.athlete.profile)
-      updates.avatarUrl = tokenData.athlete.profile;
-    if (!user.username && tokenData.athlete.username)
-      updates.username = tokenData.athlete.username;
+    // Backfill user profile from Strava if fields are empty
+    const user = await prisma.user.findUnique({
+      where: { id: req.session.userId },
+    });
+    if (user) {
+      const updates: Record<string, string> = {};
+      if (!user.firstName && tokenData.athlete.firstname)
+        updates.firstName = tokenData.athlete.firstname;
+      if (!user.lastName && tokenData.athlete.lastname)
+        updates.lastName = tokenData.athlete.lastname;
+      if (!user.avatarUrl && tokenData.athlete.profile)
+        updates.avatarUrl = tokenData.athlete.profile;
 
-    if (Object.keys(updates).length > 0) {
-      await prisma.user.update({ where: { id: user.id }, data: updates });
+      if (Object.keys(updates).length > 0) {
+        await prisma.user.update({ where: { id: user.id }, data: updates });
+      }
     }
 
-    const token = jwt.sign({ userId: user.id }, jwtSecret, {
-      expiresIn: "30d",
-    });
-
-    return res.json({
-      token,
-      user: {
-        id: user.id,
-        email: user.email,
-        username: user.username,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        avatarUrl: user.avatarUrl,
-      },
-    });
+    return res.json({ ok: true });
   } catch (err) {
-    console.error("Mobile auth callback error", err);
+    console.error("Mobile Strava callback error", err);
     return res.status(500).json({ error: "Internal server error" });
   }
 });
 
 // ---------------------------------------------------------------------------
-// Mobile auth: server-side redirect flow
-// Strava redirects here → server exchanges code → redirects to app with JWT
+// Mobile: server-side Strava redirect flow (link-only, requires JWT)
 // ---------------------------------------------------------------------------
 router.get("/mobile/strava/redirect", async (req: Request, res: Response) => {
   const code = typeof req.query.code === "string" ? req.query.code : undefined;
   const returnTo =
     typeof req.query.returnTo === "string" ? req.query.returnTo : undefined;
+  const jwtParam =
+    typeof req.query.jwt === "string" ? req.query.jwt : undefined;
   const error =
     typeof req.query.error === "string" ? req.query.error : undefined;
 
-  console.log("[mobile-auth] redirect received", {
-    code: !!code,
-    returnTo,
-    error,
-  });
-
   if (error || !code || !returnTo) {
     return res.status(400).send("OAuth failed: missing code or returnTo");
+  }
+
+  // Verify the JWT passed as a query param to identify the user
+  if (!jwtParam) {
+    return res.status(401).send("Authentication required");
+  }
+
+  let userId: string;
+  try {
+    const decoded = jwt.verify(jwtParam, jwtSecret) as { userId: string };
+    userId = decoded.userId;
+  } catch {
+    return res.status(401).send("Invalid or expired token");
   }
 
   if (!stravaClientId || !stravaClientSecret) {
@@ -417,7 +500,7 @@ router.get("/mobile/strava/redirect", async (req: Request, res: Response) => {
     const tokenData = (await response.json()) as StravaTokenResponse;
     const stravaId = String(tokenData.athlete.id);
 
-    const auth = await prisma.auth.upsert({
+    await prisma.auth.upsert({
       where: {
         provider_providerId: { provider: "strava", providerId: stravaId },
       },
@@ -430,6 +513,7 @@ router.get("/mobile/strava/redirect", async (req: Request, res: Response) => {
         athleteJson: JSON.parse(JSON.stringify(tokenData.athlete)),
       },
       create: {
+        userId,
         provider: "strava",
         providerId: stravaId,
         accessToken: tokenData.access_token,
@@ -438,43 +522,30 @@ router.get("/mobile/strava/redirect", async (req: Request, res: Response) => {
         scope: "read,activity:read_all,profile:read_all",
         tokenType: tokenData.token_type,
         athleteJson: JSON.parse(JSON.stringify(tokenData.athlete)),
-        user: {
-          create: {
-            username: tokenData.athlete.username,
-            firstName: tokenData.athlete.firstname,
-            lastName: tokenData.athlete.lastname,
-            avatarUrl: tokenData.athlete.profile,
-          },
-        },
       },
-      include: { user: true },
     });
 
-    const user = auth.user;
-    const updates: Record<string, string> = {};
-    if (!user.firstName && tokenData.athlete.firstname)
-      updates.firstName = tokenData.athlete.firstname;
-    if (!user.lastName && tokenData.athlete.lastname)
-      updates.lastName = tokenData.athlete.lastname;
-    if (!user.avatarUrl && tokenData.athlete.profile)
-      updates.avatarUrl = tokenData.athlete.profile;
-    if (!user.username && tokenData.athlete.username)
-      updates.username = tokenData.athlete.username;
+    // Backfill user profile from Strava if fields are empty
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (user) {
+      const updates: Record<string, string> = {};
+      if (!user.firstName && tokenData.athlete.firstname)
+        updates.firstName = tokenData.athlete.firstname;
+      if (!user.lastName && tokenData.athlete.lastname)
+        updates.lastName = tokenData.athlete.lastname;
+      if (!user.avatarUrl && tokenData.athlete.profile)
+        updates.avatarUrl = tokenData.athlete.profile;
 
-    if (Object.keys(updates).length > 0) {
-      await prisma.user.update({ where: { id: user.id }, data: updates });
+      if (Object.keys(updates).length > 0) {
+        await prisma.user.update({ where: { id: user.id }, data: updates });
+      }
     }
 
-    const token = jwt.sign({ userId: user.id }, jwtSecret, {
-      expiresIn: "30d",
-    });
-
-    // Redirect back to the Expo app via deep link with the JWT
-    const deepLink = `${returnTo}?token=${encodeURIComponent(token)}`;
-    console.log("[mobile-auth] redirecting to app:", deepLink.slice(0, 80));
+    // Redirect back to the Expo app via deep link
+    const deepLink = `${returnTo}?linked=strava`;
     return res.redirect(deepLink);
   } catch (err) {
-    console.error("Mobile auth redirect error", err);
+    console.error("Mobile Strava redirect error", err);
     return res.status(500).send("Internal server error");
   }
 });

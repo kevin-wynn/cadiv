@@ -1,12 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Dimensions,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import Animated, {
@@ -19,14 +24,23 @@ import Animated, {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CadivMark } from "../src/components/ui/CadivMark";
 import { useAuth } from "../src/contexts/AuthContext";
-import { clearServerUrl, getServerUrl } from "../src/lib/api";
+import {
+  clearServerUrl,
+  getCredentials,
+  getServerUrl,
+  setCredentials,
+} from "../src/lib/api";
 import { colors, fonts, radius, spacing } from "../src/lib/theme";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 
 export default function LoginScreen() {
   const { login } = useAuth();
-  const [loading, setLoading] = React.useState(false);
+  const stored = getCredentials();
+  const [username, setUsername] = useState(stored?.username ?? "");
+  const [password, setPassword] = useState(stored?.password ?? "");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   // Staggered entrance animations
   const brandOpacity = useSharedValue(0);
@@ -64,6 +78,11 @@ export default function LoginScreen() {
       1200,
       withTiming(1, { duration: 400, easing: ease }),
     );
+
+    // Auto-login if we have stored credentials
+    if (stored?.username && stored?.password) {
+      handleAutoLogin(stored.username, stored.password);
+    }
   }, []);
 
   const brandStyle = useAnimatedStyle(() => ({
@@ -82,84 +101,168 @@ export default function LoginScreen() {
     opacity: footerOpacity.value,
   }));
 
-  async function handleLogin() {
+  async function handleAutoLogin(user: string, pass: string) {
     setLoading(true);
-    const success = await login();
+    try {
+      const success = await login(user, pass);
+      if (success) {
+        router.replace("/(tabs)/dash");
+        return;
+      }
+    } catch {
+      // auto-login failed, let user try manually
+    }
     setLoading(false);
-    if (success) {
-      router.replace("/(tabs)/dash");
+  }
+
+  async function handleSubmit() {
+    Keyboard.dismiss();
+    setError("");
+    const trimmedUser = username.trim();
+
+    if (!trimmedUser || !password) {
+      setError("Username and password are required.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const success = await login(trimmedUser, password);
+      if (success) {
+        setCredentials(trimmedUser, password);
+        router.replace("/(tabs)/dash");
+      } else {
+        setError("Invalid username or password.");
+      }
+    } catch (err: any) {
+      setError(err?.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
     }
   }
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        {/* Animated brand mark */}
-        <Animated.View style={[styles.brandContainer, brandStyle]}>
-          <CadivMark size={72} delay={100} />
-          <View style={{ height: 16 }} />
-          <Text style={styles.brand}>CADIV</Text>
-        </Animated.View>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Animated brand mark */}
+          <Animated.View style={[styles.brandContainer, brandStyle]}>
+            <CadivMark size={56} delay={100} />
+            <View style={{ height: 12 }} />
+            <Text style={styles.brand}>CADIV</Text>
+          </Animated.View>
 
-        <Animated.Text style={[styles.tagline, taglineStyle]}>
-          Cycling Intelligence
-        </Animated.Text>
-
-        {/* Accent line */}
-        <Animated.View style={[styles.accentLine, lineStyle]} />
-
-        <View style={styles.spacer} />
-
-        {/* CTA */}
-        <Animated.View style={[styles.ctaContainer, ctaStyle]}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.stravaButton,
-              pressed && styles.stravaButtonPressed,
-            ]}
-            onPress={handleLogin}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : (
-              <View style={styles.buttonInner}>
-                <Ionicons name="logo-octocat" size={18} color="#fff" />
-                <Text style={styles.stravaButtonText}>Connect with Strava</Text>
-              </View>
-            )}
-          </Pressable>
-
-          <Animated.Text style={[styles.footnote, footerStyle]}>
-            Sign in with your Strava account to unlock{"\n"}personalized cycling
-            analytics
+          <Animated.Text style={[styles.tagline, taglineStyle]}>
+            Cycling Intelligence
           </Animated.Text>
-        </Animated.View>
 
-        {/* Server info */}
-        <Animated.View style={[styles.serverRow, footerStyle]}>
-          <Ionicons name="server-outline" size={12} color={colors.muted} />
-          <Text style={styles.serverUrl} numberOfLines={1}>
-            {getServerUrl() ?? "—"}
-          </Text>
-          <Pressable
-            onPress={() => {
-              clearServerUrl();
-              router.replace("/connect" as any);
-            }}
-            hitSlop={8}
-          >
-            <Text style={styles.changeServer}>Change</Text>
-          </Pressable>
-        </Animated.View>
+          <Animated.View style={[styles.accentLine, lineStyle]} />
 
-        {/* Bottom brand line */}
-        <Animated.View style={[styles.bottomRow, footerStyle]}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.versionText}>v0.1</Text>
-          <View style={styles.dividerLine} />
-        </Animated.View>
-      </View>
+          <View style={{ height: 40 }} />
+
+          {/* Form */}
+          <Animated.View style={[styles.formContainer, ctaStyle]}>
+            <Text style={styles.inputLabel}>Username</Text>
+            <View
+              style={[styles.inputRow, error ? styles.inputRowError : null]}
+            >
+              <Ionicons
+                name="person-outline"
+                size={16}
+                color={colors.steelDark}
+                style={{ marginRight: 10 }}
+              />
+              <TextInput
+                style={styles.input}
+                value={username}
+                onChangeText={(t) => {
+                  setUsername(t);
+                  setError("");
+                }}
+                placeholder="your-username"
+                placeholderTextColor={colors.muted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="next"
+              />
+            </View>
+
+            <View style={{ height: 12 }} />
+            <Text style={styles.inputLabel}>Password</Text>
+            <View
+              style={[styles.inputRow, error ? styles.inputRowError : null]}
+            >
+              <Ionicons
+                name="lock-closed-outline"
+                size={16}
+                color={colors.steelDark}
+                style={{ marginRight: 10 }}
+              />
+              <TextInput
+                style={styles.input}
+                value={password}
+                onChangeText={(t) => {
+                  setPassword(t);
+                  setError("");
+                }}
+                placeholder="••••••••"
+                placeholderTextColor={colors.muted}
+                secureTextEntry
+                returnKeyType="go"
+                onSubmitEditing={handleSubmit}
+              />
+            </View>
+
+            {error ? <Text style={styles.errorText}>{error}</Text> : null}
+
+            <Pressable
+              style={({ pressed }) => [
+                styles.submitButton,
+                pressed && { opacity: 0.85 },
+                loading && { opacity: 0.7 },
+              ]}
+              onPress={handleSubmit}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : (
+                <Text style={styles.submitButtonText}>Sign In</Text>
+              )}
+            </Pressable>
+          </Animated.View>
+
+          {/* Server info */}
+          <Animated.View style={[styles.serverRow, footerStyle]}>
+            <Ionicons name="server-outline" size={12} color={colors.muted} />
+            <Text style={styles.serverUrl} numberOfLines={1}>
+              {getServerUrl() ?? "—"}
+            </Text>
+            <Pressable
+              onPress={() => {
+                clearServerUrl();
+                router.replace("/connect" as any);
+              }}
+              hitSlop={8}
+            >
+              <Text style={styles.changeServer}>Change</Text>
+            </Pressable>
+          </Animated.View>
+
+          {/* Bottom brand line */}
+          <Animated.View style={[styles.bottomRow, footerStyle]}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.versionText}>v0.1</Text>
+            <View style={styles.dividerLine} />
+          </Animated.View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -170,97 +273,90 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg0,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: spacing.xxl,
+    paddingBottom: 40,
   },
   brandContainer: {
     alignItems: "center",
   },
   brand: {
     fontFamily: fonts.displayBold,
-    fontSize: 52,
+    fontSize: 36,
     color: colors.chalk,
-    letterSpacing: 8,
+    letterSpacing: 6,
   },
   tagline: {
     fontFamily: fonts.bodyMedium,
-    fontSize: 13,
+    fontSize: 12,
     color: colors.steelDark,
-    marginTop: 8,
-    letterSpacing: 3,
+    marginTop: 6,
+    letterSpacing: 2,
     textTransform: "uppercase",
   },
   accentLine: {
     height: 1,
     backgroundColor: colors.ember,
-    marginTop: 20,
+    marginTop: 16,
     borderRadius: 1,
   },
-  spacer: {
-    height: 72,
-  },
-  ctaContainer: {
+  formContainer: {
     width: "100%",
-    alignItems: "center",
   },
-  stravaButton: {
+  inputLabel: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: 10,
+    color: colors.steelDark,
+    textTransform: "uppercase",
+    letterSpacing: 1.5,
+    marginBottom: 6,
+  },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.panel3,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.md,
+    paddingHorizontal: 14,
+  },
+  inputRowError: {
+    borderColor: colors.danger + "60",
+  },
+  input: {
+    flex: 1,
+    fontFamily: fonts.body,
+    fontSize: 15,
+    color: colors.chalk,
+    paddingVertical: 14,
+  },
+  errorText: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    color: colors.danger,
+    marginTop: 8,
+  },
+  submitButton: {
     backgroundColor: colors.ember,
     paddingVertical: 15,
-    paddingHorizontal: 28,
     borderRadius: radius.md,
     width: "100%",
     alignItems: "center",
-    flexDirection: "row",
-    justifyContent: "center",
+    marginTop: 16,
   },
-  stravaButtonPressed: {
-    opacity: 0.85,
-  },
-  buttonInner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  stravaButtonText: {
+  submitButtonText: {
     fontFamily: fonts.bodySemiBold,
     fontSize: 15,
     color: "#fff",
     letterSpacing: 0.3,
   },
-  footnote: {
-    fontFamily: fonts.body,
-    fontSize: 12,
-    color: colors.muted,
-    marginTop: spacing.lg,
-    textAlign: "center",
-    lineHeight: 18,
-  },
-  bottomRow: {
-    position: "absolute",
-    bottom: 24,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  dividerLine: {
-    width: 32,
-    height: 1,
-    backgroundColor: colors.line,
-  },
-  versionText: {
-    fontFamily: fonts.bodyMedium,
-    fontSize: 10,
-    color: colors.muted,
-    letterSpacing: 2,
-    textTransform: "uppercase",
-  },
   serverRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    marginTop: 20,
+    marginTop: 24,
     paddingHorizontal: 14,
     paddingVertical: 10,
     backgroundColor: colors.panel3,
@@ -279,5 +375,23 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodySemiBold,
     fontSize: 11,
     color: colors.cyan,
+  },
+  bottomRow: {
+    marginTop: 24,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  dividerLine: {
+    width: 32,
+    height: 1,
+    backgroundColor: colors.line,
+  },
+  versionText: {
+    fontFamily: fonts.bodyMedium,
+    fontSize: 10,
+    color: colors.muted,
+    letterSpacing: 2,
+    textTransform: "uppercase",
   },
 });

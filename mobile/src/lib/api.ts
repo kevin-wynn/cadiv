@@ -1,9 +1,12 @@
 import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
-// ── Server URL management ──
+// ── Server URL & credential management ──
 const SERVER_URL_KEY = "cadiv_server_url";
 const TOKEN_KEY = "cadiv_auth_token";
+const USERNAME_KEY = "cadiv_username";
+const PASSWORD_KEY = "cadiv_password";
 
 function getDevFallback(): string {
   const debuggerHost = Constants.expoGoConfig?.debuggerHost;
@@ -41,13 +44,53 @@ export function setServerUrl(url: string): void {
 
 export function clearServerUrl(): void {
   _cachedServerUrl = null;
+  _cachedUsername = null;
+  _cachedPassword = null;
   if (isSecureStoreAvailable()) {
     SecureStore.setItem(SERVER_URL_KEY, "");
+    SecureStore.setItem(USERNAME_KEY, "");
+    SecureStore.setItem(PASSWORD_KEY, "");
   }
 }
 
 export function hasServerUrl(): boolean {
   return !!getServerUrl();
+}
+
+// ── Credential helpers ──
+let _cachedUsername: string | null = null;
+let _cachedPassword: string | null = null;
+
+export function setCredentials(username: string, password: string): void {
+  _cachedUsername = username;
+  _cachedPassword = password;
+  if (isSecureStoreAvailable()) {
+    SecureStore.setItem(USERNAME_KEY, username);
+    SecureStore.setItem(PASSWORD_KEY, password);
+  }
+}
+
+export function getCredentials(): {
+  username: string;
+  password: string;
+} | null {
+  if (_cachedUsername && _cachedPassword) {
+    return { username: _cachedUsername, password: _cachedPassword };
+  }
+  if (isSecureStoreAvailable()) {
+    const u = SecureStore.getItem(USERNAME_KEY);
+    const p = SecureStore.getItem(PASSWORD_KEY);
+    if (u && p) {
+      _cachedUsername = u;
+      _cachedPassword = p;
+      return { username: u, password: p };
+    }
+  }
+  return null;
+}
+
+export function hasCredentials(): boolean {
+  return !!getCredentials();
 }
 
 export function getApiBase(): string {
@@ -115,6 +158,17 @@ export function clearToken(): void {
   }
 }
 
+function getDeviceId(): string {
+  // expo-constants installationId is stable per-install on each device
+  return Constants.installationId ?? "unknown";
+}
+
+function getDeviceName(): string {
+  const name = Constants.deviceName;
+  if (name) return name;
+  return Platform.OS === "ios" ? "iPhone" : "Android device";
+}
+
 function authHeaders(): Record<string, string> {
   const token = getToken();
   const headers: Record<string, string> = {
@@ -122,6 +176,15 @@ function authHeaders(): Record<string, string> {
   };
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
+    // Device tracking headers for mobile device registry
+    headers["X-Cadiv-Device-Id"] = getDeviceId();
+    headers["X-Cadiv-Device-Name"] = getDeviceName();
+    headers["X-Cadiv-Device-Platform"] = Platform.OS;
+    headers["X-Cadiv-Device-Model"] =
+      Constants.platform?.ios?.model ??
+      Constants.platform?.android?.model ??
+      Platform.OS;
+    headers["X-Cadiv-App-Version"] = Constants.expoConfig?.version ?? "0.1.0";
   }
   return headers;
 }

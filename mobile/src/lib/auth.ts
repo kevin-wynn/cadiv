@@ -1,6 +1,12 @@
 import * as AuthSession from "expo-auth-session";
 import * as WebBrowser from "expo-web-browser";
-import { clearToken, fetchServerConfig, getApiBase, setToken } from "./api";
+import {
+  clearToken,
+  fetchServerConfig,
+  getApiBase,
+  getToken,
+  setToken,
+} from "./api";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -11,14 +17,51 @@ const redirectUri = AuthSession.makeRedirectUri({
 });
 
 /**
- * Launch the Strava OAuth flow via the system browser.
- * Fetches the Strava client ID from the connected server's /api/config
- * so each self-hosted instance uses its own Strava app credentials.
+ * Login with username and password. Returns JWT on success.
  */
-export async function loginWithStrava(): Promise<boolean> {
+export async function loginWithCredentials(
+  username: string,
+  password: string,
+): Promise<boolean> {
   const apiBase = getApiBase();
 
-  // Fetch Strava client ID from the server
+  try {
+    const res = await fetch(`${apiBase}/api/auth/mobile/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || "Login failed");
+    }
+
+    const data = await res.json();
+    if (data.token) {
+      setToken(data.token);
+      return true;
+    }
+    return false;
+  } catch (err) {
+    console.error("[auth] login error:", err);
+    throw err;
+  }
+}
+
+/**
+ * Launch the Strava OAuth flow via the system browser to LINK Strava
+ * to the already-authenticated user. Requires a valid JWT token.
+ */
+export async function linkStrava(): Promise<boolean> {
+  const apiBase = getApiBase();
+  const token = getToken();
+
+  if (!token) {
+    console.error("[auth] no token — must be logged in to link Strava");
+    return false;
+  }
+
   let stravaClientId: string;
   try {
     const config = await fetchServerConfig(apiBase);
@@ -32,12 +75,9 @@ export async function loginWithStrava(): Promise<boolean> {
     return false;
   }
 
-  // Server-side redirect flow:
-  // 1. Open Strava auth with redirect_uri pointing to our server
-  // 2. Strava redirects to server with code
-  // 3. Server exchanges code, creates JWT, redirects to app via deep link
+  // Pass JWT as query param so the server can identify the user
   const serverRedirect = `${apiBase}/api/auth/mobile/strava/redirect`;
-  const stravaRedirectUri = `${serverRedirect}?returnTo=${encodeURIComponent(redirectUri)}`;
+  const stravaRedirectUri = `${serverRedirect}?returnTo=${encodeURIComponent(redirectUri)}&jwt=${encodeURIComponent(token)}`;
 
   const params = new URLSearchParams({
     client_id: stravaClientId,
@@ -48,31 +88,15 @@ export async function loginWithStrava(): Promise<boolean> {
   });
   const authUrl = `https://www.strava.com/oauth/authorize?${params.toString()}`;
 
-  console.log("[auth] serverRedirect:", serverRedirect);
-  console.log("[auth] redirectUri (app):", redirectUri);
-  console.log("[auth] opening:", authUrl);
-
   const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
-
-  console.log("[auth] browser result type:", result.type);
 
   if (result.type !== "success") {
     return false;
   }
 
-  // Server already exchanged the code and redirected here with ?token=JWT
   const resultUrl = (result as WebBrowser.WebBrowserRedirectResult).url;
-  console.log("[auth] result url:", resultUrl.slice(0, 80));
-
-  const token = new URL(resultUrl).searchParams.get("token");
-  if (!token) {
-    console.error("[auth] no token in redirect URL");
-    return false;
-  }
-
-  setToken(token);
-  console.log("[auth] login success");
-  return true;
+  const linked = new URL(resultUrl).searchParams.get("linked");
+  return linked === "strava";
 }
 
 export async function logout(): Promise<void> {

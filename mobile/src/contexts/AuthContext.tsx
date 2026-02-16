@@ -1,6 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { apiFetch, clearToken, getToken } from "../lib/api";
-import { logout as authLogout, loginWithStrava } from "../lib/auth";
+import {
+  linkStrava as authLinkStrava,
+  logout as authLogout,
+  loginWithCredentials,
+} from "../lib/auth";
 
 interface User {
   id: string;
@@ -16,7 +20,8 @@ interface AuthState {
   isAuthenticated: boolean;
   user: User | null;
   providers: string[];
-  login: () => Promise<boolean>;
+  login: (username: string, password: string) => Promise<boolean>;
+  linkStrava: () => Promise<boolean>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -27,6 +32,7 @@ const AuthContext = createContext<AuthState>({
   user: null,
   providers: [],
   login: async () => false,
+  linkStrava: async () => false,
   logout: async () => {},
   refresh: async () => {},
 });
@@ -72,8 +78,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     checkAuth();
   }, []);
 
-  async function login(): Promise<boolean> {
-    const success = await loginWithStrava();
+  async function login(username: string, password: string): Promise<boolean> {
+    const success = await loginWithCredentials(username, password);
+    if (success) {
+      await checkAuth();
+    }
+    return success;
+  }
+
+  async function linkStrava(): Promise<boolean> {
+    const success = await authLinkStrava();
     if (success) {
       await checkAuth();
     }
@@ -94,6 +108,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         providers,
         login,
+        linkStrava,
         logout,
         refresh: checkAuth,
       }}

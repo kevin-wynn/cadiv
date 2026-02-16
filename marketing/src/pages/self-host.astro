@@ -42,7 +42,7 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
           >
             Containers
           </p>
-          <p class="mt-1.5 font-display text-xl text-chalk">3</p>
+          <p class="mt-1.5 font-display text-xl text-chalk">2</p>
         </div>
         <div class="border-l border-chalk/10 pl-4">
           <p
@@ -152,8 +152,8 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
             Strava API App
           </h3>
           <p class="mt-2 text-[0.78rem] leading-relaxed text-steel">
-            A free Strava API application for OAuth. Takes 2 minutes to create.
-            Required for authentication.
+            A free Strava API application for activity import. Takes 2 minutes
+            to create. Optional — connect after login from Settings.
           </p>
         </div>
         <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-5">
@@ -220,8 +220,8 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                 Create a Strava API Application
               </h3>
               <p class="mt-2 text-[0.88rem] leading-relaxed text-steel">
-                Strava is the primary authentication provider. You need a free
-                API app to enable OAuth login.
+                Strava is used for activity import and sync. Create a free API
+                app to connect your rides after logging in.
               </p>
 
               <div class="mt-5 space-y-4">
@@ -540,11 +540,13 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                         >
                       </p>
                       <p class="mt-1 pl-4">
-                        <span class="text-glow">server:</span>
+                        <span class="text-glow">cadiv:</span>
                       </p>
                       <p class="pl-8">
                         <span class="text-steel">image:</span>
-                        <span class="text-ember">cadiv/server:latest</span>
+                        <span class="text-ember"
+                          >lukevinskywynn/cadiv:latest</span
+                        >
                       </p>
                       <p class="pl-8">
                         <span class="text-steel">depends_on:</span>
@@ -559,22 +561,9 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                       </p>
                       <p class="pl-8">
                         <span class="text-steel">ports:</span>
-                        <span class="text-chalk">[ "4000:4000" ]</span>
-                      </p>
-                      <p class="mt-1 pl-4">
-                        <span class="text-glow">client:</span>
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">image:</span>
-                        <span class="text-ember">cadiv/client:latest</span>
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">depends_on:</span>
-                        <span class="text-chalk">[ server ]</span>
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">ports:</span>
-                        <span class="text-chalk">[ "4321:4321" ]</span>
+                        <span class="text-chalk"
+                          >[ "4000:4000", "4321:4321" ]</span
+                        >
                       </p>
                       <p class="mt-1">
                         <span class="text-steel">volumes:</span>
@@ -588,7 +577,7 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                     The full <code class="rounded bg-[#1a1a1a] px-1 text-glow"
                       >docker-compose.yml</code
                     > with all environment variables is available on <a
-                      href="https://hub.docker.com/r/cadiv/server"
+                      href="https://hub.docker.com/r/lukevinskywynn/cadiv"
                       target="_blank"
                       rel="noopener"
                       class="text-ember underline decoration-ember/30 underline-offset-2"
@@ -619,7 +608,18 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                       <span class="ml-2 text-[0.62rem] text-steel">.env</span>
                     </div>
                     <div class="p-4 font-mono text-[0.72rem] leading-[1.8]">
-                      <p class="text-[#666]"># PostgreSQL</p>
+                      <p class="text-[#666]"># Your login credentials</p>
+                      <p>
+                        <span class="text-ember">CADIV_USERNAME</span><span
+                          class="text-steel">=</span
+                        ><span class="text-chalk">admin</span>
+                      </p>
+                      <p>
+                        <span class="text-ember">CADIV_PASSWORD</span><span
+                          class="text-steel">=</span
+                        ><span class="text-chalk">your-strong-password</span>
+                      </p>
+                      <p class="mt-2 text-[#666]"># PostgreSQL</p>
                       <p>
                         <span class="text-ember">POSTGRES_PASSWORD</span><span
                           class="text-steel">=</span
@@ -635,17 +635,18 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                           class="text-steel">=</span
                         ><span class="text-chalk">your-64-char-hex-string</span>
                       </p>
-                      <p class="mt-2 text-[#666]"># Strava (from Step 1)</p>
+                      <p class="mt-2 text-[#666]">
+                        # Strava (optional, from Step 1)
+                      </p>
                       <p>
-                        <span class="text-ember">STRAVA_CLIENT_ID</span><span
+                        <span class="text-glow">STRAVA_CLIENT_ID</span><span
                           class="text-steel">=</span
                         ><span class="text-chalk">12345</span>
                       </p>
                       <p>
-                        <span class="text-ember">STRAVA_CLIENT_SECRET</span
-                        ><span class="text-steel">=</span><span
-                          class="text-chalk">abc123def456...</span
-                        >
+                        <span class="text-glow">STRAVA_CLIENT_SECRET</span><span
+                          class="text-steel">=</span
+                        ><span class="text-chalk">abc123def456...</span>
                       </p>
                       <p class="mt-2 text-[#666]">
                         # Whoop (optional, from Step 2)
@@ -696,7 +697,7 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
             <div class="flex-1">
               <h3 class="font-display text-xl text-chalk">Pull & Start</h3>
               <p class="mt-2 text-[0.88rem] leading-relaxed text-steel">
-                One command to pull the images and start everything.
+                One command to pull the image and start everything.
               </p>
 
               <div class="cadiv-terminal mt-5">
@@ -712,29 +713,23 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                     <span class="text-glow">$</span>
                     <span class="text-chalk">docker compose up -d</span>
                   </p>
-                  <p class="mt-1 text-steel">[+] Pulling 3/3</p>
-                  <p class="mt-1 text-steel">[+] Running 3/3</p>
+                  <p class="mt-1 text-steel">[+] Pulling 2/2</p>
+                  <p class="mt-1 text-steel">[+] Running 2/2</p>
                   <p class="text-steel">
                     ✔ Container cadiv-postgres <span class="text-[#28c840]"
                       >Started</span
                     >
                   </p>
                   <p class="text-steel">
-                    ✔ Container cadiv-server <span class="text-[#28c840]"
-                      >Started</span
-                    >
-                  </p>
-                  <p class="text-steel">
-                    ✔ Container cadiv-client <span class="text-[#28c840]"
-                      >Started</span
+                    ✔ Container cadiv <span class="text-[#28c840]">Started</span
                     >
                   </p>
                 </div>
               </div>
 
               <p class="mt-4 text-[0.85rem] text-steel">
-                The first run downloads the pre-built images from Docker Hub
-                (~200 MB total). Subsequent starts are near-instant.
+                The first run downloads the pre-built image from Docker Hub.
+                Subsequent starts are near-instant.
               </p>
 
               <div
@@ -764,17 +759,29 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                   <div class="flex items-center gap-3">
                     <span class="text-[0.72rem] font-bold text-ember">3.</span>
                     <span class="text-[0.82rem] text-chalk"
-                      >Express server starts on port 4000</span
+                      >Your user account is provisioned from <code
+                        class="rounded bg-[#1a1a1a] px-1 text-glow text-[0.72rem]"
+                        >CADIV_USERNAME</code
+                      > / <code
+                        class="rounded bg-[#1a1a1a] px-1 text-glow text-[0.72rem]"
+                        >CADIV_PASSWORD</code
+                      ></span
                     >
                   </div>
                   <div class="flex items-center gap-3">
                     <span class="text-[0.72rem] font-bold text-ember">4.</span>
                     <span class="text-[0.82rem] text-chalk"
-                      >Astro client starts on port 4321</span
+                      >Express server starts on port 4000</span
                     >
                   </div>
                   <div class="flex items-center gap-3">
                     <span class="text-[0.72rem] font-bold text-ember">5.</span>
+                    <span class="text-[0.82rem] text-chalk"
+                      >Astro client starts on port 4321</span
+                    >
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <span class="text-[0.72rem] font-bold text-ember">6.</span>
                     <span class="text-[0.82rem] text-chalk"
                       >Background sync scheduler starts (Strava + Whoop every 5
                       min)</span
@@ -797,9 +804,9 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
               5
             </div>
             <div class="flex-1">
-              <h3 class="font-display text-xl text-chalk">Connect & Ride</h3>
+              <h3 class="font-display text-xl text-chalk">Sign In & Ride</h3>
               <p class="mt-2 text-[0.88rem] leading-relaxed text-steel">
-                Open your browser and connect your accounts.
+                Open your browser and sign in with your credentials.
               </p>
 
               <div class="mt-5 space-y-4">
@@ -824,9 +831,11 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                     >b</span
                   >
                   <p class="text-[0.85rem] text-chalk">
-                    Click <strong class="text-ember"
-                      >"Connect with Strava"</strong
-                    > — you'll be redirected to Strava to authorize.
+                    Sign in with the <strong class="text-ember">username</strong
+                    > and
+                    <strong class="text-ember">password</strong> you set in your
+                    <code class="rounded bg-[#1a1a1a] px-1 text-glow">.env</code
+                    > file.
                   </p>
                 </div>
                 <div class="flex items-start gap-3">
@@ -835,8 +844,9 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                     >c</span
                   >
                   <p class="text-[0.85rem] text-chalk">
-                    After authorization, you'll land on your dashboard. Accept
-                    the import prompt to pull your ride history.
+                    Go to Settings → Connected Accounts → <strong
+                      class="text-ember">Connect Strava</strong
+                    > to import your ride history.
                   </p>
                 </div>
                 <div class="flex items-start gap-3">
@@ -845,8 +855,7 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
                     >d</span
                   >
                   <p class="text-[0.85rem] text-chalk">
-                    (Optional) Go to Settings → Connected Accounts → Connect
-                    Whoop for recovery data.
+                    (Optional) Connect Whoop for recovery and strain data.
                   </p>
                 </div>
               </div>
@@ -871,7 +880,7 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
         </h2>
       </div>
 
-      <div class="cadiv-reveal mt-10 grid gap-5 lg:grid-cols-3">
+      <div class="cadiv-reveal mt-10 grid gap-5 lg:grid-cols-2">
         <!-- Postgres -->
         <div class="rounded-[6px] border border-[#252525] bg-[#111] p-6">
           <div class="flex items-center gap-3">
@@ -912,7 +921,7 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
           </div>
         </div>
 
-        <!-- Server -->
+        <!-- Cadiv -->
         <div class="rounded-[6px] border border-[#252525] bg-[#111] p-6">
           <div class="flex items-center gap-3">
             <div
@@ -936,66 +945,23 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
               >
             </div>
             <div>
-              <h3 class="font-display text-lg text-chalk">API Server</h3>
-              <p class="text-[0.72rem] text-steel">cadiv-server</p>
+              <h3 class="font-display text-lg text-chalk">Cadiv</h3>
+              <p class="text-[0.72rem] text-steel">lukevinskywynn/cadiv</p>
             </div>
           </div>
           <p class="mt-4 text-[0.82rem] leading-relaxed text-steel">
-            Node.js + Express + Prisma ORM. Handles OAuth flows, data import,
-            training insights computation, coaching engine, notifications, and
-            background sync scheduling.
+            A single container running the full stack: Express API server with
+            Prisma ORM (port 4000) and Astro + React web client (port 4321).
+            Handles OAuth, data import, training insights, coaching engine,
+            notifications, and background sync.
           </p>
           <div
             class="mt-4 rounded-[3px] border border-[#1e1e1e] bg-[#0c0c0c] px-3 py-2"
           >
             <p class="font-mono text-[0.68rem] text-steel">
-              Port: <span class="text-ember">4000</span> · Routes: <span
-                class="text-ember">/api/*</span
-              >
-            </p>
-          </div>
-        </div>
-
-        <!-- Client -->
-        <div class="rounded-[6px] border border-[#252525] bg-[#111] p-6">
-          <div class="flex items-center gap-3">
-            <div
-              class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#333] bg-[#181818]"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#f3f3f3"
-                stroke-width="2"
-                stroke-linecap="round"
-                ><circle cx="12" cy="12" r="10"></circle><line
-                  x1="2"
-                  y1="12"
-                  x2="22"
-                  y2="12"></line><path
-                  d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"
-                ></path></svg
-              >
-            </div>
-            <div>
-              <h3 class="font-display text-lg text-chalk">Web Client</h3>
-              <p class="text-[0.72rem] text-steel">cadiv-client</p>
-            </div>
-          </div>
-          <p class="mt-4 text-[0.82rem] leading-relaxed text-steel">
-            Astro + React + Tailwind. Server-rendered pages for the dashboard,
-            training analytics, coaching, activity detail, settings, and these
-            marketing pages. Proxies API calls to the server.
-          </p>
-          <div
-            class="mt-4 rounded-[3px] border border-[#1e1e1e] bg-[#0c0c0c] px-3 py-2"
-          >
-            <p class="font-mono text-[0.68rem] text-steel">
-              Port: <span class="text-chalk">4321</span> · Framework: <span
-                class="text-chalk">Astro SSR</span
-              >
+              Ports: <span class="text-ember">4000</span> (API) + <span
+                class="text-chalk">4321</span
+              > (Web)
             </p>
           </div>
         </div>
@@ -1170,12 +1136,8 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
             },
             { cmd: "docker compose down", desc: "Stop all containers" },
             {
-              cmd: "docker compose logs -f server",
-              desc: "Follow server logs",
-            },
-            {
-              cmd: "docker compose logs -f client",
-              desc: "Follow client logs",
+              cmd: "docker compose logs -f cadiv",
+              desc: "Follow Cadiv logs",
             },
             {
               cmd: "docker compose pull && docker compose up -d",
@@ -1190,8 +1152,8 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
               desc: "Restore database",
             },
             {
-              cmd: "docker compose restart server",
-              desc: "Restart server only",
+              cmd: "docker compose restart cadiv",
+              desc: "Restart Cadiv",
             },
           ].map((item) => (
             <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-4">
@@ -1242,9 +1204,14 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
             {
               [
                 {
+                  name: "DATABASE_URL",
+                  req: false,
+                  desc: "Full PostgreSQL connection string. If set, uses this instead of the bundled Postgres container",
+                },
+                {
                   name: "POSTGRES_PASSWORD",
                   req: true,
-                  desc: "Password for the PostgreSQL database",
+                  desc: "Password for the bundled PostgreSQL container. Not needed if using DATABASE_URL",
                 },
                 {
                   name: "SESSION_SECRET",
@@ -1430,7 +1397,7 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
         </p>
         <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
           <a
-            href="https://hub.docker.com/r/cadiv/server"
+            href="https://hub.docker.com/r/lukevinskywynn/cadiv"
             target="_blank"
             rel="noopener"
             class="group flex items-center gap-3 rounded-[4px] border border-ember/50 bg-ember/10 px-8 py-4 text-[0.88rem] font-bold uppercase tracking-[0.12em] text-ember transition hover:bg-ember/20 hover:border-ember/80"

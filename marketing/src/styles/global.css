@@ -1,0 +1,509 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg-0: #090909;
+  --bg-1: #101010;
+  --panel: #141414;
+  --panel-2: #181818;
+  --text: #f3f3f3;
+  --text-muted: #9a9a9a;
+  --line: #252525;
+  --line-strong: #343434;
+  --brand-hot: #ff4d1f;
+  --brand-cool: #6ee6ff;
+  --radius-card: 6px;
+  --radius-pill: 2px;
+  --shadow-card: 0 14px 40px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Manrope", system-ui, sans-serif;
+  background: var(--bg-0);
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  background: #1f5f6b;
+  color: #ffffff;
+}
+
+.cadiv-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.cadiv-grid {
+  margin: 0 auto;
+  display: grid;
+  width: min(100%, 1260px);
+  gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+  .cadiv-grid {
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 2rem;
+  }
+}
+
+.cadiv-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}
+
+.cadiv-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  padding: 0.34rem 0.72rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.cadiv-chip {
+  border-radius: 2px;
+  border: 1px solid var(--line);
+  background: #111111;
+  padding: 0.42rem 0.72rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cadiv-cta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  padding: 1rem 1.15rem;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.cadiv-cta:hover {
+  transform: translateY(-2px);
+  border-color: #4a4a4a;
+  background: #1e1e1e;
+}
+
+.cadiv-cta--strava {
+  border-color: #5a2f21;
+}
+
+.cadiv-cta--strava:hover {
+  border-color: var(--brand-hot);
+  background: #1d1411;
+}
+
+.cadiv-cta--garmin {
+  border-color: #24404a;
+}
+
+.cadiv-cta--garmin:hover {
+  border-color: var(--brand-cool);
+  background: #121a1d;
+}
+
+.cadiv-kpi {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #111111;
+  padding: 0.95rem;
+}
+
+.cadiv-photo-grid {
+  margin: 1.25rem auto 0;
+  display: grid;
+  width: min(100%, 1260px);
+  gap: 0.9rem;
+}
+
+@media (min-width: 900px) {
+  .cadiv-photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.cadiv-photo-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #111111;
+  min-height: 240px;
+}
+
+.cadiv-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.28) saturate(0.74) contrast(1.06) brightness(0.74);
+  transform: scale(1.01);
+  transition:
+    transform 260ms ease,
+    filter 260ms ease;
+}
+
+.cadiv-photo-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(9, 10, 12, 0.28);
+  pointer-events: none;
+}
+
+.cadiv-photo-card:hover .cadiv-photo {
+  transform: scale(1.04);
+  filter: grayscale(0.16) saturate(0.84) contrast(1.08) brightness(0.79);
+}
+
+.cadiv-photo-meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 10, 10, 0.86);
+  padding: 0.7rem 0.8rem;
+}
+
+.cadiv-fade-up {
+  animation: cadiv-fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cadiv-fade-up-delay {
+  animation: cadiv-fade-up 760ms 120ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cadiv-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ═══════════ TOOLTIP / GLOSSARY ═══════════ */
+.tip-wrap {
+  position: relative;
+  display: inline;
+  cursor: help;
+}
+.tip-trigger {
+  border-bottom: 1px dotted #555;
+  transition: border-color 0.15s;
+}
+.tip-wrap:hover .tip-trigger {
+  border-bottom-color: #999;
+}
+.tip-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  color: #888;
+  font-size: 0.5rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-left: 3px;
+  vertical-align: middle;
+  position: relative;
+  top: -1px;
+}
+.tip-popup {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  width: 260px;
+  max-width: 90vw;
+  background: #1a1a1a;
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  padding: 0.65rem 0.75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  animation: tip-in 150ms ease;
+}
+.tip-popup--above {
+  bottom: calc(100% + 8px);
+}
+.tip-popup--below {
+  top: calc(100% + 8px);
+}
+.tip-popup-full {
+  display: block;
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #6ee6ff;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.3rem;
+}
+.tip-popup-desc {
+  display: block;
+  font-size: 0.72rem;
+  color: #bbb;
+  line-height: 1.55;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* ═══════════ LANDING PAGE ═══════════ */
+
+/* Hero background slideshow */
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+  filter: grayscale(0.2) saturate(0.75) brightness(0.55) contrast(1.05);
+  animation: hero-ken-burns 18s ease-in-out infinite alternate;
+}
+.hero-slide.active {
+  opacity: 1;
+}
+@keyframes hero-ken-burns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+/* Staggered fade-up delays */
+.cadiv-fade-up-d2 {
+  animation: cadiv-fade-up 700ms 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d3 {
+  animation: cadiv-fade-up 700ms 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d4 {
+  animation: cadiv-fade-up 700ms 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d5 {
+  animation: cadiv-fade-up 700ms 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d6 {
+  animation: cadiv-fade-up 700ms 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d7 {
+  animation: cadiv-fade-up 700ms 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.cadiv-fade-up-d8 {
+  animation: cadiv-fade-up 700ms 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Slide in from left */
+@keyframes cadiv-slide-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.cadiv-slide-left {
+  animation: cadiv-slide-in-left 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Pulse accent dot */
+@keyframes cadiv-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.8);
+  }
+}
+.cadiv-pulse {
+  animation: cadiv-pulse 2.4s ease-in-out infinite;
+}
+
+/* GPS route draw-on */
+@keyframes cadiv-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Rider dot travel along route */
+@keyframes cadiv-travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+}
+
+/* Subtle float */
+@keyframes cadiv-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+.cadiv-float {
+  animation: cadiv-float 4s ease-in-out infinite;
+}
+
+/* Horizontal scroll for logos / integrations */
+@keyframes cadiv-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.cadiv-marquee {
+  animation: cadiv-scroll 30s linear infinite;
+}
+
+/* Counter / number roll-up */
+@keyframes cadiv-count-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Intersection observer reveal */
+.cadiv-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cadiv-reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Feature card hover lift */
+.cadiv-feature-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  padding: 2rem 1.75rem;
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+.cadiv-feature-card:hover {
+  transform: translateY(-4px);
+  border-color: #333;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* Section divider line with gradient */
+.cadiv-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #252525 20%,
+    #343434 50%,
+    #252525 80%,
+    transparent 100%
+  );
+}
+
+/* Stat counter large */
+.cadiv-stat-lg {
+  font-family: "Chakra Petch", system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Terminal mockup */
+.cadiv-terminal {
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid #252525;
+  background: #0c0c0c;
+  box-shadow: var(--shadow-card);
+}
+
+/* Landing nav */
+.cadiv-landing-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background: rgba(9, 9, 9, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1a1a1a;
+}

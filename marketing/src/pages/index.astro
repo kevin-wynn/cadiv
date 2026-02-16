@@ -1,0 +1,2056 @@
+---
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en" class="h-full bg-midnight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Self-hosted cycling intelligence platform. Your data. Your server. Your edge."
+    />
+    <title>Cadiv | Cycling Intelligence Platform</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="h-full bg-midnight antialiased">
+    <!-- ═══════ FIXED NAV ═══════ -->
+    <nav class="cadiv-landing-nav">
+      <div
+        class="mx-auto flex max-w-[1260px] items-center justify-between px-6 py-3 sm:px-10"
+      >
+        <a href="/" class="flex items-center gap-3">
+          <img
+            src="/brand/cadiv-mark.svg"
+            alt="Cadiv"
+            class="h-8 w-8 rounded-[4px]"
+          />
+          <span class="font-display text-lg font-bold tracking-wide text-chalk"
+            >CADIV</span
+          >
+        </a>
+        <div class="hidden items-center gap-8 sm:flex">
+          <a
+            href="/features"
+            class="text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-steel transition hover:text-chalk"
+            >Features</a
+          >
+          <a
+            href="/integrations"
+            class="text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-steel transition hover:text-chalk"
+            >Integrations</a
+          >
+          <a
+            href="/mobile"
+            class="text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-steel transition hover:text-chalk"
+            >Mobile</a
+          >
+          <a
+            href="/self-host"
+            class="text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-steel transition hover:text-chalk"
+            >Self-Host</a
+          >
+        </div>
+        <a
+          href="/self-host"
+          class="rounded-[4px] border border-ember/40 bg-ember/10 px-4 py-2 text-[0.78rem] font-bold uppercase tracking-[0.12em] text-ember transition hover:bg-ember/20"
+          >Get Started</a
+        >
+      </div>
+    </nav>
+
+    <main class="relative overflow-hidden bg-midnight">
+      <!-- ═══════ HERO ═══════ -->
+      <section class="relative min-h-[100vh] overflow-hidden pt-20">
+        <!-- Rotating background images -->
+        <div class="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            id="hero-slide-0"
+            class="hero-slide active"
+            style="background-image: url('/images/ride-pack-01.jpg'); animation-delay: 0s;"
+          >
+          </div>
+          <div
+            id="hero-slide-1"
+            class="hero-slide"
+            style="background-image: url('/images/ride-pack-02.jpg'); animation-delay: -6s;"
+          >
+          </div>
+          <div
+            id="hero-slide-2"
+            class="hero-slide"
+            style="background-image: url('/images/ride-pack-03.jpg'); animation-delay: -12s;"
+          >
+          </div>
+        </div>
+        <!-- Dark overlay to ensure text readability -->
+        <div class="pointer-events-none absolute inset-0 bg-midnight/50"></div>
+        <!-- Bottom fade to midnight -->
+        <div
+          class="pointer-events-none absolute bottom-0 left-0 right-0 h-[35%] bg-gradient-to-t from-midnight to-transparent"
+        >
+        </div>
+        <!-- Subtle grid texture on top -->
+        <div
+          class="pointer-events-none absolute inset-0 opacity-30"
+          style="background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 80px 80px;"
+        >
+        </div>
+
+        <!-- Hero content — two-column: text left, route map right -->
+        <div
+          class="relative z-10 mx-auto grid max-w-[1260px] items-center gap-8 px-6 pb-20 sm:px-10 lg:grid-cols-[1fr_420px] pt-14"
+        >
+          <!-- Left: text -->
+          <div>
+            <div class="cadiv-fade-up flex items-center gap-2">
+              <span
+                class="inline-block h-2 w-2 rounded-full bg-ember cadiv-pulse"
+              ></span>
+              <span
+                class="text-[0.72rem] font-bold uppercase tracking-[0.2em] text-steel"
+                >Open-source cycling intelligence</span
+              >
+            </div>
+
+            <h1
+              class="cadiv-fade-up-d2 mt-8 max-w-[840px] font-display text-[2.75rem] leading-[1.04] text-chalk sm:text-[3.5rem] lg:text-[4.5rem]"
+            >
+              Your data.<br />
+              <span class="text-ember">Your server.</span><br />
+              Your&nbsp;edge.
+            </h1>
+
+            <p
+              class="cadiv-fade-up-d3 mt-7 max-w-[580px] text-[1.05rem] leading-[1.7] text-steel"
+            >
+              Self-hosted training analytics, AI coaching, and ride intelligence
+              built for cyclists who own their performance data. Connect Strava,
+              Whoop, Garmin, and Bluetooth sensors — all feeding a single,
+              beautiful command center.
+            </p>
+
+            <div
+              class="cadiv-fade-up-d4 mt-10 flex flex-wrap items-center gap-4"
+            >
+              <a
+                href="/self-host"
+                class="group flex items-center gap-3 rounded-[4px] border border-ember/50 bg-ember/10 px-6 py-3.5 text-[0.82rem] font-bold uppercase tracking-[0.12em] text-ember transition hover:bg-ember/20 hover:border-ember/80"
+              >
+                <span>Get Started</span>
+                <span class="text-lg transition group-hover:translate-x-1"
+                  >→</span
+                >
+              </a>
+              <a
+                href="/features"
+                class="group flex items-center gap-2 rounded-[4px] border border-[#2a2a2a] bg-[#111]/60 px-6 py-3.5 text-[0.82rem] font-bold uppercase tracking-[0.12em] text-steel transition hover:text-chalk hover:border-[#3a3a3a]"
+              >
+                <span>Explore features</span>
+                <span class="text-lg transition group-hover:translate-y-0.5"
+                  >↓</span
+                >
+              </a>
+            </div>
+
+            <!-- KPI strip -->
+            <div
+              class="cadiv-fade-up-d5 mt-16 grid max-w-[680px] grid-cols-2 gap-4 sm:grid-cols-4"
+            >
+              <div class="border-l border-chalk/10 pl-4">
+                <p
+                  class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-steel"
+                >
+                  PMC Tracking
+                </p>
+                <p class="mt-1.5 font-display text-xl text-chalk">
+                  CTL/ATL/TSB
+                </p>
+              </div>
+              <div class="border-l border-chalk/10 pl-4">
+                <p
+                  class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-steel"
+                >
+                  Coach Modes
+                </p>
+                <p class="mt-1.5 font-display text-xl text-ember">5</p>
+              </div>
+              <div class="border-l border-chalk/10 pl-4">
+                <p
+                  class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-steel"
+                >
+                  Data Sources
+                </p>
+                <p class="mt-1.5 font-display text-xl text-glow">4+</p>
+              </div>
+              <div class="border-l border-chalk/10 pl-4">
+                <p
+                  class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-steel"
+                >
+                  Self-Hosted
+                </p>
+                <p class="mt-1.5 font-display text-xl text-chalk">100%</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: animated route trace map -->
+          <div
+            class="cadiv-fade-up-d3 hidden lg:flex items-center justify-center"
+          >
+            <svg
+              viewBox="0 0 400 480"
+              class="w-full max-w-[400px] drop-shadow-[0_0_30px_rgba(110,230,255,0.08)]"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <!-- Grid lines -->
+              <g opacity="0.06" stroke="#6ee6ff" stroke-width="0.5">
+                <line x1="0" y1="80" x2="400" y2="80"></line><line
+                  x1="0"
+                  y1="160"
+                  x2="400"
+                  y2="160"></line>
+                <line x1="0" y1="240" x2="400" y2="240"></line><line
+                  x1="0"
+                  y1="320"
+                  x2="400"
+                  y2="320"></line>
+                <line x1="80" y1="0" x2="80" y2="480"></line><line
+                  x1="160"
+                  y1="0"
+                  x2="160"
+                  y2="480"></line>
+                <line x1="240" y1="0" x2="240" y2="480"></line><line
+                  x1="320"
+                  y1="0"
+                  x2="320"
+                  y2="480"></line>
+              </g>
+
+              <!-- Main route path -->
+              <path
+                id="hero-trace-route"
+                d="M40,420 C60,400 80,370 100,340 S140,280 170,260 S210,220 240,200 S280,160 300,140 S330,110 350,90 L370,70"
+                stroke="#6ee6ff"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                opacity="0.7"
+                style="stroke-dasharray: 600; stroke-dashoffset: 600; animation: cadiv-draw 3s cubic-bezier(0.22,1,0.36,1) 0.8s forwards;"
+              ></path>
+              <!-- Elevation fill under route -->
+              <path
+                d="M40,420 C60,400 80,370 100,340 S140,280 170,260 S210,220 240,200 S280,160 300,140 S330,110 350,90 L370,70 L370,480 L40,480 Z"
+                fill="url(#heroTraceFill)"
+                style="animation: cadiv-fade-up 2s 1.5s cubic-bezier(0.22,1,0.36,1) both;"
+              ></path>
+
+              <!-- Secondary route (alternate path) -->
+              <path
+                d="M60,440 C90,420 120,380 160,350 S220,300 260,280 S310,240 340,210 L380,180"
+                stroke="#ff4d1f"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                opacity="0.25"
+                stroke-dasharray="4 6"
+                style="stroke-dasharray: 500; stroke-dashoffset: 500; animation: cadiv-draw 4s cubic-bezier(0.22,1,0.36,1) 2s forwards;"
+              ></path>
+
+              <!-- Waypoint markers -->
+              <g style="animation: cadiv-fade-up 0.6s 2s both;">
+                <circle
+                  cx="40"
+                  cy="420"
+                  r="5"
+                  fill="#090909"
+                  stroke="#6ee6ff"
+                  stroke-width="1.5"
+                  opacity="0.8"></circle>
+                <circle cx="40" cy="420" r="2" fill="#6ee6ff" opacity="0.8"
+                ></circle>
+                <text
+                  x="50"
+                  y="418"
+                  font-family="Chakra Petch"
+                  font-size="9"
+                  fill="#6ee6ff"
+                  opacity="0.5">START</text
+                >
+              </g>
+              <g style="animation: cadiv-fade-up 0.6s 2.3s both;">
+                <circle
+                  cx="170"
+                  cy="260"
+                  r="4"
+                  fill="#090909"
+                  stroke="#6ee6ff"
+                  stroke-width="1.5"
+                  opacity="0.6"></circle>
+                <circle cx="170" cy="260" r="1.5" fill="#6ee6ff" opacity="0.6"
+                ></circle>
+                <text
+                  x="180"
+                  y="256"
+                  font-family="Chakra Petch"
+                  font-size="8"
+                  fill="#6ee6ff"
+                  opacity="0.35">12.4 mi</text
+                >
+              </g>
+              <g style="animation: cadiv-fade-up 0.6s 2.6s both;">
+                <circle
+                  cx="300"
+                  cy="140"
+                  r="4"
+                  fill="#090909"
+                  stroke="#ff4d1f"
+                  stroke-width="1.5"
+                  opacity="0.6"></circle>
+                <circle cx="300" cy="140" r="1.5" fill="#ff4d1f" opacity="0.6"
+                ></circle>
+                <text
+                  x="310"
+                  y="136"
+                  font-family="Chakra Petch"
+                  font-size="8"
+                  fill="#ff4d1f"
+                  opacity="0.5">KOM</text
+                >
+              </g>
+              <g style="animation: cadiv-fade-up 0.6s 2.9s both;">
+                <circle
+                  cx="370"
+                  cy="70"
+                  r="5"
+                  fill="#090909"
+                  stroke="#6ee6ff"
+                  stroke-width="1.5"
+                  opacity="0.8"></circle>
+                <circle cx="370" cy="70" r="2" fill="#6ee6ff" opacity="0.8"
+                ></circle>
+                <text
+                  x="340"
+                  y="58"
+                  font-family="Chakra Petch"
+                  font-size="9"
+                  fill="#6ee6ff"
+                  opacity="0.5">FINISH</text
+                >
+              </g>
+
+              <!-- Animated rider dot -->
+              <circle
+                r="4"
+                fill="#6ee6ff"
+                opacity="0"
+                style="offset-path: path('M40,420 C60,400 80,370 100,340 S140,280 170,260 S210,220 240,200 S280,160 300,140 S330,110 350,90 L370,70'); animation: cadiv-travel 4s 1.2s cubic-bezier(0.22,1,0.36,1) forwards;"
+              >
+                <animate
+                  attributeName="opacity"
+                  values="0;0.9;0.9"
+                  keyTimes="0;0.02;1"
+                  dur="4s"
+                  begin="1.2s"
+                  fill="freeze"></animate>
+              </circle>
+              <!-- Rider glow -->
+              <circle
+                r="10"
+                fill="#6ee6ff"
+                opacity="0"
+                style="offset-path: path('M40,420 C60,400 80,370 100,340 S140,280 170,260 S210,220 240,200 S280,160 300,140 S330,110 350,90 L370,70'); animation: cadiv-travel 4s 1.2s cubic-bezier(0.22,1,0.36,1) forwards;"
+              >
+                <animate
+                  attributeName="opacity"
+                  values="0;0.15;0"
+                  keyTimes="0;0.5;1"
+                  dur="2s"
+                  begin="1.2s"
+                  repeatCount="indefinite"></animate>
+              </circle>
+
+              <!-- Elevation labels -->
+              <g
+                font-family="Chakra Petch"
+                font-size="7"
+                opacity="0.3"
+                style="animation: cadiv-fade-up 1s 3s both;"
+              >
+                <text x="8" y="430" fill="#9a9a9a">280m</text>
+                <text x="8" y="270" fill="#9a9a9a">540m</text>
+                <text x="8" y="110" fill="#9a9a9a">820m</text>
+              </g>
+
+              <!-- Mini data overlay cards -->
+              <g style="animation: cadiv-fade-up 0.8s 3.2s both;">
+                <rect
+                  x="220"
+                  y="370"
+                  width="72"
+                  height="36"
+                  rx="3"
+                  fill="#090909"
+                  fill-opacity="0.7"
+                  stroke="#252525"
+                  stroke-width="0.5"></rect>
+                <text
+                  x="230"
+                  y="384"
+                  font-family="Chakra Petch"
+                  font-size="7"
+                  fill="#9a9a9a">AVG POWER</text
+                >
+                <text
+                  x="230"
+                  y="398"
+                  font-family="Chakra Petch"
+                  font-size="11"
+                  font-weight="700"
+                  fill="#6ee6ff">234 W</text
+                >
+              </g>
+              <g style="animation: cadiv-fade-up 0.8s 3.5s both;">
+                <rect
+                  x="300"
+                  y="370"
+                  width="72"
+                  height="36"
+                  rx="3"
+                  fill="#090909"
+                  fill-opacity="0.7"
+                  stroke="#252525"
+                  stroke-width="0.5"></rect>
+                <text
+                  x="310"
+                  y="384"
+                  font-family="Chakra Petch"
+                  font-size="7"
+                  fill="#9a9a9a">ELEVATION</text
+                >
+                <text
+                  x="310"
+                  y="398"
+                  font-family="Chakra Petch"
+                  font-size="11"
+                  font-weight="700"
+                  fill="#ff4d1f">1,840 ft</text
+                >
+              </g>
+
+              <defs>
+                <linearGradient id="heroTraceFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6ee6ff" stop-opacity="0.08"
+                  ></stop>
+                  <stop offset="100%" stop-color="#6ee6ff" stop-opacity="0"
+                  ></stop>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ FEATURES ═══════ -->
+      <section id="features" class="py-16 sm:py-24">
+        <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
+          <div class="cadiv-reveal">
+            <p class="cadiv-pill text-steel">Platform</p>
+            <h2
+              class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl lg:text-5xl"
+            >
+              Everything you need.<br />
+              <span class="text-steel">Nothing you don't.</span>
+            </h2>
+            <p
+              class="mt-5 max-w-[540px] text-[0.95rem] leading-relaxed text-steel"
+            >
+              A complete cycling intelligence suite — from ride tracking to
+              structured training — running entirely on your own infrastructure.
+            </p>
+          </div>
+
+          <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <!-- Activity Feed -->
+            <div class="cadiv-feature-card cadiv-reveal">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6ee6ff"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  ><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"
+                  ></polyline></svg
+                >
+              </div>
+              <h3 class="mt-5 font-display text-lg text-chalk">
+                Activity Feed
+              </h3>
+              <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
+                Paginated ride cards with dark Leaflet maps, inline Cadiv
+                analysis insights, weather overlays, and performance metrics at
+                a glance.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="cadiv-chip">Maps</span>
+                <span class="cadiv-chip">Weather</span>
+                <span class="cadiv-chip">Insights</span>
+              </div>
+            </div>
+
+            <!-- Training Analytics -->
+            <div class="cadiv-feature-card cadiv-reveal">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#ff4d1f"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  ><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path
+                    d="M13 17V5"></path><path d="M8 17v-3"></path></svg
+                >
+              </div>
+              <h3 class="mt-5 font-display text-lg text-chalk">
+                Training Analytics
+              </h3>
+              <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
+                Performance Management Chart with CTL, ATL, and TSB tracking.
+                FTP estimation, zone distribution, TSS trends, and load curve
+                analysis.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="cadiv-chip">PMC</span>
+                <span class="cadiv-chip">FTP</span>
+                <span class="cadiv-chip">Zones</span>
+                <span class="cadiv-chip">TSS</span>
+              </div>
+            </div>
+
+            <!-- AI Coaching -->
+            <div class="cadiv-feature-card cadiv-reveal">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6ee6ff"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  ><path
+                    d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
+                  ></path></svg
+                >
+              </div>
+              <h3 class="mt-5 font-display text-lg text-chalk">
+                AI Coaching Engine
+              </h3>
+              <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
+                Five distinct coach personalities powered by evidence-based
+                frameworks. Daily briefings, post-ride feedback, structured
+                training plans, and motivational nudges — no LLM required.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="cadiv-chip">5 Personalities</span>
+                <span class="cadiv-chip">Plans</span>
+                <span class="cadiv-chip">Feedback</span>
+              </div>
+            </div>
+
+            <!-- Ride Analysis -->
+            <div class="cadiv-feature-card cadiv-reveal">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#ff4d1f"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  ><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"
+                  ></path></svg
+                >
+              </div>
+              <h3 class="mt-5 font-display text-lg text-chalk">
+                Ride Deep-Dive
+              </h3>
+              <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
+                Every ride gets classified, scored 0–100, and compared against
+                your own history. Intensity profiles, fitness impact
+                before/after, percentile rankings, and contextual tags.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="cadiv-chip">Scoring</span>
+                <span class="cadiv-chip">Comparisons</span>
+                <span class="cadiv-chip">Impact</span>
+              </div>
+            </div>
+
+            <!-- Weather -->
+            <div class="cadiv-feature-card cadiv-reveal">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#6ee6ff"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  ><path d="M17.5 19H9a7 7 0 116.71-9h1.79a4.5 4.5 0 110 9z"
+                  ></path></svg
+                >
+              </div>
+              <h3 class="mt-5 font-display text-lg text-chalk">
+                Weather Intelligence
+              </h3>
+              <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
+                Historical conditions for every ride. 7-day forecast with
+                ride-ability scoring — send it, decent, iffy, or nope. Powered
+                by Open-Meteo, no API key needed.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="cadiv-chip">Forecast</span>
+                <span class="cadiv-chip">Historical</span>
+                <span class="cadiv-chip">Free API</span>
+              </div>
+            </div>
+
+            <!-- Rider Levels -->
+            <div class="cadiv-feature-card cadiv-reveal">
+              <div
+                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#ff4d1f"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  ><polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                  ></polygon></svg
+                >
+              </div>
+              <h3 class="mt-5 font-display text-lg text-chalk">
+                15-Tier Progression
+              </h3>
+              <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
+                A rider level system based on FTP, consistency, fitness (CTL),
+                and total miles. Track your progression from beginner to elite
+                with clear milestones and progress bars.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                <span class="cadiv-chip">Levels</span>
+                <span class="cadiv-chip">Milestones</span>
+                <span class="cadiv-chip">Progress</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
+
+      <!-- ═══════ INTEGRATIONS ═══════ -->
+      <section id="integrations" class="py-16 sm:py-24">
+        <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
+          <div class="grid items-center gap-12 lg:grid-cols-2">
+            <div class="cadiv-reveal">
+              <p class="cadiv-pill text-steel">Integrations</p>
+              <h2
+                class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
+              >
+                Every sensor.<br />
+                <span class="text-glow">One platform.</span>
+              </h2>
+              <p
+                class="mt-5 max-w-[480px] text-[0.95rem] leading-relaxed text-steel"
+              >
+                Pull data from the devices and services you already use. Cadiv
+                unifies everything into a single, cohesive training picture — no
+                vendor lock-in.
+              </p>
+
+              <div class="mt-10 space-y-4">
+                <!-- Strava -->
+                <div
+                  class="flex items-start gap-4 rounded-[4px] border border-[#252525] bg-[#111] p-4 transition hover:border-[#333]"
+                >
+                  <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-ember/30 bg-ember/8"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#ff4d1f"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      ><polyline points="15,18 10,8 5,18"></polyline><polyline
+                        points="18,18 15,12 12,18"></polyline></svg
+                    >
+                  </div>
+                  <div>
+                    <p class="font-display text-[0.9rem] font-bold text-chalk">
+                      Strava
+                    </p>
+                    <p class="mt-1 text-[0.78rem] leading-relaxed text-steel">
+                      Full OAuth integration. Auto-import all cycling activities
+                      with power, HR, cadence, GPS, and segment data.
+                    </p>
+                  </div>
+                </div>
+                <!-- Whoop -->
+                <div
+                  class="flex items-start gap-4 rounded-[4px] border border-[#252525] bg-[#111] p-4 transition hover:border-[#333]"
+                >
+                  <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-glow/30 bg-glow/8"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#6ee6ff"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      ><path
+                        d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
+                      ></path></svg
+                    >
+                  </div>
+                  <div>
+                    <p class="font-display text-[0.9rem] font-bold text-chalk">
+                      Whoop
+                    </p>
+                    <p class="mt-1 text-[0.78rem] leading-relaxed text-steel">
+                      Recovery, strain, and sleep metrics. OAuth-connected for
+                      workout imports with heart rate zone breakdowns.
+                    </p>
+                  </div>
+                </div>
+                <!-- Garmin / BLE -->
+                <div
+                  class="flex items-start gap-4 rounded-[4px] border border-[#252525] bg-[#111] p-4 transition hover:border-[#333]"
+                >
+                  <div
+                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-[#333] bg-[#181818]"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#9a9a9a"
+                      stroke-width="2.5"
+                      stroke-linecap="round"
+                      ><path
+                        d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"
+                      ></path><path
+                        d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"
+                      ></path></svg
+                    >
+                  </div>
+                  <div>
+                    <p class="font-display text-[0.9rem] font-bold text-chalk">
+                      Garmin & Bluetooth
+                    </p>
+                    <p class="mt-1 text-[0.78rem] leading-relaxed text-steel">
+                      Pair power meters, HR straps, and speed/cadence sensors
+                      via the Cadiv mobile app. Direct Bluetooth recording
+                      without third-party dependencies.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Animated integration diagram -->
+            <div class="cadiv-reveal flex items-center justify-center">
+              <div class="relative">
+                <!-- Central hub -->
+                <div
+                  class="relative z-10 flex h-28 w-28 items-center justify-center rounded-[6px] border border-[#252525] bg-[#111] shadow-card"
+                >
+                  <img
+                    src="/brand/cadiv-mark.svg"
+                    alt="Cadiv"
+                    class="h-16 w-16 rounded-[4px]"
+                  />
+                </div>
+                <!-- Orbiting nodes -->
+                <div
+                  class="absolute -left-32 -top-8 flex h-14 w-14 items-center justify-center rounded-full border border-ember/30 bg-ember/8 cadiv-float"
+                  style="animation-delay: 0s;"
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#ff4d1f"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    ><polyline points="15,18 10,8 5,18"></polyline><polyline
+                      points="18,18 15,12 12,18"></polyline></svg
+                  >
+                </div>
+                <div
+                  class="absolute -right-28 -top-4 flex h-14 w-14 items-center justify-center rounded-full border border-glow/30 bg-glow/8 cadiv-float"
+                  style="animation-delay: 0.8s;"
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#6ee6ff"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    ><path
+                      d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
+                    ></path></svg
+                  >
+                </div>
+                <div
+                  class="absolute -bottom-12 -left-24 flex h-14 w-14 items-center justify-center rounded-full border border-[#333] bg-[#181818] cadiv-float"
+                  style="animation-delay: 1.6s;"
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#9a9a9a"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    ><path
+                      d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"
+                    ></path></svg
+                  >
+                </div>
+                <div
+                  class="absolute -bottom-8 -right-20 flex h-14 w-14 items-center justify-center rounded-full border border-[#333] bg-[#181818] cadiv-float"
+                  style="animation-delay: 2.4s;"
+                >
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#9a9a9a"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    ><rect x="5" y="2" width="14" height="20" rx="2" ry="2"
+                    ></rect><line x1="12" y1="18" x2="12.01" y2="18"
+                    ></line></svg
+                  >
+                </div>
+                <!-- Connection lines -->
+                <svg
+                  class="pointer-events-none absolute -left-32 -top-8 z-0"
+                  width="320"
+                  height="200"
+                  viewBox="0 0 320 200"
+                  fill="none"
+                  style="transform: translate(-10px, -10px);"
+                >
+                  <line
+                    x1="60"
+                    y1="30"
+                    x2="140"
+                    y2="65"
+                    stroke="#252525"
+                    stroke-width="1"
+                    stroke-dasharray="4 4"></line>
+                  <line
+                    x1="260"
+                    y1="35"
+                    x2="180"
+                    y2="65"
+                    stroke="#252525"
+                    stroke-width="1"
+                    stroke-dasharray="4 4"></line>
+                  <line
+                    x1="50"
+                    y1="155"
+                    x2="135"
+                    y2="115"
+                    stroke="#252525"
+                    stroke-width="1"
+                    stroke-dasharray="4 4"></line>
+                  <line
+                    x1="248"
+                    y1="148"
+                    x2="180"
+                    y2="115"
+                    stroke="#252525"
+                    stroke-width="1"
+                    stroke-dasharray="4 4"></line>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
+
+      <!-- ═══════ MOBILE APP ═══════ -->
+      <section class="py-16 sm:py-24">
+        <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
+          <div class="grid items-center gap-12 lg:grid-cols-2">
+            <!-- Phone mockup -->
+            <div class="cadiv-reveal flex justify-center lg:order-2">
+              <div class="relative">
+                <!-- Phone frame -->
+                <div
+                  class="relative h-[520px] w-[260px] overflow-hidden rounded-[28px] border-2 border-[#2a2a2a] bg-[#0a0a0a] shadow-card"
+                >
+                  <!-- Notch -->
+                  <div
+                    class="absolute left-1/2 top-0 z-20 h-6 w-28 -translate-x-1/2 rounded-b-xl bg-[#0a0a0a]"
+                  >
+                  </div>
+                  <!-- Screen content -->
+                  <div class="relative h-full w-full overflow-hidden p-4 pt-8">
+                    <!-- Status bar -->
+                    <div class="flex items-center justify-between px-1">
+                      <span class="text-[0.6rem] font-bold text-steel"
+                        >9:41</span
+                      >
+                      <div class="flex items-center gap-1">
+                        <div class="h-1.5 w-1.5 rounded-full bg-glow"></div>
+                        <div class="h-1.5 w-4 rounded-sm bg-steel/40"></div>
+                      </div>
+                    </div>
+                    <!-- App header -->
+                    <div class="mt-4 flex items-center gap-2">
+                      <img
+                        src="/brand/cadiv-mark.svg"
+                        alt=""
+                        class="h-6 w-6 rounded-[2px]"
+                      />
+                      <span
+                        class="font-display text-[0.7rem] font-bold tracking-wider text-chalk"
+                        >CADIV</span
+                      >
+                    </div>
+                    <!-- Mini ride card -->
+                    <div
+                      class="mt-4 rounded-[4px] border border-[#1e1e1e] bg-[#111] p-3"
+                    >
+                      <div class="flex items-center justify-between">
+                        <span
+                          class="text-[0.6rem] font-bold uppercase tracking-wider text-steel"
+                          >Morning Ride</span
+                        >
+                        <span class="text-[0.6rem] text-ember">42.3 mi</span>
+                      </div>
+                      <!-- Mini route SVG -->
+                      <svg
+                        class="mt-2 w-full"
+                        height="50"
+                        viewBox="0 0 200 50"
+                        fill="none"
+                      >
+                        <path
+                          d="M10,40 C30,35 50,15 80,20 S120,40 150,25 S180,10 195,15"
+                          stroke="#6ee6ff"
+                          stroke-width="1.5"
+                          fill="none"
+                          opacity="0.6"></path>
+                        <path
+                          d="M10,40 C30,35 50,15 80,20 S120,40 150,25 S180,10 195,15 L195,50 L10,50 Z"
+                          fill="url(#miniGrad)"
+                          opacity="0.2"></path>
+                        <defs
+                          ><linearGradient
+                            id="miniGrad"
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                            ><stop offset="0%" stop-color="#6ee6ff"></stop><stop
+                              offset="100%"
+                              stop-color="transparent"></stop></linearGradient
+                          ></defs
+                        >
+                      </svg>
+                      <div class="mt-2 grid grid-cols-3 gap-2">
+                        <div>
+                          <p class="text-[0.5rem] text-steel">Duration</p><p
+                            class="font-display text-[0.65rem] text-chalk"
+                          >
+                            2:14:30
+                          </p>
+                        </div>
+                        <div>
+                          <p class="text-[0.5rem] text-steel">Elevation</p><p
+                            class="font-display text-[0.65rem] text-chalk"
+                          >
+                            3,240 ft
+                          </p>
+                        </div>
+                        <div>
+                          <p class="text-[0.5rem] text-steel">Avg Power</p><p
+                            class="font-display text-[0.65rem] text-chalk"
+                          >
+                            218 W
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Mini PMC card -->
+                    <div
+                      class="mt-3 rounded-[4px] border border-[#1e1e1e] bg-[#111] p-3"
+                    >
+                      <span
+                        class="text-[0.55rem] font-bold uppercase tracking-wider text-steel"
+                        >Training Status</span
+                      >
+                      <div class="mt-2 grid grid-cols-3 gap-2">
+                        <div>
+                          <p class="text-[0.5rem] text-glow">Fitness</p><p
+                            class="font-display text-[0.7rem] text-chalk"
+                          >
+                            62
+                          </p>
+                        </div>
+                        <div>
+                          <p class="text-[0.5rem] text-ember">Fatigue</p><p
+                            class="font-display text-[0.7rem] text-chalk"
+                          >
+                            48
+                          </p>
+                        </div>
+                        <div>
+                          <p class="text-[0.5rem] text-[#4ade80]">Form</p><p
+                            class="font-display text-[0.7rem] text-chalk"
+                          >
+                            +14
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Mini coaching card -->
+                    <div
+                      class="mt-3 rounded-[4px] border border-[#1e1e1e] bg-[#111] p-3"
+                    >
+                      <span
+                        class="text-[0.55rem] font-bold uppercase tracking-wider text-steel"
+                        >Coach</span
+                      >
+                      <p
+                        class="mt-1.5 text-[0.6rem] leading-relaxed text-chalk"
+                      >
+                        "Great consistency this week. Tomorrow looks perfect for
+                        a tempo effort — 45 min at sweetspot."
+                      </p>
+                    </div>
+                    <!-- Bottom tabs -->
+                    <div
+                      class="absolute bottom-0 left-0 right-0 flex items-center justify-around border-t border-[#1a1a1a] bg-[#0a0a0a] px-2 py-3"
+                    >
+                      <div class="flex flex-col items-center gap-0.5">
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#6ee6ff"
+                          stroke-width="2"
+                          ><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"
+                          ></polyline></svg
+                        >
+                        <span class="text-[0.45rem] text-glow">Feed</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-0.5">
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#666"
+                          stroke-width="2"
+                          ><path d="M3 3v18h18"></path><path d="M18 17V9"
+                          ></path><path d="M13 17V5"></path></svg
+                        >
+                        <span class="text-[0.45rem] text-steel">Training</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-0.5">
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#666"
+                          stroke-width="2"
+                          ><path
+                            d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
+                          ></path></svg
+                        >
+                        <span class="text-[0.45rem] text-steel">Coach</span>
+                      </div>
+                      <div class="flex flex-col items-center gap-0.5">
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="#666"
+                          stroke-width="2"
+                          ><circle cx="12" cy="12" r="3"></circle><path
+                            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"
+                          ></path></svg
+                        >
+                        <span class="text-[0.45rem] text-steel">Settings</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <!-- Glow behind phone -->
+                <div
+                  class="pointer-events-none absolute -inset-8 -z-10 rounded-[40px] bg-glow/[0.03] blur-2xl"
+                >
+                </div>
+              </div>
+            </div>
+
+            <div class="cadiv-reveal lg:order-1">
+              <p class="cadiv-pill text-steel">Mobile</p>
+              <h2
+                class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
+              >
+                Ride with it.<br />
+                <span class="text-glow">Sync everything.</span>
+              </h2>
+              <p
+                class="mt-5 max-w-[480px] text-[0.95rem] leading-relaxed text-steel"
+              >
+                The Cadiv mobile app connects directly to your Bluetooth power
+                meters, heart rate straps, and speed/cadence sensors. Record
+                rides natively, get real-time coaching, and sync to your
+                self-hosted server.
+              </p>
+              <div class="mt-8 space-y-3">
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border border-glow/30 bg-glow/10 text-[0.6rem] font-bold text-glow"
+                    >✓</span
+                  >
+                  <span class="text-[0.88rem] text-chalk"
+                    >Bluetooth sensor pairing — power, HR, cadence, speed</span
+                  >
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border border-glow/30 bg-glow/10 text-[0.6rem] font-bold text-glow"
+                    >✓</span
+                  >
+                  <span class="text-[0.88rem] text-chalk"
+                    >Native ride recording with GPS tracking</span
+                  >
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border border-glow/30 bg-glow/10 text-[0.6rem] font-bold text-glow"
+                    >✓</span
+                  >
+                  <span class="text-[0.88rem] text-chalk"
+                    >Real-time coaching messages during rides</span
+                  >
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border border-glow/30 bg-glow/10 text-[0.6rem] font-bold text-glow"
+                    >✓</span
+                  >
+                  <span class="text-[0.88rem] text-chalk"
+                    >Syncs to your own server — data never leaves your infra</span
+                  >
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border border-[#333] bg-[#181818] text-[0.6rem] font-bold text-steel"
+                    >✓</span
+                  >
+                  <span class="text-[0.88rem] text-chalk"
+                    >iOS & Android via React Native / Expo</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
+
+      <!-- ═══════ SELF-HOST ═══════ -->
+      <section id="self-host" class="py-16 sm:py-24">
+        <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
+          <div class="grid items-center gap-12 lg:grid-cols-2">
+            <div class="cadiv-reveal">
+              <p class="cadiv-pill text-steel">Infrastructure</p>
+              <h2
+                class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
+              >
+                Self-host everything.<br />
+                <span class="text-ember">Own your data.</span>
+              </h2>
+              <p
+                class="mt-5 max-w-[480px] text-[0.95rem] leading-relaxed text-steel"
+              >
+                Cadiv is designed from the ground up to run on your own
+                hardware. No SaaS subscription, no data harvesting, no
+                third-party analytics. Docker Compose up and ride.
+              </p>
+
+              <div class="mt-8 space-y-3">
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border border-ember/30 bg-ember/10 text-[0.6rem] font-bold text-ember"
+                    >✓</span
+                  >
+                  <span class="text-[0.88rem] text-chalk"
+                    >Single <code
+                      class="rounded bg-[#1a1a1a] px-1.5 py-0.5 text-[0.8rem] text-glow"
+                      >docker compose up</code
+                    > deployment</span
+                  >
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border border-ember/30 bg-ember/10 text-[0.6rem] font-bold text-ember"
+                    >✓</span
+                  >
+                  <span class="text-[0.88rem] text-chalk"
+                    >PostgreSQL database — your data, your backups</span
+                  >
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border border-ember/30 bg-ember/10 text-[0.6rem] font-bold text-ember"
+                    >✓</span
+                  >
+                  <span class="text-[0.88rem] text-chalk"
+                    >No LLM dependency — coaching engine is fully deterministic</span
+                  >
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border border-ember/30 bg-ember/10 text-[0.6rem] font-bold text-ember"
+                    >✓</span
+                  >
+                  <span class="text-[0.88rem] text-chalk"
+                    >Free weather via Open-Meteo — no API keys required</span
+                  >
+                </div>
+                <div class="flex items-center gap-3">
+                  <span
+                    class="flex h-6 w-6 items-center justify-center rounded-full border border-ember/30 bg-ember/10 text-[0.6rem] font-bold text-ember"
+                    >✓</span
+                  >
+                  <span class="text-[0.88rem] text-chalk"
+                    >Runs on a Raspberry Pi, NAS, VPS, or any Linux box</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <!-- Terminal mockup -->
+            <div class="cadiv-reveal flex justify-center">
+              <div
+                class="w-full max-w-[480px] overflow-hidden rounded-[6px] border border-[#252525] bg-[#0c0c0c] shadow-card"
+              >
+                <!-- Title bar -->
+                <div
+                  class="flex items-center gap-2 border-b border-[#1a1a1a] px-4 py-2.5"
+                >
+                  <div class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]"></div>
+                  <div class="h-2.5 w-2.5 rounded-full bg-[#febc2e]"></div>
+                  <div class="h-2.5 w-2.5 rounded-full bg-[#28c840]"></div>
+                  <span class="ml-3 text-[0.68rem] text-steel"
+                    >terminal — cadiv</span
+                  >
+                </div>
+                <!-- Terminal content -->
+                <div class="p-4 font-mono text-[0.75rem] leading-relaxed">
+                  <p>
+                    <span class="text-glow">$</span>
+                    <span class="text-chalk">mkdir cadiv && cd cadiv</span>
+                  </p>
+                  <p class="mt-1 text-steel">
+                    <span class="text-[#666]"
+                      ># create docker-compose.yml + .env</span
+                    >
+                  </p>
+                  <p class="mt-2">
+                    <span class="text-glow">$</span>
+                    <span class="text-chalk">docker compose up -d</span>
+                  </p>
+                  <p class="mt-1 text-steel">[+] Pulling 2/2</p>
+                  <p class="text-steel">
+                    ✔ Container cadiv-postgres <span class="text-[#28c840]"
+                      >Started</span
+                    >
+                  </p>
+                  <p class="text-steel">
+                    ✔ Container cadiv <span class="text-[#28c840]">Started</span
+                    >
+                  </p>
+                  <p class="mt-2">
+                    <span class="text-glow">$</span>
+                    <span class="text-chalk">open http://localhost:4321</span>
+                  </p>
+                  <p class="mt-1 text-ember">
+                    → Cadiv is running. Connect Strava and ride.
+                  </p>
+                  <p class="mt-2">
+                    <span class="text-glow">$</span>
+                    <span class="animate-pulse text-chalk">▌</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
+
+      <!-- ═══════ STATS ═══════ -->
+      <section class="py-16 sm:py-24">
+        <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
+          <div class="cadiv-reveal grid grid-cols-2 gap-6 sm:grid-cols-4">
+            <div class="text-center">
+              <p
+                class="cadiv-stat-lg text-4xl text-chalk sm:text-5xl"
+                data-counter="240"
+              >
+                240+
+              </p>
+              <p
+                class="mt-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-steel"
+              >
+                Coach messages
+              </p>
+            </div>
+            <div class="text-center">
+              <p
+                class="cadiv-stat-lg text-4xl text-ember sm:text-5xl"
+                data-counter="5"
+              >
+                5
+              </p>
+              <p
+                class="mt-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-steel"
+              >
+                Coach personalities
+              </p>
+            </div>
+            <div class="text-center">
+              <p
+                class="cadiv-stat-lg text-4xl text-glow sm:text-5xl"
+                data-counter="15"
+              >
+                15
+              </p>
+              <p
+                class="mt-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-steel"
+              >
+                Rider levels
+              </p>
+            </div>
+            <div class="text-center">
+              <p
+                class="cadiv-stat-lg text-4xl text-chalk sm:text-5xl"
+                data-counter="0"
+              >
+                0
+              </p>
+              <p
+                class="mt-2 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-steel"
+              >
+                External dependencies
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ RIDE DETAIL SHOWCASE ═══════ -->
+      <section class="py-16 sm:py-24">
+        <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
+          <div class="cadiv-reveal text-center">
+            <p class="cadiv-pill text-steel">Deep Analysis</p>
+            <h2
+              class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl lg:text-5xl"
+            >
+              Every ride tells a story.<br />
+              <span class="text-ember">Cadiv reads it for you.</span>
+            </h2>
+            <p
+              class="mx-auto mt-5 max-w-[560px] text-[0.95rem] leading-relaxed text-steel"
+            >
+              Each activity gets a full breakdown — classification, performance
+              scoring, intensity profiles, fitness impact analysis, and
+              contextual insights. All computed locally on your server.
+            </p>
+          </div>
+
+          <!-- Browser mockup -->
+          <div class="cadiv-reveal mt-14">
+            <div
+              class="mx-auto max-w-[960px] overflow-hidden rounded-[8px] border border-[#252525] bg-[#0c0c0c] shadow-card"
+            >
+              <!-- Browser chrome -->
+              <div
+                class="flex items-center gap-2 border-b border-[#1a1a1a] px-4 py-2.5"
+              >
+                <div class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]"></div>
+                <div class="h-2.5 w-2.5 rounded-full bg-[#febc2e]"></div>
+                <div class="h-2.5 w-2.5 rounded-full bg-[#28c840]"></div>
+                <div
+                  class="ml-4 flex-1 rounded-[3px] border border-[#1e1e1e] bg-[#111] px-3 py-1"
+                >
+                  <span class="text-[0.65rem] text-steel"
+                    >cadiv.local/app/activity/morning-gran-fondo</span
+                  >
+                </div>
+              </div>
+              <!-- Page content -->
+              <div class="p-5 sm:p-8">
+                <!-- Hero row: route map + score ring + classification -->
+                <div class="grid gap-6 lg:grid-cols-[1fr_auto]">
+                  <div>
+                    <!-- Classification badge -->
+                    <div class="flex flex-wrap items-center gap-3">
+                      <span
+                        class="rounded-[3px] border border-ember/40 bg-ember/10 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-ember"
+                        >Threshold</span
+                      >
+                      <span
+                        class="text-[0.65rem] font-semibold uppercase tracking-wider text-steel"
+                        >Saturday, Feb 15 · 9:23 AM</span
+                      >
+                    </div>
+                    <h3
+                      class="mt-3 font-display text-xl text-chalk sm:text-2xl"
+                    >
+                      Morning Gran Fondo
+                    </h3>
+                    <p class="mt-1.5 text-[0.82rem] leading-relaxed text-steel">
+                      A hard threshold effort with sustained climbs. Your power
+                      output was 12% above your recent average — strong day.
+                    </p>
+
+                    <!-- Route map SVG -->
+                    <div
+                      class="mt-4 overflow-hidden rounded-[4px] border border-[#1e1e1e] bg-[#0a0a0a]"
+                    >
+                      <svg
+                        class="w-full"
+                        height="140"
+                        viewBox="0 0 800 140"
+                        fill="none"
+                        preserveAspectRatio="none"
+                      >
+                        <path
+                          d="M0,120 C40,115 80,90 120,70 S200,30 280,40 S360,80 420,60 S500,20 560,35 S640,70 700,50 S760,25 800,30"
+                          stroke="#6ee6ff"
+                          stroke-width="2"
+                          fill="none"></path>
+                        <path
+                          d="M0,120 C40,115 80,90 120,70 S200,30 280,40 S360,80 420,60 S500,20 560,35 S640,70 700,50 S760,25 800,30 L800,140 L0,140 Z"
+                          fill="url(#detailRouteGrad)"
+                          opacity="0.3"></path>
+                        <circle cx="560" cy="35" r="4" fill="#ff4d1f"></circle>
+                        <text
+                          x="568"
+                          y="28"
+                          font-family="Chakra Petch"
+                          font-size="9"
+                          fill="#ff4d1f">KOM</text
+                        >
+                        <defs
+                          ><linearGradient
+                            id="detailRouteGrad"
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                            ><stop
+                              offset="0%"
+                              stop-color="#6ee6ff"
+                              stop-opacity="0.2"></stop><stop
+                              offset="100%"
+                              stop-color="#6ee6ff"
+                              stop-opacity="0"></stop></linearGradient
+                          ></defs
+                        >
+                      </svg>
+                    </div>
+
+                    <!-- Tags -->
+                    <div class="mt-3 flex flex-wrap gap-1.5">
+                      <span
+                        class="rounded-[2px] border border-ember/30 bg-ember/8 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-ember"
+                        >Top 10% Power</span
+                      >
+                      <span
+                        class="rounded-[2px] border border-glow/30 bg-glow/8 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-glow"
+                        >Climbing Day</span
+                      >
+                      <span
+                        class="rounded-[2px] border border-[#333] bg-[#181818] px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-steel"
+                        >Long Ride</span
+                      >
+                      <span
+                        class="rounded-[2px] border border-[#333] bg-[#181818] px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-wider text-steel"
+                        >PR Segment</span
+                      >
+                    </div>
+                  </div>
+
+                  <!-- Performance score ring -->
+                  <div class="flex flex-col items-center justify-center">
+                    <div
+                      class="relative flex h-28 w-28 items-center justify-center"
+                    >
+                      <svg
+                        viewBox="0 0 120 120"
+                        class="absolute inset-0 h-full w-full"
+                      >
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r="52"
+                          fill="none"
+                          stroke="#1a1a1a"
+                          stroke-width="6"></circle>
+                        <circle
+                          cx="60"
+                          cy="60"
+                          r="52"
+                          fill="none"
+                          stroke="#6ee6ff"
+                          stroke-width="6"
+                          stroke-linecap="round"
+                          stroke-dasharray="326.7"
+                          stroke-dashoffset="52.3"
+                          transform="rotate(-90 60 60)"
+                          style="filter: drop-shadow(0 0 6px rgba(110,230,255,0.3)); animation: cadiv-fade-up 1s 0.5s both;"
+                        ></circle>
+                      </svg>
+                      <span class="font-display text-2xl font-bold text-chalk"
+                        >84</span
+                      >
+                    </div>
+                    <span
+                      class="mt-2 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-glow"
+                      >Performance</span
+                    >
+                  </div>
+                </div>
+
+                <!-- Key metrics strip -->
+                <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div
+                    class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-3"
+                  >
+                    <p
+                      class="text-[0.58rem] font-semibold uppercase tracking-wider text-steel"
+                    >
+                      Distance
+                    </p>
+                    <p class="mt-1 font-display text-lg text-chalk">
+                      62.4 <span class="text-[0.7rem] text-steel">mi</span>
+                    </p>
+                  </div>
+                  <div
+                    class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-3"
+                  >
+                    <p
+                      class="text-[0.58rem] font-semibold uppercase tracking-wider text-steel"
+                    >
+                      Moving Time
+                    </p>
+                    <p class="mt-1 font-display text-lg text-chalk">3:12:45</p>
+                  </div>
+                  <div
+                    class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-3"
+                  >
+                    <p
+                      class="text-[0.58rem] font-semibold uppercase tracking-wider text-steel"
+                    >
+                      Elevation
+                    </p>
+                    <p class="mt-1 font-display text-lg text-chalk">
+                      4,820 <span class="text-[0.7rem] text-steel">ft</span>
+                    </p>
+                  </div>
+                  <div
+                    class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-3"
+                  >
+                    <p
+                      class="text-[0.58rem] font-semibold uppercase tracking-wider text-steel"
+                    >
+                      Avg Power
+                    </p>
+                    <p class="mt-1 font-display text-lg text-ember">
+                      234 <span class="text-[0.7rem] text-steel">W</span>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Two column: Intensity + Comparisons / Fitness Impact -->
+                <div class="mt-6 grid gap-5 lg:grid-cols-2">
+                  <!-- Intensity profile -->
+                  <div
+                    class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-4"
+                  >
+                    <p
+                      class="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-steel"
+                    >
+                      Intensity Profile
+                    </p>
+                    <!-- 5-zone bar -->
+                    <div
+                      class="mt-3 flex h-5 w-full overflow-hidden rounded-[2px]"
+                    >
+                      <div class="h-full bg-[#3b82f6]/60" style="width:12%">
+                      </div>
+                      <div class="h-full bg-[#22c55e]/60" style="width:35%">
+                      </div>
+                      <div class="h-full bg-[#eab308]/60" style="width:28%">
+                      </div>
+                      <div class="h-full bg-[#f97316]/60" style="width:18%">
+                      </div>
+                      <div class="h-full bg-[#ef4444]/60" style="width:7%">
+                      </div>
+                    </div>
+                    <div
+                      class="mt-1.5 flex justify-between text-[0.5rem] uppercase tracking-wider text-steel"
+                    >
+                      <span>Rec</span><span>End</span><span>Tmp</span><span
+                        >Thr</span
+                      ><span>Max</span>
+                    </div>
+                    <!-- Metrics row -->
+                    <div class="mt-4 grid grid-cols-4 gap-2">
+                      <div>
+                        <p class="text-[0.5rem] text-steel">IF</p><p
+                          class="font-display text-[0.78rem] text-chalk"
+                        >
+                          0.84
+                        </p>
+                      </div>
+                      <div>
+                        <p class="text-[0.5rem] text-steel">TSS</p><p
+                          class="font-display text-[0.78rem] text-ember"
+                        >
+                          215
+                        </p>
+                      </div>
+                      <div>
+                        <p class="text-[0.5rem] text-steel">NP</p><p
+                          class="font-display text-[0.78rem] text-chalk"
+                        >
+                          248 W
+                        </p>
+                      </div>
+                      <div>
+                        <p class="text-[0.5rem] text-steel">Est. FTP</p><p
+                          class="font-display text-[0.78rem] text-glow"
+                        >
+                          295 W
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- How you compare -->
+                  <div
+                    class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-4"
+                  >
+                    <p
+                      class="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-steel"
+                    >
+                      How You Compare
+                    </p>
+                    <div class="mt-3 space-y-3">
+                      <!-- Distance bar -->
+                      <div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-[0.58rem] text-steel">Distance</span
+                          >
+                          <span class="text-[0.58rem] font-bold text-glow"
+                            >+38%</span
+                          >
+                        </div>
+                        <div
+                          class="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#1a1a1a]"
+                        >
+                          <div
+                            class="h-full rounded-full bg-glow/50"
+                            style="width:82%"
+                          >
+                          </div>
+                        </div>
+                      </div>
+                      <!-- Power bar -->
+                      <div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-[0.58rem] text-steel"
+                            >Avg Power</span
+                          >
+                          <span class="text-[0.58rem] font-bold text-ember"
+                            >+12%</span
+                          >
+                        </div>
+                        <div
+                          class="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#1a1a1a]"
+                        >
+                          <div
+                            class="h-full rounded-full bg-ember/50"
+                            style="width:68%"
+                          >
+                          </div>
+                        </div>
+                      </div>
+                      <!-- Elevation bar -->
+                      <div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-[0.58rem] text-steel"
+                            >Elevation</span
+                          >
+                          <span class="text-[0.58rem] font-bold text-glow"
+                            >+55%</span
+                          >
+                        </div>
+                        <div
+                          class="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#1a1a1a]"
+                        >
+                          <div
+                            class="h-full rounded-full bg-glow/50"
+                            style="width:90%"
+                          >
+                          </div>
+                        </div>
+                      </div>
+                      <!-- Duration bar -->
+                      <div>
+                        <div class="flex items-center justify-between">
+                          <span class="text-[0.58rem] text-steel">Duration</span
+                          >
+                          <span class="text-[0.58rem] font-bold text-steel"
+                            >+22%</span
+                          >
+                        </div>
+                        <div
+                          class="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#1a1a1a]"
+                        >
+                          <div
+                            class="h-full rounded-full bg-steel/30"
+                            style="width:72%"
+                          >
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Fitness impact row -->
+                <div class="mt-5 grid grid-cols-3 gap-3">
+                  <div
+                    class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-3 text-center"
+                  >
+                    <p
+                      class="text-[0.55rem] font-bold uppercase tracking-wider text-glow"
+                    >
+                      Fitness (CTL)
+                    </p>
+                    <div class="mt-2 flex items-center justify-center gap-1.5">
+                      <span class="font-display text-[0.85rem] text-steel"
+                        >58</span
+                      >
+                      <span class="text-[0.7rem] text-steel">→</span>
+                      <span class="font-display text-[0.85rem] text-chalk"
+                        >62</span
+                      >
+                    </div>
+                    <span class="text-[0.55rem] font-bold text-[#4ade80]"
+                      >+4.0</span
+                    >
+                  </div>
+                  <div
+                    class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-3 text-center"
+                  >
+                    <p
+                      class="text-[0.55rem] font-bold uppercase tracking-wider text-ember"
+                    >
+                      Fatigue (ATL)
+                    </p>
+                    <div class="mt-2 flex items-center justify-center gap-1.5">
+                      <span class="font-display text-[0.85rem] text-steel"
+                        >44</span
+                      >
+                      <span class="text-[0.7rem] text-steel">→</span>
+                      <span class="font-display text-[0.85rem] text-chalk"
+                        >68</span
+                      >
+                    </div>
+                    <span class="text-[0.55rem] font-bold text-ember"
+                      >+24.0</span
+                    >
+                  </div>
+                  <div
+                    class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-3 text-center"
+                  >
+                    <p
+                      class="text-[0.55rem] font-bold uppercase tracking-wider text-[#4ade80]"
+                    >
+                      Form (TSB)
+                    </p>
+                    <div class="mt-2 flex items-center justify-center gap-1.5">
+                      <span class="font-display text-[0.85rem] text-steel"
+                        >+14</span
+                      >
+                      <span class="text-[0.7rem] text-steel">→</span>
+                      <span class="font-display text-[0.85rem] text-chalk"
+                        >-6</span
+                      >
+                    </div>
+                    <span class="text-[0.55rem] font-bold text-ember"
+                      >-20.0</span
+                    >
+                  </div>
+                </div>
+
+                <!-- Cadiv Analysis insights -->
+                <div class="mt-5">
+                  <p
+                    class="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-steel"
+                  >
+                    Cadiv Analysis
+                  </p>
+                  <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div
+                      class="flex gap-3 rounded-[4px] border-l-2 border-l-glow border border-[#1e1e1e] bg-[#111] p-3"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#6ee6ff"
+                        stroke-width="2"
+                        class="mt-0.5 shrink-0"
+                        ><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"
+                        ></polyline><polyline points="17 6 23 6 23 12"
+                        ></polyline></svg
+                      >
+                      <p class="text-[0.72rem] leading-relaxed text-chalk">
+                        Power was 12% above your 30-day average. Your sustained
+                        climbing is trending up — 3rd consecutive week of
+                        improvement.
+                      </p>
+                    </div>
+                    <div
+                      class="flex gap-3 rounded-[4px] border-l-2 border-l-ember border border-[#1e1e1e] bg-[#111] p-3"
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#ff4d1f"
+                        stroke-width="2"
+                        class="mt-0.5 shrink-0"
+                        ><path
+                          d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+                        ></path><line x1="12" y1="9" x2="12" y2="13"
+                        ></line><line x1="12" y1="17" x2="12.01" y2="17"
+                        ></line></svg
+                      >
+                      <p class="text-[0.72rem] leading-relaxed text-chalk">
+                        TSS of 215 is a big day. Plan an easy recovery ride or
+                        rest day tomorrow to let your body absorb the load.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
+
+      <!-- ═══════ BOTTOM CTA ═══════ -->
+      <section class="py-20 sm:py-32">
+        <div class="mx-auto max-w-[1260px] px-6 text-center sm:px-10">
+          <div class="cadiv-reveal">
+            <h2
+              class="font-display text-3xl leading-tight text-chalk sm:text-4xl lg:text-5xl"
+            >
+              Ready to own your<br />
+              <span class="text-ember">training data?</span>
+            </h2>
+            <p
+              class="mx-auto mt-6 max-w-[500px] text-[0.95rem] leading-relaxed text-steel"
+            >
+              Connect your Strava account, deploy on your own server, and start
+              riding with precision intelligence that stays yours.
+            </p>
+            <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+              <a
+                href="/self-host"
+                class="group flex items-center gap-3 rounded-[4px] border border-ember/50 bg-ember/10 px-8 py-4 text-[0.88rem] font-bold uppercase tracking-[0.12em] text-ember transition hover:bg-ember/20 hover:border-ember/80"
+              >
+                <span>Get Started</span>
+                <span class="text-xl transition group-hover:translate-x-1"
+                  >→</span
+                >
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════ FOOTER ═══════ -->
+      <footer class="border-t border-[#1a1a1a] py-8">
+        <div
+          class="mx-auto flex max-w-[1260px] flex-col items-center justify-between gap-4 px-6 sm:flex-row sm:px-10"
+        >
+          <div class="flex items-center gap-3">
+            <img
+              src="/brand/cadiv-mark.svg"
+              alt="Cadiv"
+              class="h-6 w-6 rounded-[3px]"
+            />
+            <span
+              class="font-display text-[0.78rem] font-bold tracking-wider text-steel"
+              >CADIV</span
+            >
+          </div>
+          <div class="flex items-center gap-6">
+            <a
+              href="/features"
+              class="text-[0.72rem] text-steel transition hover:text-chalk"
+              >Features</a
+            >
+            <a
+              href="/integrations"
+              class="text-[0.72rem] text-steel transition hover:text-chalk"
+              >Integrations</a
+            >
+            <a
+              href="/mobile"
+              class="text-[0.72rem] text-steel transition hover:text-chalk"
+              >Mobile</a
+            >
+            <a
+              href="/self-host"
+              class="text-[0.72rem] text-steel transition hover:text-chalk"
+              >Self-Host</a
+            >
+          </div>
+          <p class="text-[0.72rem] text-steel">
+            Self-hosted cycling intelligence. Built by riders, for riders.
+          </p>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      // Intersection observer for scroll reveals
+      const reveals = document.querySelectorAll(".cadiv-reveal");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -40px 0px" },
+      );
+      reveals.forEach((el) => observer.observe(el));
+
+      // Smooth scroll for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          const target = document.querySelector(a.getAttribute("href")!);
+          if (target)
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+
+      // Nav background opacity on scroll
+      const nav = document.querySelector(".cadiv-landing-nav") as HTMLElement;
+      if (nav) {
+        window.addEventListener(
+          "scroll",
+          () => {
+            const opacity = Math.min(0.95, 0.82 + window.scrollY / 800);
+            nav.style.background = `rgba(9,9,9,${opacity})`;
+            nav.style.borderBottomColor =
+              window.scrollY > 50 ? "#252525" : "#1a1a1a";
+          },
+          { passive: true },
+        );
+      }
+
+      // Hero background slideshow — opacity only, zoom runs continuously via CSS
+      (() => {
+        const slides = [
+          document.getElementById("hero-slide-0"),
+          document.getElementById("hero-slide-1"),
+          document.getElementById("hero-slide-2"),
+        ].filter(Boolean) as HTMLElement[];
+        if (slides.length < 2) return;
+        let current = 0;
+        setInterval(() => {
+          slides[current].classList.remove("active");
+          current = (current + 1) % slides.length;
+          slides[current].classList.add("active");
+        }, 6000);
+      })();
+    </script>
+  </body>
+</html>

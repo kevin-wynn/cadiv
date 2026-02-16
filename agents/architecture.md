@@ -25,12 +25,12 @@ Cadiv is a monorepo with three application targets sharing a common API server:
 ## Data Flow
 
 ### Authentication
-1. User clicks "Connect with Strava" on landing page
-2. Server redirects to Strava OAuth authorize URL with CSRF state
-3. Strava redirects back to `/api/auth/strava/callback`
-4. Server exchanges code for tokens, upserts User + Auth records
-5. Session cookie (`cadiv.sid`) set via `express-session` backed by `connect-pg-simple`
-6. All subsequent API calls authenticated via session middleware
+1. Admin user provisioned on startup from `CADIV_USERNAME` / `CADIV_PASSWORD` env vars (bcrypt hashed)
+2. Web: user signs in with username/password → `POST /api/auth/login` → session cookie (`cadiv.sid`)
+3. Mobile: user enters server URL + credentials on connect screen → `POST /api/auth/mobile/login` → JWT token
+4. Strava/Whoop OAuth is a secondary linking step (post-login, from Settings)
+5. OAuth callback links tokens to the already-authenticated user — does NOT create users
+6. All web API calls authenticated via session middleware; mobile uses Bearer JWT
 
 ### Activity Import Pipeline
 1. First Strava login triggers import prompt on dashboard
@@ -74,8 +74,8 @@ Deterministic AI coach (no LLM dependency):
 ## Database Schema
 
 ### Core Models
-- **User** — Profile, avatar, linked auths
-- **Auth** — OAuth tokens per provider (currently Strava only)
+- **User** — Profile, username, passwordHash (bcrypt), avatar, linked auths
+- **Auth** — OAuth tokens per provider (Strava, Whoop)
 - **Session** — Server-side session store (`connect-pg-simple`)
 - **UserPreferences** — Units, privacy, feature toggles
 
@@ -124,12 +124,12 @@ Dark-mode only. Stealth premium cycling aesthetic. See `agents/design-system.md`
 - **Geometry** — Sharp (2–6px radius), no glassmorphism or gradients
 - **Motion** — Fade-up entrance (700ms), hover transitions under 200ms
 
-## Mobile Architecture (Planned)
+## Mobile Architecture
 
-React Native with Expo. Shares the same Express API server — all business logic stays server-side. The mobile app is a thin client that authenticates and renders data from the API.
+React Native with Expo. Shares the same Express API server — all business logic stays server-side.
 
-Key considerations:
-- Auth will need to use token-based auth (JWT or similar) instead of session cookies
-- Deep linking for Strava OAuth callback
-- Offline caching for recent activities
-- Push notifications for coach messages
+- **Auth** — JWT-based. Connect screen collects server URL + username + password, calls `/api/auth/mobile/login`, stores token + credentials in SecureStore
+- **Auto-login** — On token expiry, login screen re-authenticates with stored credentials
+- **Strava/Whoop linking** — Post-login via Settings, launches system browser for OAuth flow
+- **Notifications** — 30s polling for sync alerts and coaching messages
+- **Device tracking** — Device info sent via headers for server-side device management

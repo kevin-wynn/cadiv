@@ -5,7 +5,10 @@ import {
   ActivityIndicator,
   Dimensions,
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -20,9 +23,10 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CadivMark } from "../src/components/ui/CadivMark";
+import { useAuth } from "../src/contexts/AuthContext";
 import {
-  type ServerConfig,
   fetchServerConfig,
+  setCredentials,
   setServerUrl,
 } from "../src/lib/api";
 import { colors, fonts, radius, spacing } from "../src/lib/theme";
@@ -32,9 +36,11 @@ const { width: SCREEN_W } = Dimensions.get("window");
 type Status = "idle" | "checking" | "success" | "error";
 
 export default function ConnectScreen() {
+  const { login } = useAuth();
   const [url, setUrl] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [status, setStatus] = useState<Status>("idle");
-  const [config, setConfig] = useState<ServerConfig | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
 
   // Entrance animations
@@ -47,12 +53,30 @@ export default function ConnectScreen() {
 
   useEffect(() => {
     const ease = Easing.out(Easing.cubic);
-    brandOpacity.value = withDelay(200, withTiming(1, { duration: 600, easing: ease }));
-    brandY.value = withDelay(200, withTiming(0, { duration: 600, easing: ease }));
-    lineWidth.value = withDelay(600, withTiming(SCREEN_W * 0.2, { duration: 800, easing: ease }));
-    formOpacity.value = withDelay(800, withTiming(1, { duration: 500, easing: ease }));
-    formY.value = withDelay(800, withTiming(0, { duration: 500, easing: ease }));
-    footerOpacity.value = withDelay(1100, withTiming(1, { duration: 400, easing: ease }));
+    brandOpacity.value = withDelay(
+      200,
+      withTiming(1, { duration: 600, easing: ease }),
+    );
+    brandY.value = withDelay(
+      200,
+      withTiming(0, { duration: 600, easing: ease }),
+    );
+    lineWidth.value = withDelay(
+      600,
+      withTiming(SCREEN_W * 0.2, { duration: 800, easing: ease }),
+    );
+    formOpacity.value = withDelay(
+      800,
+      withTiming(1, { duration: 500, easing: ease }),
+    );
+    formY.value = withDelay(
+      800,
+      withTiming(0, { duration: 500, easing: ease }),
+    );
+    footerOpacity.value = withDelay(
+      1100,
+      withTiming(1, { duration: 400, easing: ease }),
+    );
   }, []);
 
   const brandStyle = useAnimatedStyle(() => ({
@@ -64,19 +88,33 @@ export default function ConnectScreen() {
     opacity: formOpacity.value,
     transform: [{ translateY: formY.value }],
   }));
-  const footerStyle = useAnimatedStyle(() => ({ opacity: footerOpacity.value }));
+  const footerStyle = useAnimatedStyle(() => ({
+    opacity: footerOpacity.value,
+  }));
+
+  function clearError() {
+    if (status === "error") setStatus("idle");
+    setErrorMsg("");
+  }
 
   async function handleConnect() {
     Keyboard.dismiss();
-    const trimmed = url.trim();
-    if (!trimmed) {
+    const trimmedUrl = url.trim();
+    const trimmedUser = username.trim();
+
+    if (!trimmedUrl) {
       setErrorMsg("Enter your server URL");
       setStatus("error");
       return;
     }
+    if (!trimmedUser || !password) {
+      setErrorMsg("Username and password are required");
+      setStatus("error");
+      return;
+    }
 
-    // Normalise: add https:// if no scheme provided
-    let normalised = trimmed;
+    // Normalise: add http:// if no scheme provided
+    let normalised = trimmedUrl;
     if (!/^https?:\/\//i.test(normalised)) {
       normalised = `http://${normalised}`;
     }
@@ -84,23 +122,35 @@ export default function ConnectScreen() {
 
     setStatus("checking");
     setErrorMsg("");
-    setConfig(null);
 
     try {
-      const cfg = await fetchServerConfig(normalised);
-      setConfig(cfg);
+      // Step 1: verify server
+      await fetchServerConfig(normalised);
+
+      // Step 2: save server URL so login endpoint can reach it
+      setServerUrl(normalised);
+
+      // Step 3: login with credentials
+      const success = await login(trimmedUser, password);
+      if (!success) {
+        setErrorMsg("Invalid username or password");
+        setStatus("error");
+        return;
+      }
+
+      // Step 4: save credentials for future re-auth
+      setCredentials(trimmedUser, password);
       setStatus("success");
 
-      // Save and navigate to login after a short delay for visual feedback
-      setServerUrl(normalised);
       setTimeout(() => {
-        router.replace("/login");
-      }, 600);
+        router.replace("/(tabs)/dash");
+      }, 400);
     } catch (err: any) {
       const msg =
         err?.message === "Not a Cadiv server"
           ? "This doesn't appear to be a Cadiv server"
-          : "Could not connect. Check the URL and try again.";
+          : err?.message ||
+            "Could not connect. Check your details and try again.";
       setErrorMsg(msg);
       setStatus("error");
     }
@@ -108,128 +158,163 @@ export default function ConnectScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        {/* Brand */}
-        <Animated.View style={[styles.brandContainer, brandStyle]}>
-          <CadivMark size={56} delay={100} />
-          <View style={{ height: 12 }} />
-          <Text style={styles.brand}>CADIV</Text>
-          <Text style={styles.tagline}>Connect to your server</Text>
-        </Animated.View>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Brand */}
+          <Animated.View style={[styles.brandContainer, brandStyle]}>
+            <CadivMark size={56} delay={100} />
+            <View style={{ height: 12 }} />
+            <Text style={styles.brand}>CADIV</Text>
+            <Text style={styles.tagline}>Connect to your server</Text>
+          </Animated.View>
 
-        <Animated.View style={[styles.accentLine, lineStyle]} />
+          <Animated.View style={[styles.accentLine, lineStyle]} />
 
-        <View style={{ height: 40 }} />
+          <View style={{ height: 32 }} />
 
-        {/* Form */}
-        <Animated.View style={[styles.formContainer, formStyle]}>
-          <Text style={styles.inputLabel}>Server URL</Text>
-          <View
-            style={[
-              styles.inputRow,
-              status === "error" && styles.inputRowError,
-              status === "success" && styles.inputRowSuccess,
-            ]}
-          >
-            <Ionicons
-              name="server-outline"
-              size={16}
-              color={
-                status === "error"
-                  ? colors.danger
-                  : status === "success"
-                    ? colors.positive
-                    : colors.steelDark
-              }
-              style={{ marginRight: 10 }}
-            />
-            <TextInput
-              style={styles.input}
-              value={url}
-              onChangeText={(t) => {
-                setUrl(t);
-                if (status !== "idle" && status !== "checking") setStatus("idle");
-              }}
-              placeholder="https://cadiv.yourdomain.com"
-              placeholderTextColor={colors.muted}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              returnKeyType="go"
-              onSubmitEditing={handleConnect}
-              editable={status !== "checking"}
-            />
-            {status === "success" && (
-              <Ionicons name="checkmark-circle" size={18} color={colors.positive} />
-            )}
-          </View>
-
-          {/* Status messages */}
-          {status === "error" && errorMsg ? (
-            <Text style={styles.errorText}>{errorMsg}</Text>
-          ) : null}
-
-          {status === "success" && config ? (
-            <View style={styles.successCard}>
-              <View style={styles.successRow}>
-                <Ionicons name="checkmark-circle" size={14} color={colors.positive} />
-                <Text style={styles.successText}>
-                  Cadiv v{config.version}
-                </Text>
-              </View>
-              {config.auth.strava && (
-                <View style={styles.successRow}>
-                  <Ionicons name="checkmark-circle" size={14} color={colors.positive} />
-                  <Text style={styles.successText}>Strava auth available</Text>
-                </View>
-              )}
-              {config.auth.whoop && (
-                <View style={styles.successRow}>
-                  <Ionicons name="checkmark-circle" size={14} color={colors.positive} />
-                  <Text style={styles.successText}>Whoop available</Text>
-                </View>
-              )}
+          {/* Form */}
+          <Animated.View style={[styles.formContainer, formStyle]}>
+            <Text style={styles.inputLabel}>Server URL</Text>
+            <View
+              style={[
+                styles.inputRow,
+                status === "error" && styles.inputRowError,
+              ]}
+            >
+              <Ionicons
+                name="server-outline"
+                size={16}
+                color={colors.steelDark}
+                style={{ marginRight: 10 }}
+              />
+              <TextInput
+                style={styles.input}
+                value={url}
+                onChangeText={(t) => {
+                  setUrl(t);
+                  clearError();
+                }}
+                placeholder="https://cadiv.yourdomain.com"
+                placeholderTextColor={colors.muted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
+                returnKeyType="next"
+                editable={status !== "checking" && status !== "success"}
+              />
             </View>
-          ) : null}
 
-          {/* Connect button */}
-          <Pressable
-            style={({ pressed }) => [
-              styles.connectButton,
-              pressed && { opacity: 0.85 },
-              status === "checking" && { opacity: 0.7 },
-            ]}
-            onPress={handleConnect}
-            disabled={status === "checking" || status === "success"}
-          >
-            {status === "checking" ? (
-              <ActivityIndicator color="#fff" size="small" />
-            ) : status === "success" ? (
-              <View style={styles.buttonInner}>
-                <Ionicons name="checkmark" size={18} color="#fff" />
-                <Text style={styles.connectButtonText}>Connected</Text>
-              </View>
-            ) : (
-              <View style={styles.buttonInner}>
-                <Ionicons name="link-outline" size={18} color="#fff" />
-                <Text style={styles.connectButtonText}>Connect</Text>
-              </View>
-            )}
-          </Pressable>
+            <View style={{ height: 12 }} />
+            <Text style={styles.inputLabel}>Username</Text>
+            <View
+              style={[
+                styles.inputRow,
+                status === "error" && styles.inputRowError,
+              ]}
+            >
+              <Ionicons
+                name="person-outline"
+                size={16}
+                color={colors.steelDark}
+                style={{ marginRight: 10 }}
+              />
+              <TextInput
+                style={styles.input}
+                value={username}
+                onChangeText={(t) => {
+                  setUsername(t);
+                  clearError();
+                }}
+                placeholder="your-username"
+                placeholderTextColor={colors.muted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="next"
+                editable={status !== "checking" && status !== "success"}
+              />
+            </View>
 
-          <Animated.Text style={[styles.footnote, footerStyle]}>
-            Enter the URL of your self-hosted Cadiv server.{"\n"}
-            The app will verify the connection before proceeding.
-          </Animated.Text>
-        </Animated.View>
+            <View style={{ height: 12 }} />
+            <Text style={styles.inputLabel}>Password</Text>
+            <View
+              style={[
+                styles.inputRow,
+                status === "error" && styles.inputRowError,
+              ]}
+            >
+              <Ionicons
+                name="lock-closed-outline"
+                size={16}
+                color={colors.steelDark}
+                style={{ marginRight: 10 }}
+              />
+              <TextInput
+                style={styles.input}
+                value={password}
+                onChangeText={(t) => {
+                  setPassword(t);
+                  clearError();
+                }}
+                placeholder="••••••••"
+                placeholderTextColor={colors.muted}
+                secureTextEntry
+                returnKeyType="go"
+                onSubmitEditing={handleConnect}
+                editable={status !== "checking" && status !== "success"}
+              />
+            </View>
 
-        {/* Bottom */}
-        <Animated.View style={[styles.bottomRow, footerStyle]}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.versionText}>self-hosted</Text>
-          <View style={styles.dividerLine} />
-        </Animated.View>
-      </View>
+            {status === "error" && errorMsg ? (
+              <Text style={styles.errorText}>{errorMsg}</Text>
+            ) : null}
+
+            {/* Connect button */}
+            <Pressable
+              style={({ pressed }) => [
+                styles.connectButton,
+                pressed && { opacity: 0.85 },
+                status === "checking" && { opacity: 0.7 },
+              ]}
+              onPress={handleConnect}
+              disabled={status === "checking" || status === "success"}
+            >
+              {status === "checking" ? (
+                <ActivityIndicator color="#fff" size="small" />
+              ) : status === "success" ? (
+                <View style={styles.buttonInner}>
+                  <Ionicons name="checkmark" size={18} color="#fff" />
+                  <Text style={styles.connectButtonText}>Connected</Text>
+                </View>
+              ) : (
+                <View style={styles.buttonInner}>
+                  <Ionicons name="link-outline" size={18} color="#fff" />
+                  <Text style={styles.connectButtonText}>
+                    Connect & Sign In
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+
+            <Animated.Text style={[styles.footnote, footerStyle]}>
+              Enter your server URL and the credentials{"\n"}
+              configured in your .env file.
+            </Animated.Text>
+          </Animated.View>
+
+          {/* Bottom */}
+          <Animated.View style={[styles.bottomRow, footerStyle]}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.versionText}>self-hosted</Text>
+            <View style={styles.dividerLine} />
+          </Animated.View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -240,10 +325,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg0,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: spacing.xxl,
+    paddingBottom: 40,
   },
   brandContainer: {
     alignItems: "center",
@@ -277,7 +363,7 @@ const styles = StyleSheet.create({
     color: colors.steelDark,
     textTransform: "uppercase",
     letterSpacing: 1.5,
-    marginBottom: 8,
+    marginBottom: 6,
   },
   inputRow: {
     flexDirection: "row",
@@ -287,13 +373,9 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radius.md,
     paddingHorizontal: 14,
-    paddingVertical: 0,
   },
   inputRowError: {
     borderColor: colors.danger + "60",
-  },
-  inputRowSuccess: {
-    borderColor: colors.positive + "60",
   },
   input: {
     flex: 1,
@@ -307,25 +389,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.danger,
     marginTop: 8,
-  },
-  successCard: {
-    marginTop: 10,
-    backgroundColor: colors.panel3,
-    borderWidth: 1,
-    borderColor: colors.positive + "30",
-    borderRadius: radius.md,
-    padding: 12,
-    gap: 6,
-  },
-  successRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  successText: {
-    fontFamily: fonts.bodyMedium,
-    fontSize: 12,
-    color: colors.chalk,
   },
   connectButton: {
     backgroundColor: colors.ember,
@@ -355,8 +418,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   bottomRow: {
-    position: "absolute",
-    bottom: 24,
+    marginTop: 24,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,

@@ -35,6 +35,10 @@ APP_ORIGIN=http://localhost:4321
 SESSION_SECRET=replace-with-a-long-random-secret
 DATABASE_URL=postgresql://cadiv:cadiv123@localhost:5433/cadiv
 
+# User account (auto-created on startup)
+CADIV_USERNAME=admin
+CADIV_PASSWORD=change-me
+
 STRAVA_CLIENT_ID=
 STRAVA_CLIENT_SECRET=
 STRAVA_REDIRECT_URI=http://localhost:4000/api/auth/strava/callback
@@ -52,7 +56,7 @@ src/
 ├── middleware/
 │   └── requireAuth.ts    # Session auth guard
 ├── routes/
-│   ├── auth.ts           # Strava OAuth, /me, logout
+│   ├── auth.ts           # Login, Strava/Whoop OAuth linking, /me, logout
 │   ├── activities.ts     # Feed, stats, detail
 │   ├── insights.ts       # Training profile, per-activity analysis
 │   ├── coaching.ts       # Plans, briefings, feedback, motivation, goals
@@ -64,7 +68,9 @@ src/
 │   ├── coaching.ts       # AI coach (personalities, plans, messages)
 │   ├── strava.ts         # Strava API client (token refresh, pagination)
 │   ├── weather.ts        # Open-Meteo integration + caching
-│   └── importJob.ts      # Background Strava import runner
+│   ├── importJob.ts      # Background Strava import runner
+│   ├── provision.ts      # Auto-create user from CADIV_USERNAME/CADIV_PASSWORD
+│   └── sync.ts           # Background sync scheduler (Strava + Whoop every 5 min)
 ├── types/
 │   └── express-session.d.ts  # Session type augmentation
 └── generated/
@@ -124,4 +130,10 @@ Fire-and-forget Strava history import. Fetches all cycling activities, upserts i
 
 ## Auth
 
-Session-based using `cadiv.sid` cookie. The `requireAuth` middleware checks `req.session.userId` and returns 401 if missing. OAuth tokens stored in the `auths` table.
+Username/password authentication with bcrypt-hashed passwords. The admin user is auto-provisioned on startup from `CADIV_USERNAME` / `CADIV_PASSWORD` env vars.
+
+- **Web:** Session-based using `cadiv.sid` cookie via `express-session` + `connect-pg-simple`
+- **Mobile:** JWT-based via `POST /api/auth/mobile/login`
+- **OAuth:** Strava/Whoop OAuth is a secondary linking step (post-login from Settings). Callbacks link tokens to the authenticated user — they do not create users.
+
+The `requireAuth` middleware checks `req.session.userId` (web) or Bearer token (mobile) and returns 401 if missing.

@@ -10,7 +10,7 @@ Cadiv is a cycling intelligence platform — ride tracking, training analytics, 
 | **API server** | Node.js, Express 4, Prisma 7 (PostgreSQL), TypeScript |
 | **Mobile** | React Native / Expo *(scaffolded — in progress)* |
 | **Database** | PostgreSQL 16 (Docker) |
-| **Auth** | Strava OAuth2 (session-based, `connect-pg-simple`) |
+| **Auth** | Username/password (bcrypt) + Strava/Whoop OAuth linking, session-based (`connect-pg-simple`) + JWT (mobile) |
 | **Weather** | Open-Meteo API (free, no key required) |
 | **Tooling** | npm workspaces, concurrently, tsx, tsc |
 
@@ -73,7 +73,13 @@ This runs a PostgreSQL 16 container on port **5433** (`cadiv-postgres`).
 cp server/.env.example server/.env
 ```
 
-Fill in the Strava credentials (see [Strava setup](#strava-app-setup) below). The defaults for `DATABASE_URL`, `PORT`, and `APP_ORIGIN` work out of the box for local dev.
+Fill in the required values:
+
+- **`CADIV_USERNAME`** / **`CADIV_PASSWORD`** — your login credentials (the user is auto-created on first startup)
+- **`SESSION_SECRET`** — generate with `openssl rand -hex 32`
+- **`STRAVA_CLIENT_ID`** / **`STRAVA_CLIENT_SECRET`** — optional, for Strava integration (see [Strava setup](#strava-app-setup))
+
+The defaults for `DATABASE_URL`, `PORT`, and `APP_ORIGIN` work out of the box for local dev.
 
 ### 4. Run database migrations
 
@@ -138,10 +144,12 @@ All authenticated endpoints require a valid session cookie (`cadiv.sid`).
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/api/auth/strava` | Start Strava OAuth flow |
-| GET | `/api/auth/strava/callback` | OAuth callback (exchanges code for tokens) |
-| GET | `/api/auth/me` | Current user + preferences |
+| POST | `/api/auth/login` | Login with username/password (session) |
 | POST | `/api/auth/logout` | Destroy session |
+| GET | `/api/auth/me` | Current user + preferences |
+| GET | `/api/auth/strava` | Start Strava OAuth linking (requires auth) |
+| GET | `/api/auth/strava/callback` | Strava OAuth callback |
+| POST | `/api/auth/mobile/login` | Mobile login → JWT |
 | GET | `/api/auth/garmin` | Returns 501 (not yet available) |
 
 ### Activities
@@ -219,7 +227,7 @@ STRAVA_CLIENT_SECRET=your_secret
 STRAVA_REDIRECT_URI=http://localhost:4000/api/auth/strava/callback
 ```
 
-4. On first login, the app will prompt to import your Strava history.
+4. After logging in, connect Strava from the Settings page. The app will prompt to import your history.
 
 ## Whoop
 
@@ -242,3 +250,19 @@ Garmin Connect does not provide a public OAuth flow for consumer apps. Current r
 ## IDE Notes
 
 The IDE TypeScript server may show JSX errors in `.tsx` and `.astro` files. These are false positives — Astro's Vite pipeline handles JSX at build time. The actual build compiles clean with 0 errors.
+
+## Docker
+
+```bash
+# Log in to Docker Hub (if not already)
+docker login
+
+# Create a buildx builder (one-time setup)
+docker buildx create --name cadiv-builder --use
+
+# Build and push multi-platform image
+docker buildx build --platform linux/amd64,linux/arm64 \
+  -t lukevinskywynn/cadiv:latest \
+  -t lukevinskywynn/cadiv:0.2.0 \
+  --push .
+```

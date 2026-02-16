@@ -8,15 +8,16 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String?  @unique
-  username  String?  @unique
-  firstName String?
-  lastName  String?
-  avatarUrl String?
-  bio       String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(uuid())
+  email        String?  @unique
+  username     String   @unique
+  passwordHash String?
+  firstName    String?
+  lastName     String?
+  avatarUrl    String?
+  bio          String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   auths            Auth[]
   stravaActivities StravaActivity[]
@@ -31,6 +32,7 @@ model User {
   foodLogs         FoodLog[]
   notifications    Notification[]
   syncCursors      SyncCursor[]
+  mobileDevices    MobileDevice[]
 
   @@map("users")
 }
@@ -554,6 +556,26 @@ model Notification {
 
   @@index([userId, dismissed, createdAt])
   @@map("notifications")
+}
+
+model MobileDevice {
+  id     String @id @default(uuid())
+  userId String
+
+  deviceId   String // unique device identifier (from expo-device or expo-constants)
+  name       String // user-facing name, e.g. "Kevin's iPhone"
+  platform   String // "ios" | "android"
+  model      String? // hardware model, e.g. "iPhone 15 Pro"
+  appVersion String? // Cadiv app version
+
+  lastSeenAt DateTime @default(now()) // updated on every authenticated request
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceId])
+  @@index([userId])
+  @@map("mobile_devices")
 }
 
 model SyncCursor {

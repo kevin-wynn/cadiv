@@ -7,20 +7,31 @@ type AuthResponse = {
   };
 };
 
-const statusEl = document.getElementById("auth-status");
 const messageEl = document.getElementById("auth-message");
-const logoutBtn = document.getElementById("logout-btn");
-
-const defaultStatus =
-  "Start by linking your data source. We currently support Strava OAuth and provide Garmin integration guidance.";
+const loginForm = document.getElementById(
+  "login-form",
+) as HTMLFormElement | null;
+const loginBtn = document.getElementById(
+  "login-btn",
+) as HTMLButtonElement | null;
+const loginBtnText = document.getElementById("login-btn-text");
+const loginSpinner = document.getElementById("login-spinner");
 
 const showMessage = (text: string) => {
-  if (!messageEl) {
-    return;
-  }
-
+  if (!messageEl) return;
   messageEl.textContent = text;
   messageEl.classList.remove("hidden");
+};
+
+const hideMessage = () => {
+  if (!messageEl) return;
+  messageEl.classList.add("hidden");
+};
+
+const setLoading = (loading: boolean) => {
+  if (loginBtn) loginBtn.disabled = loading;
+  if (loginBtnText) loginBtnText.classList.toggle("hidden", loading);
+  if (loginSpinner) loginSpinner.classList.toggle("hidden", !loading);
 };
 
 const handleQueryMessage = () => {
@@ -28,7 +39,7 @@ const handleQueryMessage = () => {
 
   if (params.get("auth") === "error") {
     const reason = params.get("reason") ?? "unknown";
-    showMessage(`Strava authentication failed (${reason}).`);
+    showMessage(`Authentication failed (${reason}).`);
     window.history.replaceState({}, "", "/");
   } else if (params.get("auth") === "required") {
     showMessage("Please log in to access that page.");
@@ -38,46 +49,59 @@ const handleQueryMessage = () => {
 
 const loadAuthState = async () => {
   try {
-    const response = await fetch("/api/auth/me", {
-      credentials: "include",
-    });
-
-    if (!response.ok) {
-      if (statusEl) {
-        statusEl.textContent = defaultStatus;
-      }
-      return;
-    }
-
+    const response = await fetch("/api/auth/me", { credentials: "include" });
+    if (!response.ok) return;
     const data = (await response.json()) as AuthResponse;
-
-    if (!data.authenticated || !data.user) {
-      return;
+    if (data.authenticated && data.user) {
+      window.location.href = "/app/dash";
     }
-
-    // Already logged in — redirect to dashboard
-    window.location.href = "/app/dash";
   } catch {
-    if (statusEl) {
-      statusEl.textContent = "Unable to load auth state right now.";
-    }
+    // not logged in
   }
 };
 
-const initLogout = () => {
-  if (!logoutBtn) {
-    return;
-  }
+const initLoginForm = () => {
+  if (!loginForm) return;
 
-  logoutBtn.addEventListener("click", async () => {
-    await fetch("/api/auth/logout", {
-      method: "POST",
-      credentials: "include",
-    });
-    window.location.reload();
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    hideMessage();
+    setLoading(true);
+
+    const formData = new FormData(loginForm);
+    const username = (formData.get("username") as string)?.trim();
+    const password = formData.get("password") as string;
+
+    if (!username || !password) {
+      showMessage("Username and password are required.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        showMessage(data.error || "Login failed.");
+        setLoading(false);
+        return;
+      }
+
+      window.location.href = "/app/dash";
+    } catch {
+      showMessage("Could not reach the server. Try again.");
+      setLoading(false);
+    }
   });
 };
 
 handleQueryMessage();
-initLogout();
+initLoginForm();
 void loadAuthState();
