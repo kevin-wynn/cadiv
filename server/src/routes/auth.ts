@@ -51,10 +51,11 @@ interface StravaTokenResponse {
 
 const router = Router();
 
+const appOrigin = process.env.APP_ORIGIN ?? "http://localhost:4321";
 const stravaClientId = process.env.STRAVA_CLIENT_ID;
 const stravaClientSecret = process.env.STRAVA_CLIENT_SECRET;
-const stravaRedirectUri = process.env.STRAVA_REDIRECT_URI;
-const appOrigin = process.env.APP_ORIGIN ?? "http://localhost:4321";
+const stravaRedirectUri =
+  process.env.STRAVA_REDIRECT_URI ?? `${appOrigin}/api/auth/strava/callback`;
 const successRedirect =
   process.env.STRAVA_SUCCESS_REDIRECT ?? `${appOrigin}/app/dash`;
 const failureRedirect =
@@ -555,7 +556,8 @@ router.get("/mobile/strava/redirect", async (req: Request, res: Response) => {
 // ---------------------------------------------------------------------------
 const whoopClientId = process.env.WHOOP_CLIENT_ID;
 const whoopClientSecret = process.env.WHOOP_CLIENT_SECRET;
-const whoopRedirectUri = process.env.WHOOP_REDIRECT_URI;
+const whoopRedirectUri =
+  process.env.WHOOP_REDIRECT_URI ?? `${appOrigin}/api/auth/whoop/callback`;
 const whoopSuccessRedirect =
   process.env.WHOOP_SUCCESS_REDIRECT ?? `${appOrigin}/app/dash`;
 const whoopFailureRedirect =

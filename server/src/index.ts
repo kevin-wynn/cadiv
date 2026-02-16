@@ -18,6 +18,7 @@ import importRoutes from "./routes/import.js";
 import insightsRoutes from "./routes/insights.js";
 import notificationRoutes from "./routes/notifications.js";
 import nutritionRoutes from "./routes/nutrition.js";
+import syncRoutes from "./routes/sync.js";
 import userRoutes from "./routes/user.js";
 import weatherRoutes from "./routes/weather.js";
 import { provisionUser } from "./services/provision.js";
@@ -47,7 +48,7 @@ app.use(
     cookie: {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: process.env.COOKIE_SECURE === "true",
       maxAge: 1000 * 60 * 60 * 24 * 7,
     },
   }),
@@ -137,6 +138,7 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/nutrition", nutritionRoutes);
 app.use("/api/weather", weatherRoutes);
 app.use("/api/devices", devicesRoutes);
+app.use("/api/sync", syncRoutes);
 
 app.use("/api/app", requireAuth);
 

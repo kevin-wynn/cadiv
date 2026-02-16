@@ -129,6 +129,31 @@ import AppLayout from "../../layouts/AppLayout.astro";
         </section>
 
         <section class="mt-12">
+          <h2 class="font-display text-xl text-chalk">Background sync</h2>
+          <p class="mt-1 text-sm text-steel">
+            Auto-syncs every 5 minutes. You can also sync manually.
+          </p>
+          <div id="sync-status-container" class="mt-4 space-y-3">
+            <div
+              id="sync-status-loading"
+              class="rounded-[3px] border border-[#1e1e1e] bg-[#111] px-4 py-3"
+            >
+              <p class="text-xs text-steel">Loading sync status...</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-3">
+            <button
+              id="sync-now-btn"
+              type="button"
+              class="rounded-[3px] bg-ember px-5 py-2.5 text-sm font-semibold text-chalk transition hover:brightness-110 disabled:opacity-50"
+            >
+              Sync now
+            </button>
+            <p id="sync-result" class="text-xs text-steel"></p>
+          </div>
+        </section>
+
+        <section class="mt-12">
           <h2 class="font-display text-xl text-chalk">Mobile devices</h2>
           <p class="mt-1 text-sm text-steel">
             Devices that have connected to your server via the Cadiv mobile app
@@ -1073,14 +1098,174 @@ import AppLayout from "../../layouts/AppLayout.astro";
       }
     }
 
+    // ═══════════════════════════════════════════
+    // BACKGROUND SYNC
+    // ═══════════════════════════════════════════
+
+    function timeAgo(dateStr: string): string {
+      const diff = Date.now() - new Date(dateStr).getTime();
+      const min = Math.round(diff / 60000);
+      if (min < 1) return "Just now";
+      if (min < 60) return `${min}m ago`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr}h ago`;
+      return new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    }
+
+    function renderSyncCard(
+      provider: string,
+      info: {
+        connected: boolean;
+        lastSyncAt: string | null;
+        lastActivityAt: string | null;
+      },
+    ): string {
+      const label = provider === "strava" ? "Strava" : "WHOOP";
+      const accent = provider === "strava" ? "#fc4c02" : "#44b860";
+      const badge = provider === "strava" ? "S" : "W";
+      const lastSync = info.lastSyncAt ? timeAgo(info.lastSyncAt) : "Never";
+
+      return `
+        <div class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3">
+          <div class="flex items-center gap-3">
+            <div class="flex h-8 w-8 items-center justify-center rounded-full" style="background:${accent}15">
+              <span class="text-xs font-bold" style="color:${accent}">${badge}</span>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-chalk">${label}</p>
+              <p class="text-xs text-steel">Last sync: ${lastSync}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="sync-provider-btn rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-steel transition hover:border-ember hover:text-chalk disabled:opacity-50"
+            data-provider="${provider}"
+          >
+            Sync
+          </button>
+        </div>
+      `;
+    }
+
+    async function loadSyncStatus() {
+      const container = document.getElementById("sync-status-container");
+      const loading = document.getElementById("sync-status-loading");
+      if (!container) return;
+
+      try {
+        const res = await fetch("/api/sync/status", { credentials: "include" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const providers = data.providers ?? {};
+
+        if (loading) loading.remove();
+
+        const keys = Object.keys(providers);
+        if (keys.length === 0) {
+          container.innerHTML =
+            '<div class="rounded-[3px] border border-[#1e1e1e] bg-[#111] px-4 py-3"><p class="text-xs text-steel">No providers connected — connect Strava or WHOOP first</p></div>';
+          return;
+        }
+
+        container.innerHTML = keys
+          .map((k) => renderSyncCard(k, providers[k]))
+          .join("");
+
+        // Attach per-provider sync buttons
+        container.querySelectorAll(".sync-provider-btn").forEach((btn) => {
+          btn.addEventListener("click", async (e) => {
+            const target = e.currentTarget as HTMLButtonElement;
+            const provider = target.dataset.provider;
+            if (!provider) return;
+            await triggerSync(provider);
+          });
+        });
+      } catch {
+        if (loading) loading.textContent = "Failed to load sync status";
+      }
+    }
+
+    async function triggerSync(provider?: string) {
+      const btn = document.getElementById(
+        "sync-now-btn",
+      ) as HTMLButtonElement | null;
+      const result = document.getElementById("sync-result");
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Syncing...";
+      }
+      if (result) {
+        result.textContent = "";
+        result.className = "text-xs text-steel";
+      }
+
+      try {
+        const body = provider ? { provider } : {};
+        const res = await fetch("/api/sync", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          if (result) {
+            result.textContent = data.error || "Sync failed";
+            result.className = "text-xs text-ember";
+          }
+          return;
+        }
+
+        if (result) {
+          const total = data.totalNew ?? 0;
+          result.textContent =
+            total > 0
+              ? `Synced ${total} new activit${total === 1 ? "y" : "ies"}`
+              : "Everything is up to date";
+          result.className =
+            total > 0 ? "text-xs text-glow" : "text-xs text-steel";
+          setTimeout(() => {
+            result.textContent = "";
+          }, 5000);
+        }
+
+        // Refresh sync status cards
+        loadSyncStatus();
+      } catch {
+        if (result) {
+          result.textContent = "Network error";
+          result.className = "text-xs text-ember";
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Sync now";
+        }
+      }
+    }
+
+    // Attach "Sync now" button (syncs all providers)
+    document.getElementById("sync-now-btn")?.addEventListener("click", () => {
+      triggerSync();
+    });
+
     function initSettings() {
       const user = (window as any).__cadivUser;
       const providers: string[] = (window as any).__cadivProviders ?? [];
       if (!user) return;
 
-      // Load import jobs + devices
+      // Load import jobs + devices + sync status
       loadImportJobs();
       loadDevices();
+      loadSyncStatus();
 
       // Load preferences + coaching
       loadPreferences();

@@ -17,7 +17,7 @@ let syncTimer: ReturnType<typeof setInterval> | null = null;
  * Sync new Strava activities for a single user.
  * Returns the number of new activities upserted.
  */
-async function syncStravaForUser(userId: string): Promise<string[]> {
+export async function syncStravaForUser(userId: string): Promise<string[]> {
   const accessToken = await getValidAccessToken(userId);
 
   // Get the sync cursor — determines "after" epoch
@@ -99,7 +99,7 @@ async function syncStravaForUser(userId: string): Promise<string[]> {
  * Sync new Whoop workouts for a single user.
  * Returns the number of new workouts upserted.
  */
-async function syncWhoopForUser(userId: string): Promise<string[]> {
+export async function syncWhoopForUser(userId: string): Promise<string[]> {
   const accessToken = await getWhoopAccessToken(userId);
 
   const cursor = await prisma.syncCursor.findUnique({
@@ -178,7 +178,7 @@ async function syncWhoopForUser(userId: string): Promise<string[]> {
 /**
  * Create a notification for newly synced activities.
  */
-async function notifyNewActivities(
+export async function notifyNewActivities(
   userId: string,
   provider: "strava" | "whoop",
   activityNames: string[],
@@ -193,10 +193,7 @@ async function notifyNewActivities(
       : `${count} new ${providerLabel} activities`;
 
   const preview = activityNames.slice(0, 3).join(", ");
-  const body =
-    count <= 3
-      ? preview
-      : `${preview} and ${count - 3} more`;
+  const body = count <= 3 ? preview : `${preview} and ${count - 3} more`;
 
   await prisma.notification.create({
     data: {

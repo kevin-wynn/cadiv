@@ -263,6 +263,6 @@ docker buildx create --name cadiv-builder --use
 # Build and push multi-platform image
 docker buildx build --platform linux/amd64,linux/arm64 \
   -t lukevinskywynn/cadiv:latest \
-  -t lukevinskywynn/cadiv:0.2.1 \
+  -t lukevinskywynn/cadiv:0.2.6 \
   --push .
 ```

@@ -1,11 +1,13 @@
 ---
 import AppLayout from "../../layouts/AppLayout.astro";
+import ConnectBanner from "../../components/dashboard/ConnectBanner";
 import ImportBanner from "../../components/dashboard/ImportBanner";
 import ActivityFeed from "../../components/feed/ActivityFeed";
 import TrainingPanel from "../../components/dashboard/TrainingPanel";
 ---
 
 <AppLayout title="Cadiv | Dashboard">
+  <ConnectBanner client:load />
   <ImportBanner client:load />
 
   <div id="dash-root" class="cadiv-fade-up">
