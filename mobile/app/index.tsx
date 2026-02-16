@@ -2,6 +2,7 @@ import { Redirect } from "expo-router";
 import React from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useAuth } from "../src/contexts/AuthContext";
+import { hasServerUrl } from "../src/lib/api";
 import { colors } from "../src/lib/theme";
 
 export default function Index() {
@@ -24,6 +25,11 @@ export default function Index() {
 
   if (isAuthenticated) {
     return <Redirect href="/(tabs)/dash" />;
+  }
+
+  // No server URL configured yet → show connect screen
+  if (!hasServerUrl()) {
+    return <Redirect href={"/connect" as any} />;
   }
 
   return <Redirect href="/login" />;

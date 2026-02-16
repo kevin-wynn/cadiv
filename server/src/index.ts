@@ -76,6 +76,18 @@ app.get("/api/health", (_req: Request, res: Response) => {
   });
 });
 
+app.get("/api/config", (_req: Request, res: Response) => {
+  res.json({
+    server: "cadiv",
+    version: "0.1.0",
+    auth: {
+      strava: !!process.env.STRAVA_CLIENT_ID,
+      stravaClientId: process.env.STRAVA_CLIENT_ID ?? "",
+      whoop: !!process.env.WHOOP_CLIENT_ID,
+    },
+  });
+});
+
 app.use("/api/auth", authRoutes);
 app.use("/api/user", userRoutes);
 app.use("/api/import", importRoutes);

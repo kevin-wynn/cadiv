@@ -9,441 +9,468 @@ import AppLayout from "../../layouts/AppLayout.astro";
       Manage your profile and connected accounts
     </p>
 
-    <form id="settings-form" class="mt-8 max-w-xl space-y-5">
-      <div class="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label
-            for="firstName"
-            class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
-            >First name</label
-          >
-          <input
-            type="text"
-            id="firstName"
-            name="firstName"
-            class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
-          />
-        </div>
-        <div>
-          <label
-            for="lastName"
-            class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
-            >Last name</label
-          >
-          <input
-            type="text"
-            id="lastName"
-            name="lastName"
-            class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
-          />
-        </div>
-      </div>
-
+    <div class="mt-8 grid gap-x-12 gap-y-0 lg:grid-cols-2">
+      <!-- ═══ COLUMN 1: Profile / Accounts / Imports ═══ -->
       <div>
-        <label
-          for="username"
-          class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
-          >Username</label
-        >
-        <input
-          type="text"
-          id="username"
-          name="username"
-          class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
-        />
-      </div>
-
-      <div>
-        <label
-          for="email"
-          class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
-          >Email</label
-        >
-        <input
-          type="email"
-          id="email"
-          name="email"
-          class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
-          placeholder="your@email.com"
-        />
-      </div>
-
-      <div>
-        <label
-          for="bio"
-          class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
-          >Bio</label
-        >
-        <textarea
-          id="bio"
-          name="bio"
-          rows="3"
-          class="w-full resize-none rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
-          placeholder="A few words about your riding..."></textarea>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <button
-          type="submit"
-          class="rounded-[3px] bg-ember px-5 py-2.5 text-sm font-semibold text-chalk transition hover:brightness-110"
-        >
-          Save changes
-        </button>
-        <p id="settings-status" class="text-xs text-steel"></p>
-      </div>
-    </form>
-
-    <section class="mt-12 max-w-xl">
-      <h2 class="font-display text-xl text-chalk">Connected accounts</h2>
-      <div id="connected-accounts" class="mt-4 space-y-3">
-        <!-- Populated by script -->
-      </div>
-    </section>
-
-    <section class="mt-12 max-w-xl">
-      <h2 class="font-display text-xl text-chalk">Data imports</h2>
-      <p class="mt-1 text-sm text-steel">
-        Background jobs that sync data from connected accounts
-      </p>
-      <div id="import-jobs-container" class="mt-4 space-y-3">
-        <div
-          id="import-jobs-loading"
-          class="rounded-[3px] border border-[#1e1e1e] bg-[#111] px-4 py-3"
-        >
-          <p class="text-xs text-steel">Loading import history...</p>
-        </div>
-      </div>
-      <div
-        id="import-jobs-empty"
-        class="mt-4 hidden rounded-[3px] border border-[#1e1e1e] bg-[#111] px-4 py-6 text-center"
-      >
-        <p class="text-sm text-steel">No imports yet</p>
-        <p class="mt-1 text-xs text-steel">
-          Connect a training platform and import your data from the dashboard
-        </p>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- PREFERENCES -->
-    <!-- ═══════════════════════════════════════════ -->
-    <section class="mt-12 max-w-xl border-t border-[#1e1e1e] pt-8">
-      <h2 class="font-display text-xl text-chalk">Preferences</h2>
-      <p class="mt-1 text-sm text-steel">Customize how Cadiv works for you</p>
-
-      <div class="mt-5 space-y-4">
-        <!-- Units -->
-        <div
-          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
-        >
-          <div>
-            <p class="text-sm font-semibold text-chalk">Units</p>
-            <p class="text-xs text-steel">
-              Distance, elevation, weight display
-            </p>
+        <form id="settings-form" class="space-y-5">
+          <div class="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label
+                for="firstName"
+                class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
+                >First name</label
+              >
+              <input
+                type="text"
+                id="firstName"
+                name="firstName"
+                class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
+              />
+            </div>
+            <div>
+              <label
+                for="lastName"
+                class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
+                >Last name</label
+              >
+              <input
+                type="text"
+                id="lastName"
+                name="lastName"
+                class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
+              />
+            </div>
           </div>
-          <select
-            id="pref-units"
-            class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
-          >
-            <option value="imperial">Imperial (mi, ft, lbs)</option>
-            <option value="metric">Metric (km, m, kg)</option>
-          </select>
-        </div>
 
-        <!-- Date format -->
-        <div
-          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
-        >
           <div>
-            <p class="text-sm font-semibold text-chalk">Date format</p>
-            <p class="text-xs text-steel">
-              How dates are displayed throughout the app
-            </p>
-          </div>
-          <select
-            id="pref-dateFormat"
-            class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
-          >
-            <option value="mdy">MM/DD/YYYY</option>
-            <option value="dmy">DD/MM/YYYY</option>
-            <option value="ymd">YYYY-MM-DD</option>
-          </select>
-        </div>
-
-        <!-- Zip code for weather -->
-        <div
-          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
-        >
-          <div>
-            <p class="text-sm font-semibold text-chalk">Location (zip code)</p>
-            <p class="text-xs text-steel">
-              Used for local weather forecasts on training &amp; coaching pages
-            </p>
-          </div>
-          <div class="flex items-center gap-2">
+            <label
+              for="username"
+              class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
+              >Username</label
+            >
             <input
               type="text"
-              id="pref-zipCode"
-              maxlength="10"
-              placeholder="e.g. 90210"
-              class="w-24 rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none text-right focus:border-ember"
+              id="username"
+              name="username"
+              class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
             />
+          </div>
+
+          <div>
+            <label
+              for="email"
+              class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
+              >Email</label
+            >
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="w-full rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
+              placeholder="your@email.com"
+            />
+          </div>
+
+          <div>
+            <label
+              for="bio"
+              class="mb-1.5 block text-xs uppercase tracking-[0.14em] text-steel"
+              >Bio</label
+            >
+            <textarea
+              id="bio"
+              name="bio"
+              rows="3"
+              class="w-full resize-none rounded-[3px] border border-[#2a2a2a] bg-[#111] px-3 py-2.5 text-sm text-chalk outline-none transition focus:border-ember"
+              placeholder="A few words about your riding..."></textarea>
+          </div>
+
+          <div class="flex items-center gap-3">
             <button
-              type="button"
-              id="pref-zipCode-save"
-              class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-2.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-steel transition hover:border-ember hover:text-chalk"
+              type="submit"
+              class="rounded-[3px] bg-ember px-5 py-2.5 text-sm font-semibold text-chalk transition hover:brightness-110"
             >
-              Save
+              Save changes
             </button>
+            <p id="settings-status" class="text-xs text-steel"></p>
           </div>
-        </div>
+        </form>
 
-        <!-- Privacy toggles -->
-        <div
-          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
-        >
-          <div>
-            <p class="text-sm font-semibold text-chalk">Public profile</p>
-            <p class="text-xs text-steel">
-              Allow other users to see your profile
-            </p>
+        <section class="mt-12">
+          <h2 class="font-display text-xl text-chalk">Connected accounts</h2>
+          <div id="connected-accounts" class="mt-4 space-y-3">
+            <!-- Populated by script -->
           </div>
-          <label class="relative inline-flex cursor-pointer items-center">
-            <input
-              type="checkbox"
-              id="pref-profilePublic"
-              class="peer sr-only"
-            />
+        </section>
+
+        <section class="mt-12">
+          <h2 class="font-display text-xl text-chalk">Data imports</h2>
+          <p class="mt-1 text-sm text-steel">
+            Background jobs that sync data from connected accounts
+          </p>
+          <div id="import-jobs-container" class="mt-4 space-y-3">
             <div
-              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+              id="import-jobs-loading"
+              class="rounded-[3px] border border-[#1e1e1e] bg-[#111] px-4 py-3"
             >
+              <p class="text-xs text-steel">Loading import history...</p>
             </div>
-          </label>
-        </div>
-
-        <div
-          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
-        >
-          <div>
-            <p class="text-sm font-semibold text-chalk">Public activities</p>
-            <p class="text-xs text-steel">
-              Show your rides in the community feed
-            </p>
           </div>
-          <label class="relative inline-flex cursor-pointer items-center">
-            <input
-              type="checkbox"
-              id="pref-activitiesPublic"
-              class="peer sr-only"
-            />
-            <div
-              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
-            >
-            </div>
-          </label>
-        </div>
-
-        <div
-          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
-        >
-          <div>
-            <p class="text-sm font-semibold text-chalk">
-              Show insights in feed
-            </p>
-            <p class="text-xs text-steel">
-              Display Cadiv Analysis on activity cards
-            </p>
-          </div>
-          <label class="relative inline-flex cursor-pointer items-center">
-            <input
-              type="checkbox"
-              id="pref-showInsightsInFeed"
-              class="peer sr-only"
-            />
-            <div
-              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
-            >
-            </div>
-          </label>
-        </div>
-
-        <div
-          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
-        >
-          <div>
-            <p class="text-sm font-semibold text-chalk">Email notifications</p>
-            <p class="text-xs text-steel">
-              Receive weekly training summaries via email
-            </p>
-          </div>
-          <label class="relative inline-flex cursor-pointer items-center">
-            <input
-              type="checkbox"
-              id="pref-emailNotifications"
-              class="peer sr-only"
-            />
-            <div
-              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
-            >
-            </div>
-          </label>
-        </div>
-      </div>
-
-      <p id="pref-status" class="mt-3 text-xs text-steel"></p>
-    </section>
-
-    <!-- ═══════════════════════════════════════════ -->
-    <!-- COACHING -->
-    <!-- ═══════════════════════════════════════════ -->
-    <section class="mt-12 max-w-xl border-t border-[#1e1e1e] pt-8">
-      <h2 class="font-display text-xl text-chalk">Coaching</h2>
-      <p class="mt-1 text-sm text-steel">
-        Manage your coaching preferences and profile
-      </p>
-
-      <div class="mt-5 space-y-4">
-        <!-- Coaching enabled toggle -->
-        <div
-          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
-        >
-          <div>
-            <p class="text-sm font-semibold text-chalk">Enable coaching</p>
-            <p class="text-xs text-steel">Turn the coaching system on or off</p>
-          </div>
-          <label class="relative inline-flex cursor-pointer items-center">
-            <input
-              type="checkbox"
-              id="pref-coachingEnabled"
-              class="peer sr-only"
-            />
-            <div
-              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
-            >
-            </div>
-          </label>
-        </div>
-
-        <!-- Show coach on dashboard -->
-        <div
-          class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
-        >
-          <div>
-            <p class="text-sm font-semibold text-chalk">Coach on dashboard</p>
-            <p class="text-xs text-steel">
-              Show coach status and messages on the main dashboard
-            </p>
-          </div>
-          <label class="relative inline-flex cursor-pointer items-center">
-            <input
-              type="checkbox"
-              id="pref-showCoachOnDash"
-              class="peer sr-only"
-            />
-            <div
-              class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
-            >
-            </div>
-          </label>
-        </div>
-
-        <!-- Current coach personality -->
-        <div
-          id="coach-personality-section"
-          class="rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3 hidden"
-        >
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm font-semibold text-chalk">Coach personality</p>
-              <p class="text-xs text-steel mt-0.5">
-                Current: <span
-                  id="coach-current-personality"
-                  class="text-ember font-semibold">—</span
-                >
-              </p>
-            </div>
-            <select
-              id="coach-personality-select"
-              class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
-            >
-              <option value="chill">😎 The Chill Guide</option>
-              <option value="balanced">🎯 The Balanced Coach</option>
-              <option value="tough_love">💪 Tough Love</option>
-              <option value="drill_sergeant">🪖 The Drill Sergeant</option>
-              <option value="science_nerd">🧬 The Data Scientist</option>
-            </select>
-          </div>
-          <p id="coach-personality-status" class="mt-2 text-xs text-steel"></p>
-        </div>
-
-        <!-- Current goal -->
-        <div
-          id="coach-goal-section"
-          class="rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3 hidden"
-        >
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm font-semibold text-chalk">Training goal</p>
-              <p class="text-xs text-steel mt-0.5">
-                Current: <span
-                  id="coach-current-goal"
-                  class="text-ember font-semibold">—</span
-                >
-              </p>
-            </div>
-            <select
-              id="coach-goal-select"
-              class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
-            >
-              <option value="weight_loss">⚖️ Lose Weight</option>
-              <option value="general_fitness">💚 General Fitness</option>
-              <option value="ftp_building">⚡ Build FTP</option>
-              <option value="endurance">🛣️ Build Endurance</option>
-              <option value="racing">🏆 Race Prep</option>
-              <option value="gran_fondo">🚴 Gran Fondo / Event</option>
-              <option value="just_ride">🌅 Just Ride</option>
-            </select>
-          </div>
-          <p id="coach-goal-status" class="mt-2 text-xs text-steel"></p>
-        </div>
-
-        <!-- Reset coaching -->
-        <div class="rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-sm font-semibold text-chalk">Reset coaching</p>
-              <p class="text-xs text-steel">
-                Delete your coaching profile, plans, and messages. You'll go
-                through onboarding again.
-              </p>
-            </div>
-            <button
-              id="coach-reset-btn"
-              type="button"
-              class="rounded-[3px] border border-[#ff6b6b33] bg-[#1a0a0a] px-4 py-1.5 text-xs font-semibold text-[#ff6b6b] transition hover:border-[#ff6b6b66] hover:brightness-110"
-            >
-              Reset
-            </button>
-          </div>
-          <p id="coach-reset-status" class="mt-2 text-xs text-steel"></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="mt-12 max-w-xl border-t border-[#1e1e1e] pt-8">
-      <h2 class="font-display text-xl text-chalk">Account info</h2>
-      <div class="mt-4 space-y-2 text-sm text-steel">
-        <p>
-          Member since: <span id="settings-created" class="text-chalk">—</span>
-        </p>
-        <p>
-          User ID: <span id="settings-uid" class="font-mono text-xs text-chalk"
-            >—</span
+          <div
+            id="import-jobs-empty"
+            class="mt-4 hidden rounded-[3px] border border-[#1e1e1e] bg-[#111] px-4 py-6 text-center"
           >
-        </p>
+            <p class="text-sm text-steel">No imports yet</p>
+            <p class="mt-1 text-xs text-steel">
+              Connect a training platform and import your data from the
+              dashboard
+            </p>
+          </div>
+        </section>
       </div>
-    </section>
+
+      <!-- ═══ COLUMN 2: Preferences / Coaching / Account ═══ -->
+      <div>
+        <section>
+          <h2 class="font-display text-xl text-chalk">Preferences</h2>
+          <p class="mt-1 text-sm text-steel">
+            Customize how Cadiv works for you
+          </p>
+
+          <div class="mt-5 space-y-4">
+            <!-- Units -->
+            <div
+              class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+            >
+              <div>
+                <p class="text-sm font-semibold text-chalk">Units</p>
+                <p class="text-xs text-steel">
+                  Distance, elevation, weight display
+                </p>
+              </div>
+              <select
+                id="pref-units"
+                class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
+              >
+                <option value="imperial">Imperial (mi, ft, lbs)</option>
+                <option value="metric">Metric (km, m, kg)</option>
+              </select>
+            </div>
+
+            <!-- Date format -->
+            <div
+              class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+            >
+              <div>
+                <p class="text-sm font-semibold text-chalk">Date format</p>
+                <p class="text-xs text-steel">
+                  How dates are displayed throughout the app
+                </p>
+              </div>
+              <select
+                id="pref-dateFormat"
+                class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
+              >
+                <option value="mdy">MM/DD/YYYY</option>
+                <option value="dmy">DD/MM/YYYY</option>
+                <option value="ymd">YYYY-MM-DD</option>
+              </select>
+            </div>
+
+            <!-- Zip code for weather -->
+            <div
+              class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+            >
+              <div>
+                <p class="text-sm font-semibold text-chalk">
+                  Location (zip code)
+                </p>
+                <p class="text-xs text-steel">
+                  Used for local weather forecasts on training &amp; coaching
+                  pages
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input
+                  type="text"
+                  id="pref-zipCode"
+                  maxlength="10"
+                  placeholder="e.g. 90210"
+                  class="w-24 rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none text-right focus:border-ember"
+                />
+                <button
+                  type="button"
+                  id="pref-zipCode-save"
+                  class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-2.5 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.08em] text-steel transition hover:border-ember hover:text-chalk"
+                >
+                  Save
+                </button>
+              </div>
+            </div>
+
+            <!-- Privacy toggles -->
+            <div
+              class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+            >
+              <div>
+                <p class="text-sm font-semibold text-chalk">Public profile</p>
+                <p class="text-xs text-steel">
+                  Allow other users to see your profile
+                </p>
+              </div>
+              <label class="relative inline-flex cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  id="pref-profilePublic"
+                  class="peer sr-only"
+                />
+                <div
+                  class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+                >
+                </div>
+              </label>
+            </div>
+
+            <div
+              class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+            >
+              <div>
+                <p class="text-sm font-semibold text-chalk">
+                  Public activities
+                </p>
+                <p class="text-xs text-steel">
+                  Show your rides in the community feed
+                </p>
+              </div>
+              <label class="relative inline-flex cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  id="pref-activitiesPublic"
+                  class="peer sr-only"
+                />
+                <div
+                  class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+                >
+                </div>
+              </label>
+            </div>
+
+            <div
+              class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+            >
+              <div>
+                <p class="text-sm font-semibold text-chalk">
+                  Show insights in feed
+                </p>
+                <p class="text-xs text-steel">
+                  Display Cadiv Analysis on activity cards
+                </p>
+              </div>
+              <label class="relative inline-flex cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  id="pref-showInsightsInFeed"
+                  class="peer sr-only"
+                />
+                <div
+                  class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+                >
+                </div>
+              </label>
+            </div>
+
+            <div
+              class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+            >
+              <div>
+                <p class="text-sm font-semibold text-chalk">
+                  Email notifications
+                </p>
+                <p class="text-xs text-steel">
+                  Receive weekly training summaries via email
+                </p>
+              </div>
+              <label class="relative inline-flex cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  id="pref-emailNotifications"
+                  class="peer sr-only"
+                />
+                <div
+                  class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+                >
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <p id="pref-status" class="mt-3 text-xs text-steel"></p>
+        </section>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- COACHING -->
+        <!-- ═══════════════════════════════════════════ -->
+        <section class="mt-12">
+          <h2 class="font-display text-xl text-chalk">Coaching</h2>
+          <p class="mt-1 text-sm text-steel">
+            Manage your coaching preferences and profile
+          </p>
+
+          <div class="mt-5 space-y-4">
+            <!-- Coaching enabled toggle -->
+            <div
+              class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+            >
+              <div>
+                <p class="text-sm font-semibold text-chalk">Enable coaching</p>
+                <p class="text-xs text-steel">
+                  Turn the coaching system on or off
+                </p>
+              </div>
+              <label class="relative inline-flex cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  id="pref-coachingEnabled"
+                  class="peer sr-only"
+                />
+                <div
+                  class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+                >
+                </div>
+              </label>
+            </div>
+
+            <!-- Show coach on dashboard -->
+            <div
+              class="flex items-center justify-between rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+            >
+              <div>
+                <p class="text-sm font-semibold text-chalk">
+                  Coach on dashboard
+                </p>
+                <p class="text-xs text-steel">
+                  Show coach status and messages on the main dashboard
+                </p>
+              </div>
+              <label class="relative inline-flex cursor-pointer items-center">
+                <input
+                  type="checkbox"
+                  id="pref-showCoachOnDash"
+                  class="peer sr-only"
+                />
+                <div
+                  class="h-5 w-9 rounded-full bg-[#2a2a2a] after:absolute after:left-[2px] after:top-[2px] after:h-4 after:w-4 after:rounded-full after:bg-[#666] after:transition-all peer-checked:bg-ember peer-checked:after:translate-x-full peer-checked:after:bg-chalk"
+                >
+                </div>
+              </label>
+            </div>
+
+            <!-- Current coach personality -->
+            <div
+              id="coach-personality-section"
+              class="rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3 hidden"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-semibold text-chalk">
+                    Coach personality
+                  </p>
+                  <p class="text-xs text-steel mt-0.5">
+                    Current: <span
+                      id="coach-current-personality"
+                      class="text-ember font-semibold">—</span
+                    >
+                  </p>
+                </div>
+                <select
+                  id="coach-personality-select"
+                  class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
+                >
+                  <option value="chill">😎 The Chill Guide</option>
+                  <option value="balanced">🎯 The Balanced Coach</option>
+                  <option value="tough_love">💪 Tough Love</option>
+                  <option value="drill_sergeant">🪖 The Drill Sergeant</option>
+                  <option value="science_nerd">🧬 The Data Scientist</option>
+                </select>
+              </div>
+              <p id="coach-personality-status" class="mt-2 text-xs text-steel">
+              </p>
+            </div>
+
+            <!-- Current goal -->
+            <div
+              id="coach-goal-section"
+              class="rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3 hidden"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-semibold text-chalk">Training goal</p>
+                  <p class="text-xs text-steel mt-0.5">
+                    Current: <span
+                      id="coach-current-goal"
+                      class="text-ember font-semibold">—</span
+                    >
+                  </p>
+                </div>
+                <select
+                  id="coach-goal-select"
+                  class="rounded-[3px] border border-[#2a2a2a] bg-[#0e0e0e] px-3 py-1.5 text-xs text-chalk outline-none focus:border-ember"
+                >
+                  <option value="weight_loss">⚖️ Lose Weight</option>
+                  <option value="general_fitness">💚 General Fitness</option>
+                  <option value="ftp_building">⚡ Build FTP</option>
+                  <option value="endurance">🛣️ Build Endurance</option>
+                  <option value="racing">🏆 Race Prep</option>
+                  <option value="gran_fondo">🚴 Gran Fondo / Event</option>
+                  <option value="just_ride">🌅 Just Ride</option>
+                </select>
+              </div>
+              <p id="coach-goal-status" class="mt-2 text-xs text-steel"></p>
+            </div>
+
+            <!-- Reset coaching -->
+            <div
+              class="rounded-[3px] border border-[#2a2a2a] bg-[#111] px-4 py-3"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-semibold text-chalk">Reset coaching</p>
+                  <p class="text-xs text-steel">
+                    Delete your coaching profile, plans, and messages. You'll go
+                    through onboarding again.
+                  </p>
+                </div>
+                <button
+                  id="coach-reset-btn"
+                  type="button"
+                  class="rounded-[3px] border border-[#ff6b6b33] bg-[#1a0a0a] px-4 py-1.5 text-xs font-semibold text-[#ff6b6b] transition hover:border-[#ff6b6b66] hover:brightness-110"
+                >
+                  Reset
+                </button>
+              </div>
+              <p id="coach-reset-status" class="mt-2 text-xs text-steel"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="mt-12">
+          <h2 class="font-display text-xl text-chalk">Account info</h2>
+          <div class="mt-4 space-y-2 text-sm text-steel">
+            <p>
+              Member since: <span id="settings-created" class="text-chalk"
+                >—</span
+              >
+            </p>
+            <p>
+              User ID: <span
+                id="settings-uid"
+                class="font-mono text-xs text-chalk">—</span
+              >
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 
   <script>

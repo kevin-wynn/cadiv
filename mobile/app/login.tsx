@@ -19,6 +19,7 @@ import Animated, {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { CadivMark } from "../src/components/ui/CadivMark";
 import { useAuth } from "../src/contexts/AuthContext";
+import { clearServerUrl, getServerUrl } from "../src/lib/api";
 import { colors, fonts, radius, spacing } from "../src/lib/theme";
 
 const { width: SCREEN_W } = Dimensions.get("window");
@@ -135,6 +136,23 @@ export default function LoginScreen() {
           </Animated.Text>
         </Animated.View>
 
+        {/* Server info */}
+        <Animated.View style={[styles.serverRow, footerStyle]}>
+          <Ionicons name="server-outline" size={12} color={colors.muted} />
+          <Text style={styles.serverUrl} numberOfLines={1}>
+            {getServerUrl() ?? "—"}
+          </Text>
+          <Pressable
+            onPress={() => {
+              clearServerUrl();
+              router.replace("/connect" as any);
+            }}
+            hitSlop={8}
+          >
+            <Text style={styles.changeServer}>Change</Text>
+          </Pressable>
+        </Animated.View>
+
         {/* Bottom brand line */}
         <Animated.View style={[styles.bottomRow, footerStyle]}>
           <View style={styles.dividerLine} />
@@ -237,5 +255,29 @@ const styles = StyleSheet.create({
     color: colors.muted,
     letterSpacing: 2,
     textTransform: "uppercase",
+  },
+  serverRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: colors.panel3,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.md,
+    width: "100%",
+  },
+  serverUrl: {
+    flex: 1,
+    fontFamily: fonts.body,
+    fontSize: 11,
+    color: colors.steelDark,
+  },
+  changeServer: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: 11,
+    color: colors.cyan,
   },
 });

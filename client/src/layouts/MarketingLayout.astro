@@ -1,0 +1,142 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "Cadiv", description = "Self-hosted cycling intelligence platform" } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en" class="h-full bg-midnight">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="h-full bg-midnight antialiased">
+    <!-- ═══════ FIXED NAV ═══════ -->
+    <nav class="cadiv-landing-nav">
+      <div
+        class="mx-auto flex max-w-[1260px] items-center justify-between px-6 py-3 sm:px-10"
+      >
+        <a href="/" class="flex items-center gap-3">
+          <img
+            src="/brand/cadiv-mark.svg"
+            alt="Cadiv"
+            class="h-8 w-8 rounded-[4px]"
+          />
+          <span class="font-display text-lg font-bold tracking-wide text-chalk"
+            >CADIV</span
+          >
+        </a>
+        <div class="hidden items-center gap-8 sm:flex">
+          <a
+            href="/features"
+            class:list={[
+              "text-[0.78rem] font-semibold uppercase tracking-[0.14em] transition hover:text-chalk",
+              currentPath === "/features" ? "text-chalk" : "text-steel"
+            ]}
+            >Features</a
+          >
+          <a
+            href="/integrations"
+            class:list={[
+              "text-[0.78rem] font-semibold uppercase tracking-[0.14em] transition hover:text-chalk",
+              currentPath === "/integrations" ? "text-chalk" : "text-steel"
+            ]}
+            >Integrations</a
+          >
+          <a
+            href="/self-host"
+            class:list={[
+              "text-[0.78rem] font-semibold uppercase tracking-[0.14em] transition hover:text-chalk",
+              currentPath === "/self-host" ? "text-chalk" : "text-steel"
+            ]}
+            >Self-Host</a
+          >
+        </div>
+        <a
+          href="/api/auth/strava"
+          class="rounded-[4px] border border-ember/40 bg-ember/10 px-4 py-2 text-[0.78rem] font-bold uppercase tracking-[0.12em] text-ember transition hover:bg-ember/20"
+          >Get Started</a
+        >
+      </div>
+    </nav>
+
+    <main class="relative overflow-hidden bg-midnight pt-14">
+      <slot />
+
+      <!-- ═══════ FOOTER ═══════ -->
+      <footer class="border-t border-[#1a1a1a] py-8">
+        <div
+          class="mx-auto flex max-w-[1260px] flex-col items-center justify-between gap-4 px-6 sm:flex-row sm:px-10"
+        >
+          <div class="flex items-center gap-3">
+            <img
+              src="/brand/cadiv-mark.svg"
+              alt="Cadiv"
+              class="h-6 w-6 rounded-[3px]"
+            />
+            <span
+              class="font-display text-[0.78rem] font-bold tracking-wider text-steel"
+              >CADIV</span
+            >
+          </div>
+          <div class="flex items-center gap-6">
+            <a href="/features" class="text-[0.72rem] text-steel transition hover:text-chalk">Features</a>
+            <a href="/integrations" class="text-[0.72rem] text-steel transition hover:text-chalk">Integrations</a>
+            <a href="/self-host" class="text-[0.72rem] text-steel transition hover:text-chalk">Self-Host</a>
+            <a href="https://github.com/cadiv/cadiv" target="_blank" rel="noopener" class="text-[0.72rem] text-steel transition hover:text-chalk">GitHub</a>
+          </div>
+          <p class="text-[0.72rem] text-steel">
+            Self-hosted cycling intelligence. Built by riders, for riders.
+          </p>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      // Intersection observer for scroll reveals
+      const reveals = document.querySelectorAll(".cadiv-reveal");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -40px 0px" },
+      );
+      reveals.forEach((el) => observer.observe(el));
+
+      // Nav background opacity on scroll
+      const nav = document.querySelector(".cadiv-landing-nav") as HTMLElement;
+      if (nav) {
+        window.addEventListener(
+          "scroll",
+          () => {
+            const opacity = Math.min(0.95, 0.82 + window.scrollY / 800);
+            nav.style.background = `rgba(9,9,9,${opacity})`;
+            nav.style.borderBottomColor =
+              window.scrollY > 50 ? "#252525" : "#1a1a1a";
+          },
+          { passive: true },
+        );
+      }
+    </script>
+  </body>
+</html>

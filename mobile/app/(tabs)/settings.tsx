@@ -14,7 +14,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { FadeIn } from "../../src/components/ui/AnimatedView";
 import { SectionHeader } from "../../src/components/ui/SectionHeader";
 import { useAuth } from "../../src/contexts/AuthContext";
-import { apiFetch } from "../../src/lib/api";
+import {
+  apiFetch,
+  clearServerUrl,
+  clearToken,
+  getServerUrl,
+} from "../../src/lib/api";
 import { colors, fonts, radius, spacing } from "../../src/lib/theme";
 
 interface UserStats {
@@ -378,13 +383,49 @@ export default function SettingsScreen() {
           </View>
         </FadeIn>
 
-        {/* Web link */}
+        {/* Server */}
         <FadeIn delay={400}>
+          <SectionHeader>Server</SectionHeader>
+          <View style={styles.sectionCard}>
+            <SettingsRow
+              icon="server-outline"
+              label="Server URL"
+              value={getServerUrl() ?? "—"}
+            />
+            <SettingsRow
+              icon="swap-horizontal-outline"
+              iconColor={colors.danger}
+              label="Change server"
+              onPress={() => {
+                Alert.alert(
+                  "Change server",
+                  "This will disconnect you from the current server and log you out. Continue?",
+                  [
+                    { text: "Cancel", style: "cancel" },
+                    {
+                      text: "Change",
+                      style: "destructive",
+                      onPress: async () => {
+                        await logout();
+                        clearServerUrl();
+                        clearToken();
+                        router.replace("/connect" as any);
+                      },
+                    },
+                  ],
+                );
+              }}
+              danger
+            />
+          </View>
+        </FadeIn>
+
+        {/* Web link */}
+        <FadeIn delay={480}>
           <View style={styles.webCard}>
-            <Ionicons name="desktop-outline" size={16} color={colors.cyan} />
+            <Ionicons name="server-outline" size={16} color={colors.cyan} />
             <Text style={styles.webText}>
-              Full settings available at{" "}
-              <Text style={{ color: colors.cyan }}>cadiv.cc</Text>
+              Full settings available on your server's web UI
             </Text>
           </View>
         </FadeIn>

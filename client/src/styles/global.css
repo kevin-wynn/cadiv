@@ -486,6 +486,15 @@ a {
   line-height: 1;
 }
 
+/* Terminal mockup */
+.cadiv-terminal {
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid #252525;
+  background: #0c0c0c;
+  box-shadow: var(--shadow-card);
+}
+
 /* Landing nav */
 .cadiv-landing-nav {
   position: fixed;
