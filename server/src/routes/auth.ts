@@ -600,20 +600,24 @@ router.get("/whoop/callback", async (req: Request, res: Response) => {
     typeof req.query.state === "string" ? req.query.state : undefined;
 
   if (error) {
+    console.error("Whoop OAuth error param:", error);
     return res.redirect(
       `${whoopFailureRedirect}&reason=${encodeURIComponent(error)}`,
     );
   }
 
   if (!code) {
+    console.error("Whoop OAuth callback missing code param");
     return res.redirect(`${whoopFailureRedirect}&reason=missing_code`);
   }
 
   if (!state || !verifyState(state)) {
+    console.error("Whoop OAuth state verification failed");
     return res.redirect(`${whoopFailureRedirect}&reason=state_mismatch`);
   }
 
   if (!whoopClientId || !whoopClientSecret || !whoopRedirectUri) {
+    console.error("Whoop OAuth missing server config");
     return res.redirect(`${whoopFailureRedirect}&reason=missing_config`);
   }
 
@@ -652,12 +656,16 @@ router.get("/whoop/callback", async (req: Request, res: Response) => {
 
     // Fetch Whoop user profile to get their user_id
     const profileRes = await fetch(
-      "https://api.prod.whoop.com/developer/v2/user/profile/basic",
+      "https://api.prod.whoop.com/developer/v1/user/profile/basic",
       { headers: { Authorization: `Bearer ${tokenData.access_token}` } },
     );
 
     if (!profileRes.ok) {
-      console.error("Whoop profile fetch failed", profileRes.status);
+      const profileBody = await profileRes.text();
+      console.error("Whoop profile fetch failed", {
+        status: profileRes.status,
+        body: profileBody,
+      });
       return res.redirect(
         `${whoopFailureRedirect}&reason=profile_fetch_failed`,
       );
@@ -675,6 +683,12 @@ router.get("/whoop/callback", async (req: Request, res: Response) => {
 
     // The user must already be logged in (Whoop is a secondary connection, not primary auth)
     if (!req.session.userId) {
+      console.error(
+        "Whoop OAuth callback: no session userId — user not logged in. Session ID:",
+        req.sessionID,
+        "Cookies present:",
+        !!req.headers.cookie,
+      );
       return res.redirect(`${whoopFailureRedirect}&reason=not_logged_in`);
     }
 

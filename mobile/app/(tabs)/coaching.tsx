@@ -280,22 +280,6 @@ export default function CoachingScreen() {
   const [expandedMsg, setExpandedMsg] = useState<string | null>(null);
   const [skipping, setSkipping] = useState(false);
   const [creatingPlan, setCreatingPlan] = useState(false);
-  const [nutritionSnap, setNutritionSnap] = useState<{
-    goal: { dailyCalorieTarget: number; goalType: string };
-    today: {
-      calories: number;
-      caloriesBurned: number;
-      protein: number;
-      mealsLogged: number;
-    };
-    week: {
-      avgCalories: number;
-      daysLogged: number;
-      compliancePct: number;
-      goalAdherence: number | null;
-    };
-  } | null>(null);
-
   const fetchData = useCallback(async () => {
     try {
       const d = await apiFetch<CoachingData>("/api/coaching");
@@ -313,30 +297,6 @@ export default function CoachingScreen() {
     apiFetch<{ forecast: ForecastReport | null }>("/api/weather/forecast")
       .then((r) => {
         if (r?.forecast) setForecast(r.forecast);
-      })
-      .catch(() => {});
-    apiFetch<any>("/api/nutrition")
-      .then((r) => {
-        if (r?.goal) {
-          setNutritionSnap({
-            goal: {
-              dailyCalorieTarget: r.goal.dailyCalorieTarget,
-              goalType: r.goal.goal,
-            },
-            today: {
-              calories: r.today?.totals?.calories ?? 0,
-              caloriesBurned: r.today?.caloriesBurned ?? 0,
-              protein: r.today?.totals?.protein ?? 0,
-              mealsLogged: r.today?.meals?.length ?? 0,
-            },
-            week: {
-              avgCalories: r.week?.avgCalories ?? 0,
-              daysLogged: r.week?.daysLogged ?? 0,
-              compliancePct: r.week?.compliancePct ?? 0,
-              goalAdherence: r.week?.goalAdherence ?? null,
-            },
-          });
-        }
       })
       .catch(() => {});
   }, [fetchData]);
@@ -816,83 +776,6 @@ export default function CoachingScreen() {
                             : "Ride today to start your streak."}
                   </Text>
                 </View>
-              </View>
-            </View>
-          </FadeIn>
-        )}
-
-        {/* ── Nutrition & Fuel ── */}
-        {nutritionSnap && (
-          <FadeIn delay={150}>
-            <SectionHeader accentColor={colors.positive}>
-              🍽 Nutrition & Fuel
-            </SectionHeader>
-            <View style={coachNutStyles.card}>
-              <View style={coachNutStyles.row}>
-                <View style={coachNutStyles.cell}>
-                  <Text style={coachNutStyles.cellVal}>
-                    {nutritionSnap.today.calories.toLocaleString()}
-                  </Text>
-                  <Text style={coachNutStyles.cellLbl}>Eaten</Text>
-                </View>
-                <View style={coachNutStyles.divider} />
-                <View style={coachNutStyles.cell}>
-                  <Text
-                    style={[coachNutStyles.cellVal, { color: colors.cyan }]}
-                  >
-                    {nutritionSnap.today.caloriesBurned.toLocaleString()}
-                  </Text>
-                  <Text style={coachNutStyles.cellLbl}>Burned</Text>
-                </View>
-                <View style={coachNutStyles.divider} />
-                <View style={coachNutStyles.cell}>
-                  <Text style={coachNutStyles.cellVal}>
-                    {nutritionSnap.goal.dailyCalorieTarget.toLocaleString()}
-                  </Text>
-                  <Text style={coachNutStyles.cellLbl}>Target</Text>
-                </View>
-              </View>
-              {/* Progress bar */}
-              <View style={coachNutStyles.track}>
-                <View
-                  style={[
-                    coachNutStyles.fill,
-                    {
-                      width: `${Math.min(Math.round((nutritionSnap.today.calories / nutritionSnap.goal.dailyCalorieTarget) * 100), 100)}%`,
-                      backgroundColor:
-                        nutritionSnap.today.calories >
-                        nutritionSnap.goal.dailyCalorieTarget * 1.1
-                          ? colors.danger
-                          : colors.positive,
-                    },
-                  ]}
-                />
-              </View>
-              <View style={coachNutStyles.metaRow}>
-                <Text style={coachNutStyles.metaText}>
-                  {nutritionSnap.today.mealsLogged} meal
-                  {nutritionSnap.today.mealsLogged !== 1 ? "s" : ""} logged
-                </Text>
-                <Text style={coachNutStyles.metaText}>
-                  {nutritionSnap.week.daysLogged}/7 days this week
-                </Text>
-                {nutritionSnap.week.goalAdherence !== null && (
-                  <Text
-                    style={[
-                      coachNutStyles.metaText,
-                      {
-                        color:
-                          nutritionSnap.week.goalAdherence >= 80
-                            ? colors.positive
-                            : nutritionSnap.week.goalAdherence >= 60
-                              ? colors.warning
-                              : colors.danger,
-                      },
-                    ]}
-                  >
-                    {nutritionSnap.week.goalAdherence}% adherence
-                  </Text>
-                )}
               </View>
             </View>
           </FadeIn>
@@ -1845,54 +1728,5 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.steelLight,
     lineHeight: 17,
-  },
-});
-
-const coachNutStyles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.panel3,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.lg,
-    padding: 14,
-    gap: 10,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  cell: { flex: 1, alignItems: "center" },
-  divider: { width: 1, height: 24, backgroundColor: colors.line },
-  cellVal: {
-    fontFamily: fonts.display,
-    fontSize: 16,
-    color: colors.chalk,
-  },
-  cellLbl: {
-    fontFamily: fonts.body,
-    fontSize: 9,
-    color: colors.steel,
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
-    marginTop: 2,
-  },
-  track: {
-    height: 5,
-    backgroundColor: "#1a1a1a",
-    borderRadius: 3,
-    overflow: "hidden",
-  },
-  fill: {
-    height: "100%",
-    borderRadius: 3,
-  },
-  metaRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  metaText: {
-    fontFamily: fonts.body,
-    fontSize: 10,
-    color: colors.steel,
   },
 });

@@ -51,22 +51,6 @@ export default function RootLayout() {
             presentation: "card",
           }}
         />
-        <Stack.Screen
-          name="nutrition/scan"
-          options={{
-            animation: "slide_from_bottom",
-            contentStyle: { backgroundColor: colors.bg0 },
-            presentation: "card",
-          }}
-        />
-        <Stack.Screen
-          name="nutrition/search"
-          options={{
-            animation: "slide_from_right",
-            contentStyle: { backgroundColor: colors.bg0 },
-            presentation: "card",
-          }}
-        />
       </Stack>
     </AuthProvider>
   );

@@ -27,9 +27,8 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
         class="cadiv-fade-up-d3 mt-6 max-w-[560px] text-[1.05rem] leading-[1.7] text-steel"
       >
         Everything you need to ride faster, recover smarter, and stay consistent
-        — right on your phone. Review rides, track your fitness, get coaching
-        feedback, and dial in your nutrition. All your data, always under your
-        control.
+        — right on your phone. Review rides, track your fitness, and get
+        coaching feedback. All your data, always under your control.
       </p>
 
       <!-- Quick stats -->
@@ -110,14 +109,14 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
               </h3>
             </div>
             <p class="mt-4 text-[0.92rem] leading-relaxed text-steel">
-              Every ride shows up with a route map, your key numbers, and
-              intelligent analysis — so you can see what happened and what it
-              means without digging through menus. Tap any ride to go deeper.
+              Every ride shows up with your key numbers and intelligent analysis
+              — so you can see what happened and what it means without digging
+              through menus. Tap any ride to go deeper.
             </p>
             <div class="mt-6 space-y-3">
               {
                 [
-                  "Route maps so you can relive the road",
+                  "Clean card layout with all the data you need",
                   "Distance, time, elevation, and speed on every card",
                   "AI-powered analysis that tells you what actually mattered",
                   "Strava and Whoop rides, all in one chronological feed",
@@ -505,176 +504,6 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
           </div>
         </div>
 
-        <!-- Nutrition -->
-        <div class="grid items-center gap-10 lg:grid-cols-2">
-          <div class="order-2 lg:order-1 flex justify-center">
-            <div class="relative w-[260px]">
-              <div
-                class="rounded-[28px] border-2 border-[#2a2a2a] bg-[#0c0c0c] p-3 shadow-card"
-              >
-                <div class="rounded-[20px] bg-[#090909] p-4">
-                  <p
-                    class="font-display text-[0.65rem] font-bold uppercase tracking-wider text-steel"
-                  >
-                    Nutrition
-                  </p>
-                  <!-- Calorie ring -->
-                  <div class="mt-3 flex items-center gap-4">
-                    <div
-                      class="h-14 w-14 shrink-0 rounded-full border-2 border-[#4ade80]/30 flex items-center justify-center"
-                    >
-                      <div class="text-center">
-                        <p class="font-display text-[0.7rem] text-chalk">
-                          1,840
-                        </p>
-                        <p class="text-[0.35rem] text-steel">/ 2,400</p>
-                      </div>
-                    </div>
-                    <div class="space-y-1.5 flex-1">
-                      <div>
-                        <div class="flex justify-between text-[0.42rem]">
-                          <span class="text-steel">Protein</span>
-                          <span class="text-chalk">92g / 140g</span>
-                        </div>
-                        <div class="mt-0.5 h-1 rounded-full bg-[#1e1e1e]">
-                          <div class="h-full w-[66%] rounded-full bg-cyan">
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <div class="flex justify-between text-[0.42rem]">
-                          <span class="text-steel">Carbs</span>
-                          <span class="text-chalk">220g / 300g</span>
-                        </div>
-                        <div class="mt-0.5 h-1 rounded-full bg-[#1e1e1e]">
-                          <div class="h-full w-[73%] rounded-full bg-ember">
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <div class="flex justify-between text-[0.42rem]">
-                          <span class="text-steel">Fat</span>
-                          <span class="text-chalk">48g / 65g</span>
-                        </div>
-                        <div class="mt-0.5 h-1 rounded-full bg-[#1e1e1e]">
-                          <div class="h-full w-[74%] rounded-full bg-[#f0a050]">
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <!-- Today's meals -->
-                  <div class="mt-3 space-y-1.5">
-                    {
-                      [
-                        {
-                          meal: "Breakfast",
-                          cal: "520 kcal",
-                          items: "Oats, banana, peanut butter",
-                        },
-                        {
-                          meal: "Post-Ride",
-                          cal: "680 kcal",
-                          items: "Rice, chicken, vegetables",
-                        },
-                        {
-                          meal: "Snack",
-                          cal: "240 kcal",
-                          items: "Greek yogurt, berries",
-                        },
-                      ].map((m) => (
-                        <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-2">
-                          <div class="flex justify-between">
-                            <span class="font-display text-[0.48rem] font-bold text-chalk">
-                              {m.meal}
-                            </span>
-                            <span class="text-[0.42rem] text-[#4ade80]">
-                              {m.cal}
-                            </span>
-                          </div>
-                          <p class="mt-0.5 text-[0.42rem] text-steel">
-                            {m.items}
-                          </p>
-                        </div>
-                      ))
-                    }
-                  </div>
-                  <!-- Quick actions -->
-                  <div class="mt-2 grid grid-cols-2 gap-1.5">
-                    <div
-                      class="flex items-center justify-center gap-1.5 rounded-[4px] border border-[#4ade80]/20 bg-[#4ade80]/5 p-1.5"
-                    >
-                      <span class="text-[0.5rem] text-[#4ade80]">📷</span>
-                      <span class="text-[0.42rem] font-bold text-[#4ade80]"
-                        >Scan Food</span
-                      >
-                    </div>
-                    <div
-                      class="flex items-center justify-center gap-1.5 rounded-[4px] border border-[#1e1e1e] bg-[#111] p-1.5"
-                    >
-                      <span class="text-[0.5rem] text-steel">🔍</span>
-                      <span class="text-[0.42rem] font-bold text-steel"
-                        >Search</span
-                      >
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="order-1 lg:order-2">
-            <div class="flex items-center gap-3">
-              <div
-                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#4ade80]/30 bg-[#4ade80]/8"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#4ade80"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  ><path d="M18 8h1a4 4 0 010 8h-1"></path><path
-                    d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"></path><line
-                    x1="6"
-                    y1="1"
-                    x2="6"
-                    y2="4"></line><line x1="10" y1="1" x2="10" y2="4"
-                  ></line><line x1="14" y1="1" x2="14" y2="4"></line></svg
-                >
-              </div>
-              <h3 class="font-display text-2xl text-chalk">
-                Fuel your rides right
-              </h3>
-            </div>
-            <p class="mt-4 text-[0.92rem] leading-relaxed text-steel">
-              What you eat matters as much as how you train. Cadiv tracks your
-              calories and macros, adjusts your daily targets based on how much
-              you rode, and makes logging meals as quick as scanning a barcode.
-            </p>
-            <div class="mt-6 space-y-3">
-              {
-                [
-                  "Scan a barcode and log a meal in seconds",
-                  "Search thousands of foods with full nutritional data",
-                  "Daily calorie targets that adjust for ride days",
-                  "Protein, carb, and fat tracking for proper recovery fueling",
-                  "See your weekly trends to stay on track over time",
-                  "Set your goal — lose weight, maintain, or fuel for performance",
-                ].map((f) => (
-                  <div class="flex items-start gap-3">
-                    <span class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[#4ade80]/30 bg-[#4ade80]/10 text-[0.5rem] text-[#4ade80]">
-                      ✓
-                    </span>
-                    <span class="text-[0.82rem] text-chalk">{f}</span>
-                  </div>
-                ))
-              }
-            </div>
-          </div>
-        </div>
-
         <!-- Ride Detail -->
         <div class="grid items-center gap-10 lg:grid-cols-2">
           <div>
@@ -699,16 +528,15 @@ import MarketingLayout from "../layouts/MarketingLayout.astro";
               </h3>
             </div>
             <p class="mt-4 text-[0.92rem] leading-relaxed text-steel">
-              Tap a ride to see everything — your route on a map, a performance
-              score, how your power and heart rate broke down across intensity
-              zones, how this ride compares to your averages, and what it did to
-              your overall fitness. It's the post-ride debrief you actually
-              want.
+              Tap a ride to see everything — a performance score, how your power
+              and heart rate broke down across intensity zones, how this ride
+              compares to your averages, and what it did to your overall
+              fitness. It's the post-ride debrief you actually want.
             </p>
             <div class="mt-6 space-y-3">
               {
                 [
-                  "Full route map so you can see exactly where you went",
+                  "Full map so you can see exactly where you went",
                   "Performance score that rates how good the ride was",
                   "Intensity breakdown across your training zones",
                   "Side-by-side comparison with your personal averages",

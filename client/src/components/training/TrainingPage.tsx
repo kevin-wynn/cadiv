@@ -56,24 +56,6 @@ interface Recommendation {
   body: string;
 }
 
-interface NutritionSnapshot {
-  dailyCalorieTarget: number;
-  caloriesEaten: number;
-  caloriesBurned: number;
-  remaining: number;
-  proteinGrams: number;
-  carbGrams: number;
-  fatGrams: number;
-  proteinTarget: number | null;
-  carbTarget: number | null;
-  fatTarget: number | null;
-  mealsLogged: number;
-  weekAvgCalories: number;
-  weekDaysLogged: number;
-  weekAdherence: number | null;
-  goalLabel: string;
-}
-
 interface InsightsData {
   totalRides: number;
   fitnessScore: number;
@@ -101,7 +83,6 @@ interface InsightsData {
   weeklyHours: number;
   weeklyDistance: number;
   weeklyElevation: number;
-  nutritionSnapshot?: NutritionSnapshot;
 }
 
 interface StatsData {
@@ -1164,233 +1145,6 @@ function LegendDot({ color, label }: { color: string; label: string }) {
 }
 
 // ════════════════════════════════════════════════════════════════
-// NUTRITION & FUEL
-// ════════════════════════════════════════════════════════════════
-
-function NutritionFuelSection({ ns }: { ns: NutritionSnapshot }) {
-  // Safe defaults — API may return null/undefined for any field
-  const eaten = ns.caloriesEaten ?? 0;
-  const target = ns.dailyCalorieTarget ?? 0;
-  const burned = ns.caloriesBurned ?? 0;
-  const remaining = ns.remaining ?? target - eaten + burned;
-  const meals = ns.mealsLogged ?? 0;
-  const weekAvg = ns.weekAvgCalories ?? 0;
-  const weekDays = ns.weekDaysLogged ?? 0;
-  const weekAdh = ns.weekAdherence;
-  const protG = ns.proteinGrams ?? 0;
-  const carbG = ns.carbGrams ?? 0;
-  const fatG = ns.fatGrams ?? 0;
-  const protMax = ns.proteinTarget ?? 0;
-  const carbMax = ns.carbTarget ?? 0;
-  const fatMax = ns.fatTarget ?? 0;
-
-  // If there's no goal set and nothing logged, show a setup prompt instead
-  const hasGoal = target > 0;
-  const hasData = eaten > 0 || meals > 0 || weekDays > 0;
-
-  if (!hasGoal && !hasData) {
-    return (
-      <div className="trn-section">
-        <SectionTitle icon="target" color="#4ade80">
-          Nutrition &amp; Fuel
-        </SectionTitle>
-        <div className="rounded border border-[#1e1e1e] bg-[#111] p-5 text-center">
-          <p className="text-sm text-steel">
-            No nutrition goal set yet. Track your food to see calorie &amp;
-            macro data here.
-          </p>
-          <a
-            href="/app/nutrition"
-            className="mt-3 inline-block rounded-[3px] bg-emerald-500/10 border border-emerald-500/20 px-4 py-2 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 transition"
-          >
-            Set up nutrition →
-          </a>
-        </div>
-      </div>
-    );
-  }
-
-  const pct = target > 0 ? Math.min(eaten / target, 1) : 0;
-  const isOver = remaining < 0;
-  const ringColor = pct > 0.95 ? "#ff6b6b" : pct > 0.8 ? "#f0a050" : "#4ade80";
-
-  const RING_R = 52;
-  const RING_STROKE = 7;
-  const RING_CIRC = 2 * Math.PI * RING_R;
-  const SVG_SIZE = (RING_R + RING_STROKE) * 2;
-
-  const macros = [
-    { label: "Protein", val: protG, max: protMax, color: "#60a5fa" },
-    { label: "Carbs", val: carbG, max: carbMax, color: "#f0a050" },
-    { label: "Fat", val: fatG, max: fatMax, color: "#f87171" },
-  ];
-
-  return (
-    <div className="trn-section">
-      <SectionTitle icon="target" color="#4ade80">
-        Nutrition &amp; Fuel
-      </SectionTitle>
-      <div className="grid gap-4 lg:grid-cols-[auto_1fr]">
-        {/* Left: Ring + balance */}
-        <div className="flex items-center gap-6">
-          {/* SVG Ring */}
-          <div
-            className="relative shrink-0"
-            style={{ width: SVG_SIZE, height: SVG_SIZE }}
-          >
-            <svg width={SVG_SIZE} height={SVG_SIZE}>
-              <circle
-                cx={SVG_SIZE / 2}
-                cy={SVG_SIZE / 2}
-                r={RING_R}
-                stroke="#1a1a1a"
-                strokeWidth={RING_STROKE}
-                fill="none"
-              />
-              <circle
-                cx={SVG_SIZE / 2}
-                cy={SVG_SIZE / 2}
-                r={RING_R}
-                stroke={ringColor}
-                strokeWidth={RING_STROKE}
-                fill="none"
-                strokeDasharray={`${RING_CIRC}`}
-                strokeDashoffset={RING_CIRC * (1 - pct)}
-                strokeLinecap="round"
-                transform={`rotate(-90 ${SVG_SIZE / 2} ${SVG_SIZE / 2})`}
-                style={{ transition: "stroke-dashoffset 0.8s ease" }}
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-display text-xl font-bold text-chalk">
-                {eaten > 0 ? eaten.toLocaleString() : "0"}
-              </span>
-              <span className="text-[0.6rem] text-steel">kcal eaten</span>
-            </div>
-          </div>
-
-          {/* Balance stats */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[0.6rem] font-semibold uppercase tracking-wider text-steel w-14">
-                Target
-              </span>
-              <span className="font-display text-sm font-bold text-chalk">
-                {target > 0 ? target.toLocaleString() : "—"}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[0.6rem] font-semibold uppercase tracking-wider text-steel w-14">
-                Burned
-              </span>
-              <span className="font-display text-sm font-bold text-cyan-400">
-                {burned > 0 ? burned.toLocaleString() : "0"}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[0.6rem] font-semibold uppercase tracking-wider text-steel w-14">
-                {isOver ? "Over" : "Left"}
-              </span>
-              <span
-                className={`font-display text-sm font-bold ${isOver ? "text-red-400" : "text-emerald-400"}`}
-              >
-                {target > 0 ? Math.abs(remaining).toLocaleString() : "—"}
-              </span>
-            </div>
-            {ns.goalLabel && (
-              <span className="inline-block rounded border border-[#2a2a2a] bg-[#111] px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-steel">
-                {ns.goalLabel}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Right: Macros + weekly */}
-        <div className="space-y-3">
-          {/* Macro bars */}
-          {protMax > 0 && (
-            <div className="space-y-2">
-              {macros.map((m) => {
-                const mPct =
-                  m.max > 0
-                    ? Math.min(Math.round((m.val / m.max) * 100), 100)
-                    : 0;
-                return (
-                  <div key={m.label}>
-                    <div className="mb-1 flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="inline-block h-1.5 w-1.5 rounded-full"
-                          style={{ background: m.color }}
-                        />
-                        <span className="text-[0.65rem] font-semibold uppercase tracking-wider text-steel">
-                          {m.label}
-                        </span>
-                      </div>
-                      <span className="text-[0.65rem] text-steel">
-                        {Math.round(m.val)}g / {m.max}g
-                      </span>
-                    </div>
-                    <div className="h-1 w-full overflow-hidden rounded-full bg-[#1a1a1a]">
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{ width: `${mPct}%`, background: m.color }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Weekly stats row */}
-          <div className="flex flex-wrap gap-4 pt-1">
-            {weekAvg > 0 && (
-              <div>
-                <span className="font-display text-sm font-bold text-chalk">
-                  {weekAvg.toLocaleString()}
-                </span>
-                <span className="ml-1 text-[0.6rem] text-steel">avg kcal</span>
-              </div>
-            )}
-            <div>
-              <span className="font-display text-sm font-bold text-chalk">
-                {weekDays}/7
-              </span>
-              <span className="ml-1 text-[0.6rem] text-steel">days logged</span>
-            </div>
-            <div>
-              <span className="font-display text-sm font-bold text-chalk">
-                {meals}
-              </span>
-              <span className="ml-1 text-[0.6rem] text-steel">meals today</span>
-            </div>
-            {weekAdh != null && weekAdh > 0 && (
-              <div>
-                <span
-                  className={`font-display text-sm font-bold ${weekAdh >= 80 ? "text-emerald-400" : weekAdh >= 50 ? "text-amber-400" : "text-red-400"}`}
-                >
-                  {weekAdh}%
-                </span>
-                <span className="ml-1 text-[0.6rem] text-steel">adherence</span>
-              </div>
-            )}
-          </div>
-
-          {/* Link to nutrition page */}
-          <a
-            href="/app/nutrition"
-            className="inline-block text-[0.7rem] font-semibold text-emerald-400 hover:text-emerald-300 transition"
-          >
-            View full nutrition →
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// ════════════════════════════════════════════════════════════════
 // MAIN TRAINING PAGE
 // ════════════════════════════════════════════════════════════════
 
@@ -1501,11 +1255,6 @@ export default function TrainingPage() {
         )}
         {stats && <ThisWeekStrip stats={stats} />}
       </div>
-
-      {/* Nutrition & Fuel */}
-      {data.nutritionSnapshot && (
-        <NutritionFuelSection ns={data.nutritionSnapshot} />
-      )}
 
       {/* Key Metrics */}
       <KeyMetricsPanel data={data} />

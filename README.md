@@ -245,6 +245,7 @@ Garmin Connect does not provide a public OAuth flow for consumer apps. Current r
 - **Rider Levels** — 15-tier progression system based on FTP, consistency, CTL, and total miles
 - **Weather Integration** — Per-ride weather conditions, 7-day forecast with ride-ability scoring
 - **Activity Detail** — Ride classification, performance score ring, comparison charts, fitness impact
+- **Route Planner** — Interactive map-based route planning with OSRM cycling routing, elevation profiles (gradient-colored), road safety analysis (Overpass/OSM), rider capability assessment vs your training history, GPX export for Garmin devices
 - **Settings** — Profile editing, unit preferences (imperial/metric), privacy controls, coaching toggles
 
 ## IDE Notes

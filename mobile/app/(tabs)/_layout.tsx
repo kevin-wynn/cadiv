@@ -79,19 +79,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="nutrition"
-        options={{
-          title: "Nutrition",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "nutrition" : "nutrition-outline"}
-              size={21}
-              color={focused ? colors.positive : color}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="settings"
         options={{
           title: "You",

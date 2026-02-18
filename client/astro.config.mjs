@@ -10,6 +10,9 @@ export default defineConfig({
   security: { checkOrigin: false },
   server: { host: "0.0.0.0" },
   vite: {
+    optimizeDeps: {
+      include: ["react", "react-dom", "react/jsx-runtime", "react/jsx-dev-runtime", "react-dom/client"]
+    },
     server: {
       proxy: {
         "/api": "http://localhost:4000"

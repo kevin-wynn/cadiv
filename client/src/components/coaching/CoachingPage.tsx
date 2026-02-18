@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { apiFetch } from "../../lib/api";
 import type { ForecastReport } from "../../lib/types";
 import { ForecastPanel } from "../shared/WeatherBadge";
 
@@ -828,179 +827,6 @@ function GoalsSection({ goals }: { goals: GoalView[] }) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// NUTRITION FUEL CARD (coaching sidebar)
-// ═══════════════════════════════════════════════════════════════
-
-interface NutritionSnapshot {
-  dailyCalorieTarget: number;
-  caloriesEaten: number;
-  caloriesBurned: number;
-  remaining: number;
-  proteinGrams: number;
-  carbGrams: number;
-  fatGrams: number;
-  proteinTarget: number | null;
-  carbTarget: number | null;
-  fatTarget: number | null;
-  mealsLogged: number;
-  weekAvgCalories: number;
-  weekDaysLogged: number;
-  weekAdherence: number | null;
-  goalLabel: string;
-}
-
-function NutritionFuelCard({ ns }: { ns: NutritionSnapshot }) {
-  // Safe defaults — API may return null/undefined for any field
-  const eaten = ns.caloriesEaten ?? 0;
-  const target = ns.dailyCalorieTarget ?? 0;
-  const burned = ns.caloriesBurned ?? 0;
-  const remaining = ns.remaining ?? target - eaten + burned;
-  const weekDays = ns.weekDaysLogged ?? 0;
-  const weekAdh = ns.weekAdherence;
-  const protG = ns.proteinGrams ?? 0;
-  const carbG = ns.carbGrams ?? 0;
-  const fatG = ns.fatGrams ?? 0;
-  const protMax = ns.proteinTarget ?? 0;
-  const carbMax = ns.carbTarget ?? 0;
-  const fatMax = ns.fatTarget ?? 0;
-
-  const hasGoal = target > 0;
-  const hasData = eaten > 0 || weekDays > 0;
-
-  // Empty state
-  if (!hasGoal && !hasData) {
-    return (
-      <div className="border border-[#1e1e1e] rounded bg-[#111] p-4">
-        <h3 className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#999] mb-3">
-          🍽 Nutrition & Fuel
-        </h3>
-        <p className="text-[0.75rem] text-[#888] mb-2">
-          No nutrition data yet.
-        </p>
-        <a
-          href="/app/nutrition"
-          className="text-[0.65rem] font-semibold text-emerald-400 hover:text-emerald-300 transition"
-        >
-          Set up nutrition →
-        </a>
-      </div>
-    );
-  }
-
-  const pct = target > 0 ? Math.min(eaten / target, 1) : 0;
-  const isOver = remaining < 0;
-  const barColor =
-    pct > 0.95 ? "bg-red-500" : pct > 0.8 ? "bg-amber-500" : "bg-emerald-500";
-
-  const macros = [
-    { label: "P", val: protG, max: protMax, color: "#60a5fa" },
-    { label: "C", val: carbG, max: carbMax, color: "#f0a050" },
-    { label: "F", val: fatG, max: fatMax, color: "#f87171" },
-  ];
-
-  return (
-    <div className="border border-[#1e1e1e] rounded bg-[#111] p-4">
-      <h3 className="font-display text-sm font-bold uppercase tracking-[0.12em] text-[#999] mb-3">
-        🍽 Nutrition & Fuel
-      </h3>
-
-      {/* Calorie balance */}
-      <div className="grid grid-cols-3 gap-2 text-center mb-3">
-        <div>
-          <p className="font-display text-base font-bold text-chalk">
-            {eaten.toLocaleString()}
-          </p>
-          <p className="text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-[#888]">
-            Eaten
-          </p>
-        </div>
-        <div>
-          <p className="font-display text-base font-bold text-cyan-400">
-            {burned.toLocaleString()}
-          </p>
-          <p className="text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-[#888]">
-            Burned
-          </p>
-        </div>
-        <div>
-          <p
-            className={`font-display text-base font-bold ${isOver ? "text-red-400" : "text-emerald-400"}`}
-          >
-            {target > 0 ? Math.abs(remaining).toLocaleString() : "—"}
-          </p>
-          <p className="text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-[#888]">
-            {isOver ? "Over" : "Left"}
-          </p>
-        </div>
-      </div>
-
-      {/* Progress bar */}
-      {target > 0 && (
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1a1a1a] mb-3">
-          <div
-            className={`h-full rounded-full transition-all ${barColor}`}
-            style={{ width: `${Math.min(pct * 100, 100)}%` }}
-          />
-        </div>
-      )}
-
-      {/* Macro mini-bars */}
-      {protMax > 0 && (
-        <div className="space-y-1.5 mb-3">
-          {macros.map((m) => {
-            const mPct = m.max > 0 ? Math.min((m.val / m.max) * 100, 100) : 0;
-            return (
-              <div key={m.label} className="flex items-center gap-2">
-                <span
-                  className="text-[0.6rem] font-bold w-3"
-                  style={{ color: m.color }}
-                >
-                  {m.label}
-                </span>
-                <div className="flex-1 h-1 overflow-hidden rounded-full bg-[#1a1a1a]">
-                  <div
-                    className="h-full rounded-full"
-                    style={{ width: `${mPct}%`, background: m.color }}
-                  />
-                </div>
-                <span className="text-[0.6rem] text-[#888] w-14 text-right">
-                  {Math.round(m.val)}/{m.max}g
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Weekly stats */}
-      <div className="flex items-center justify-between text-[0.65rem] text-[#888] border-t border-[#1a1a1a] pt-2">
-        <span>{weekDays}/7 days logged</span>
-        {weekAdh != null && weekAdh > 0 && (
-          <span
-            className={
-              weekAdh >= 80
-                ? "text-emerald-400"
-                : weekAdh >= 50
-                  ? "text-amber-400"
-                  : "text-red-400"
-            }
-          >
-            {weekAdh}% adherence
-          </span>
-        )}
-      </div>
-
-      <a
-        href="/app/nutrition"
-        className="mt-2 inline-block text-[0.65rem] font-semibold text-emerald-400 hover:text-emerald-300 transition"
-      >
-        Details →
-      </a>
-    </div>
-  );
-}
-
-// ═══════════════════════════════════════════════════════════════
 // PLAN SUMMARY
 // ═══════════════════════════════════════════════════════════════
 
@@ -1515,9 +1341,6 @@ export default function CoachingPage() {
   const [motivating, setMotivating] = useState(false);
   const [cooldownMsg, setCooldownMsg] = useState("");
   const [forecast, setForecast] = useState<ForecastReport | null>(null);
-  const [nutritionSnap, setNutritionSnap] = useState<NutritionSnapshot | null>(
-    null,
-  );
 
   // Check if coaching is disabled in preferences
   const coachingDisabled =
@@ -1561,12 +1384,6 @@ export default function CoachingPage() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.forecast) setForecast(d.forecast);
-      })
-      .catch(() => {});
-    // Fetch nutrition snapshot
-    apiFetch<{ nutritionSnapshot?: NutritionSnapshot }>("/api/insights")
-      .then((d) => {
-        if (d?.nutritionSnapshot) setNutritionSnap(d.nutritionSnapshot);
       })
       .catch(() => {});
   }, [loadData]);
@@ -1784,7 +1601,6 @@ export default function CoachingPage() {
           {/* RIGHT — Sidebar */}
           <div className="space-y-4 mt-4 md:mt-0 md:sticky md:top-6">
             <StreakBadge streak={data.streak} />
-            {nutritionSnap && <NutritionFuelCard ns={nutritionSnap} />}
             {data.plan && <PlanSummaryCard plan={data.plan} />}
             <UpcomingWorkouts workouts={data.upcomingWorkouts} />
             <GoalsSection goals={data.goals} />
