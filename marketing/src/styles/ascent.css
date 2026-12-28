@@ -38,7 +38,9 @@
 }
 .lettering {
   z-index: 2;
-  mask: url(/images/asphalt.svg) center / 100% 100% no-repeat;
+  mask: url(/images/asphalt.svg) center / 100% 100% no-repeat,
+        url(/images/crowns.png) center / 100% 100% no-repeat;
+  mask-composite: intersect;
 }
 .lettering h1 {
   --climb: 0;
@@ -137,14 +139,18 @@
 html:has(.cinema[open]) { overflow:hidden; }
 
 @media (max-aspect-ratio: 6/5) {
-  .plate { left: 60%; translate: -60% -50%; }
-  .lettering h1 { left: calc(60% - 10cqw); }
+  .plate { left: 68%; translate: -68% -50%; }
+  .lettering h1 { left: calc(68% - 18cqw); top: 36%; }
   .lettering .wordmark { width: 95cqw; }
   .invitation { max-width: 48vw; }
 }
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 6/5) {
+  .plate { left: 42%; translate: -42% -50%; }
+  .lettering h1 { left: calc(42% + 8cqw); top: 39%; }
+}
 @media (max-width: 620px) {
   .ascent { padding: max(58svh,285px) var(--gutter) 5.2svh; }
-  .lettering h1 { top: calc(50% - 11cqh); }
+  .lettering h1 { top: 34%; }
   .lettering .wordmark { width: 98cqw; transform: scaleY(1.32); }
   .invitation { max-width: 58vw; }
   .invitation p { font-size: clamp(19px,5.35vw,27px); }

@@ -4,7 +4,7 @@ import {
   InstancedMesh, Matrix4, MeshBasicMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera,
   Quaternion, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer
 } from "three";
-import { crankAngle, lap, TAU } from "./crank";
+import { crankAngle, lap, pedalZ, TAU } from "./crank";
 
 // The road was surveyed in pixels on the original 1672 × 941 plate.
 // Project the centre line onto the ground before measuring spacing and turns.
@@ -216,7 +216,7 @@ export function peloton(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
       for (let j=0;j<2;j++){
         const side=j?1:-1, index=i*2+j;
         hip.set(side*.102,1.015,.146);
-        ankle.set(side*.102,.353+side*.172*Math.cos(pedal),.063+side*.172*Math.sin(pedal));
+        ankle.set(side*.102,.353+side*.172*Math.cos(pedal),pedalZ(pedal,side));
         const dy=ankle.y-hip.y, dz=ankle.z-hip.z;
         const span=Math.hypot(dy,dz);
         const bend=Math.sqrt(Math.max(0,.436**2-(span/2)**2))/span;

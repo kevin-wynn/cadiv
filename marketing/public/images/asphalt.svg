@@ -1,8 +1,10 @@
 <svg viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg">
-  <!-- The wordmark takes less ink on the asphalt. The bikes pass over both surfaces. -->
-  <mask id="cut">
-    <rect width="1672" height="941" fill="white"/>
-    <path fill="#7c7c7c" d="M600 950C699 708 887 758 1142 719C1243 705 1276 675 1261 607C1231 466 916 539 735 422C679 385 629 331 643 259C663 137 851 126 992 87Q1095 63 1128 -8H1226C1160 195 900 136 770 255C711 322 819 372 880 380C1060 413 1329 380 1390 580C1434 751 1290 828 1152 836C968 853 823 854 785 950Z"/>
-  </mask>
-  <rect width="1672" height="941" fill="white" mask="url(#cut)"/>
+  <!-- One unbroken aperture from the lower hairpin to the exit at the top. -->
+  <path fill="white" fill-rule="evenodd" d="M0 0H1672V941H0Z
+    M602 950C702 714 873 757 1142 719C1241 706 1278 665 1262 606
+    C1242 522 1126 513 1010 495C892 477 803 469 735 422
+    C672 381 629 328 643 259C664 138 851 125 992 87Q1090 65 1131 -4
+    H1222C1160 194 900 136 770 255C711 322 820 372 880 381
+    C1060 413 1329 380 1393 580C1437 751 1290 828 1152 838
+    C968 854 823 854 785 950Z"/>
 </svg>
