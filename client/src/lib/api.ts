@@ -1,3 +1,13 @@
+// Hydration can finish before /auth/me has supplied distance units and feed preferences.
+export function onRiderReady(load: () => void) {
+  if ((window as any).__cadivUser) {
+    load();
+    return;
+  }
+  window.addEventListener("cadiv:ready", load, { once: true });
+  return () => window.removeEventListener("cadiv:ready", load);
+}
+
 export async function apiFetch<T>(path: string): Promise<T> {
   const res = await fetch(path, { credentials: "include" });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);

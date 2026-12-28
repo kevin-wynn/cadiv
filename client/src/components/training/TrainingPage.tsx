@@ -1204,9 +1204,9 @@ export default function TrainingPage() {
   if (!data || data.totalRides === 0) {
     return (
       <div className="trn-empty">
-        <p>Import your rides to unlock training intelligence</p>
+        <p>Import a ride to see your training load and fitness history.</p>
         <a href="/app/dash" className="trn-empty-link">
-          Go to Dashboard
+          Open your ride log ↗
         </a>
       </div>
     );
@@ -1214,19 +1214,6 @@ export default function TrainingPage() {
 
   return (
     <div className="trn-page cadiv-fade-up">
-      {/* Header */}
-      <div className="trn-header">
-        <div>
-          <h1 className="trn-page-title">Training</h1>
-          <p className="trn-page-sub">
-            Performance analytics &amp; coaching intelligence
-          </p>
-        </div>
-        <a href="/app/dash" className="trn-back-link">
-          ← Dashboard
-        </a>
-      </div>
-
       {/* Rider Level */}
       <RiderLevelHero data={data} />
 

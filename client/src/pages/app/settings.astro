@@ -4,14 +4,23 @@ import AppLayout from "../../layouts/AppLayout.astro";
 
 <AppLayout title="Cadiv | Settings">
   <div id="settings-root" class="cadiv-fade-up">
-    <h1 class="font-display text-3xl text-chalk">Settings</h1>
-    <p class="mt-1 text-sm text-steel">
-      Manage your profile and connected accounts
-    </p>
-
-    <div class="mt-8 grid gap-x-12 gap-y-0 lg:grid-cols-2">
-      <!-- ═══ COLUMN 1: Profile / Accounts / Imports ═══ -->
-      <div>
+    <header class="ride-hero pocket-photo">
+      <span class="eyebrow">Settings</span>
+      <h1>Rider <em>setup.</em></h1>
+    </header>
+    <div class="settings-layout">
+      <nav class="settings-nav" aria-label="Settings sections">
+        <a href="#profile">Profile</a>
+        <a href="#connections">Connections</a>
+        <a href="#imports">Imports</a>
+        <a href="#sync">Sync</a>
+        <a href="#devices">Devices</a>
+        <a href="#preferences">Preferences</a>
+        <a href="#coaching">Coaching</a>
+        <a href="#account">Account</a>
+      </nav>
+      <div class="settings-sections">
+        <h2 id="profile">Profile</h2>
         <form id="settings-form" class="space-y-5">
           <div class="grid gap-5 sm:grid-cols-2">
             <div>
@@ -96,14 +105,14 @@ import AppLayout from "../../layouts/AppLayout.astro";
           </div>
         </form>
 
-        <section class="mt-12">
+        <section id="connections" class="mt-12">
           <h2 class="font-display text-xl text-chalk">Connected accounts</h2>
           <div id="connected-accounts" class="mt-4 space-y-3">
             <!-- Populated by script -->
           </div>
         </section>
 
-        <section class="mt-12">
+        <section id="imports" class="mt-12">
           <h2 class="font-display text-xl text-chalk">Data imports</h2>
           <p class="mt-1 text-sm text-steel">
             Background jobs that sync data from connected accounts
@@ -128,7 +137,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
           </div>
         </section>
 
-        <section class="mt-12">
+        <section id="sync" class="mt-12">
           <h2 class="font-display text-xl text-chalk">Background sync</h2>
           <p class="mt-1 text-sm text-steel">
             Auto-syncs every 5 minutes. You can also sync manually.
@@ -153,7 +162,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
           </div>
         </section>
 
-        <section class="mt-12">
+        <section id="devices" class="mt-12">
           <h2 class="font-display text-xl text-chalk">Mobile devices</h2>
           <p class="mt-1 text-sm text-steel">
             Devices that have connected to your server via the Cadiv mobile app
@@ -177,11 +186,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
             </p>
           </div>
         </section>
-      </div>
-
-      <!-- ═══ COLUMN 2: Preferences / Coaching / Account ═══ -->
-      <div>
-        <section>
+        <section id="preferences">
           <h2 class="font-display text-xl text-chalk">Preferences</h2>
           <p class="mt-1 text-sm text-steel">
             Customize how Cadiv works for you
@@ -360,7 +365,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
         <!-- ═══════════════════════════════════════════ -->
         <!-- COACHING -->
         <!-- ═══════════════════════════════════════════ -->
-        <section class="mt-12">
+        <section id="coaching" class="mt-12">
           <h2 class="font-display text-xl text-chalk">Coaching</h2>
           <p class="mt-1 text-sm text-steel">
             Manage your coaching preferences and profile
@@ -503,7 +508,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
           </div>
         </section>
 
-        <section class="mt-12">
+        <section id="account" class="mt-12">
           <h2 class="font-display text-xl text-chalk">Account info</h2>
           <div class="mt-4 space-y-2 text-sm text-steel">
             <p>

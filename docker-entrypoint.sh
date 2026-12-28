@@ -3,7 +3,7 @@ set -e
 
 echo "[cadiv] Running database migrations..."
 cd /app/server
-./node_modules/.bin/prisma migrate deploy
+/app/node_modules/.bin/prisma migrate deploy
 
 echo "[cadiv] Starting API server..."
 cd /app/server

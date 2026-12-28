@@ -4,15 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        midnight: "#090909",
-        graphite: "#141414",
-        ember: "#ff4d1f",
-        glow: "#6ee6ff",
-        steel: "#9a9a9a",
-        chalk: "#f3f3f3"
+        midnight: "#101410",
+        graphite: "#1b211c",
+        ember: "#ff6537",
+        glow: "#b6dace",
+        steel: "#bbc3b9",
+        chalk: "#f6f3e7"
       },
       fontFamily: {
-        display: ["Chakra Petch", "system-ui", "sans-serif"],
+        display: ["Manrope", "system-ui", "sans-serif"],
         sans: ["Manrope", "system-ui", "sans-serif"]
       },
       boxShadow: {

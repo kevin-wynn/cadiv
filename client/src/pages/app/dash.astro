@@ -7,39 +7,22 @@ import TrainingPanel from "../../components/dashboard/TrainingPanel";
 ---
 
 <AppLayout title="Cadiv | Dashboard">
-  <ConnectBanner client:load />
-  <ImportBanner client:load />
-
   <div id="dash-root" class="cadiv-fade-up">
-    <!-- Header -->
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="font-display text-2xl text-chalk" id="dash-greeting">
-          Dashboard
-        </h1>
-        <p class="mt-0.5 text-sm text-steel" id="dash-subtitle">
-          Your cycling overview
-        </p>
-      </div>
-      <div class="flex items-center gap-3">
-        <img
-          id="dash-avatar"
-          src=""
-          alt=""
-          class="hidden h-9 w-9 rounded-full border border-[#2a2a2a] object-cover"
-        />
-      </div>
-    </div>
-
-    <!-- Two-column layout -->
-    <div
-      class="mt-8 flex flex-col gap-8 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start"
-    >
-      <ActivityFeed client:load />
-      <TrainingPanel client:load />
+    <header class="ride-hero dash-photo">
+      <div class="eyebrow"><img id="dash-avatar" class="hidden" alt="" /><span id="dash-subtitle">Ride log</span></div>
+      <h1 id="dash-greeting">Your <em>rides.</em></h1>
+      <div id="week-summary"></div>
+    </header>
+    <ConnectBanner client:load />
+    <ImportBanner client:load />
+    <nav class="log-links" aria-label="Dashboard sections">
+      <a href="#rides">Recent rides ↓</a><a href="#analysis">Training summary ↓</a>
+    </nav>
+    <div class="journal">
+      <div id="rides"><ActivityFeed client:load /></div>
+      <div id="analysis"><TrainingPanel client:load /></div>
     </div>
   </div>
-
   <!-- Leaflet CSS (dark map) -->
   <link
     rel="stylesheet"
@@ -66,7 +49,7 @@ import TrainingPanel from "../../components/dashboard/TrainingPanel";
       const fullName = [user.firstName, user.lastName]
         .filter(Boolean)
         .join(" ");
-      const displayName = fullName || user.username || "Rider";
+      const displayName = user.firstName || fullName || user.username || "rider";
 
       const greetingEl = document.getElementById("dash-greeting");
       if (greetingEl) {
@@ -74,7 +57,9 @@ import TrainingPanel from "../../components/dashboard/TrainingPanel";
         let greeting = "Good evening";
         if (hour < 12) greeting = "Good morning";
         else if (hour < 17) greeting = "Good afternoon";
-        greetingEl.textContent = `${greeting}, ${displayName}`;
+        const name = document.createElement("em");
+        name.textContent = displayName + ".";
+        greetingEl.replaceChildren(greeting + ", ", name);
       }
 
       const avatarEl = document.getElementById(
@@ -88,9 +73,7 @@ import TrainingPanel from "../../components/dashboard/TrainingPanel";
 
       const subtitleEl = document.getElementById("dash-subtitle");
       if (subtitleEl)
-        subtitleEl.textContent = user.username
-          ? `@${user.username}`
-          : "Your cycling overview";
+        subtitleEl.textContent = new Intl.DateTimeFormat(undefined,{ weekday:"long", month:"long", day:"numeric" }).format(new Date());
     }
 
     const observer = new MutationObserver(() => {

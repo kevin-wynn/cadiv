@@ -1,3 +1,4 @@
+import { onRiderReady } from "../../lib/api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fmtDate,
@@ -20,8 +21,6 @@ const METRIC_META: Record<
   {
     color: string;
     icon: React.ReactNode;
-    accentWidth: string;
-    accentBg: string;
   }
 > = {
   Distance: {
@@ -41,8 +40,6 @@ const METRIC_META: Record<
         <polyline points="16 7 20 7 20 11" />
       </svg>
     ),
-    accentWidth: "60%",
-    accentBg: "linear-gradient(to right,#6ee6ff,#6ee6ff50)",
   },
   Time: {
     color: "#f0a050",
@@ -61,8 +58,6 @@ const METRIC_META: Record<
         <path d="M12 7v5l3 2" />
       </svg>
     ),
-    accentWidth: "38%",
-    accentBg: "#f0a050",
   },
   Elevation: {
     color: "#4ade80",
@@ -80,8 +75,6 @@ const METRIC_META: Record<
         <path d="M4 20l5-12 3 5 4-9 4 16" />
       </svg>
     ),
-    accentWidth: "50%",
-    accentBg: "linear-gradient(to right,transparent,#4ade80)",
   },
   "Avg Power": {
     color: "#ff4d1f",
@@ -99,8 +92,6 @@ const METRIC_META: Record<
         <path d="M13 2L4 14h7l-2 8 9-12h-7l2-8z" />
       </svg>
     ),
-    accentWidth: "32%",
-    accentBg: "#ff4d1f",
   },
   NP: {
     color: "#ff4d1f",
@@ -118,8 +109,6 @@ const METRIC_META: Record<
         <path d="M13 2L4 14h7l-2 8 9-12h-7l2-8z" />
       </svg>
     ),
-    accentWidth: "32%",
-    accentBg: "#ff4d1f",
   },
   "Avg HR": {
     color: "#ff6b6b",
@@ -137,8 +126,6 @@ const METRIC_META: Record<
         <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 000-7.78z" />
       </svg>
     ),
-    accentWidth: "28%",
-    accentBg: "#ff6b6b",
   },
   "Avg Speed": {
     color: "#a78bfa",
@@ -157,8 +144,6 @@ const METRIC_META: Record<
         <path d="M12.6 19.4A2 2 0 0014 16H2" />
       </svg>
     ),
-    accentWidth: "48%",
-    accentBg: "#a78bfa",
   },
   Cadence: {
     color: "#60a5fa",
@@ -177,8 +162,6 @@ const METRIC_META: Record<
         <path d="M21 3v4h-4" />
       </svg>
     ),
-    accentWidth: "36%",
-    accentBg: "#60a5fa",
   },
   Energy: {
     color: "#f59e0b",
@@ -196,16 +179,12 @@ const METRIC_META: Record<
         <path d="M12 2c-2 4-6 6-6 11a6 6 0 0012 0c0-5-4-7-6-11z" />
       </svg>
     ),
-    accentWidth: "42%",
-    accentBg: "#f59e0b",
   },
 };
 
 const DEFAULT_META = {
   color: "#6ee6ff",
   icon: null,
-  accentWidth: "35%",
-  accentBg: "#6ee6ff",
 };
 
 // ---- Ride type → route color mapping ----
@@ -291,10 +270,7 @@ function MetricCell({
 }) {
   const meta = METRIC_META[label] || DEFAULT_META;
   return (
-    <div
-      className="bg-[#141414] relative overflow-hidden"
-      style={{ padding: "0.65rem 0.75rem 0.8rem" }}
-    >
+    <div>
       <div className="flex items-center gap-1">
         <span
           className="inline-flex shrink-0 opacity-85"
@@ -306,23 +282,12 @@ function MetricCell({
           {label}
         </p>
       </div>
-      <p
-        className="mt-1 font-display text-[1.05rem] text-chalk"
-        style={{ textShadow: `0 0 12px ${meta.color}30` }}
-      >
+      <p className="mt-1 text-chalk">
         {value}
-        <span className="ml-0.5 text-[0.65rem] font-sans font-medium text-steel">
+        <span className="ml-0.5 text-[0.8rem] font-sans font-medium tracking-normal text-steel">
           {unit}
         </span>
       </p>
-      <div
-        className="absolute bottom-0 left-0 h-px rounded-tr opacity-50 transition-opacity duration-200 group-hover:opacity-85"
-        style={{
-          width: meta.accentWidth,
-          background: meta.accentBg,
-          boxShadow: `0 0 6px ${meta.color}40`,
-        }}
-      />
     </div>
   );
 }
@@ -425,7 +390,7 @@ function RideCard({
   return (
     <a
       href={`/app/activity/${activity.id}`}
-      className="group block no-underline text-inherit border border-[#1e1e1e] rounded bg-[#141414] overflow-hidden cursor-pointer transition-all duration-200 hover:border-[#2a2a2a] hover:bg-[#181818]"
+      className="ride-entry group"
     >
       {hasMap ? (
         <RideMap
@@ -434,25 +399,10 @@ function RideCard({
           strokeColor={rideTypeRouteColor(activity.rideType)}
         />
       ) : (
-        <div className="w-full h-[200px] bg-[#0a0a0a] relative flex items-center justify-center">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5 text-[#2a2a2a]"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
-            />
-          </svg>
-        </div>
+        <div className="trainer-line" aria-hidden="true" />
       )}
 
-      <div className="px-4 py-3">
+      <div className="entry-top">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="truncate font-display text-base text-chalk">
@@ -492,7 +442,7 @@ function RideCard({
         <InsightCallout insight={activity.cadivInsight} />
       )}
 
-      <div className="grid grid-cols-3 sm:grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-px bg-[#1a1a1a]">
+      <div className="ride-metrics">
         {metrics.map((m) => (
           <MetricCell
             key={m.label}
@@ -610,9 +560,7 @@ export default function ActivityFeed() {
     }
   }, []);
 
-  useEffect(() => {
-    loadPage(1);
-  }, [loadPage]);
+  useEffect(() => onRiderReady(() => loadPage(1)), [loadPage]);
 
   const loadMore = () => {
     pageRef.current++;
@@ -623,7 +571,7 @@ export default function ActivityFeed() {
     return (
       <section className="min-w-0">
         <h2 className="mb-4 font-display text-sm uppercase tracking-[0.14em] text-steel">
-          Recent Rides
+          Recent rides
         </h2>
         <div className="flex items-center justify-center py-16">
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#2a2a2a] border-t-ember" />
@@ -636,29 +584,11 @@ export default function ActivityFeed() {
     return (
       <section className="min-w-0">
         <h2 className="mb-4 font-display text-sm uppercase tracking-[0.14em] text-steel">
-          Recent Rides
+          Recent rides
         </h2>
-        <div className="rounded-[4px] border border-[#1e1e1e] bg-graphite px-6 py-12 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-[#2a2a2a] bg-[#111]">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5 text-steel"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 6v6l4 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
-          </div>
-          <p className="text-sm font-medium text-chalk">No rides yet</p>
-          <p className="mt-1 text-xs text-steel">
-            Import your Strava data to see your activity feed
-          </p>
+        <div className="empty-ride">
+          <p>Your first ride goes here.</p>
+          <a href="/app/settings#connections">Connect Strava or check imports ↗</a>
         </div>
       </section>
     );
@@ -667,7 +597,7 @@ export default function ActivityFeed() {
   return (
     <section className="min-w-0">
       <h2 className="mb-4 font-display text-sm uppercase tracking-[0.14em] text-steel">
-        Recent Rides
+        Recent rides
       </h2>
       <div className="space-y-4">
         {activities.map((a) => (

@@ -1,4 +1,12 @@
-# Cadiv Design System v1.1 (Stealth Foundation)
+# Cadiv Design System
+
+## Web app and marketing
+
+Use the same slanted Cadiv mark, Manrope, italic serif accents and cycling photographs on cadiv.cc and the self-hosted web app. The web palette lives in `client/src/styles/global.css` and `client/tailwind.config.mjs`. Use warm ivory on dark forest green, with orange for actions. Keep training zones and warning colors distinct.
+
+The sign-in scene shares the marketing peloton and crank motion. Keep a still image and a pause control. Honor reduced motion. Let each page follow a rider's task, with a chronological log, a full-width map or an uninterrupted training report. Use rules and type weight to separate sections. Reserve grids for data that benefits from direct comparison.
+
+The original foundation below applies to native clients and documents the older interface.
 
 ## 1) North Star
 Cadiv should feel like a **premium cycling brand product** translated into software:

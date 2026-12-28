@@ -105,7 +105,7 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-[4px] border border-[#2a2a2a] bg-graphite shadow-xl">
+        <div className="notification-panel absolute right-0 top-full z-50 mt-2 w-80 overflow-hidden rounded-[4px] border border-[#2a2a2a] bg-graphite shadow-xl">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[#1e1e1e] px-4 py-2.5">
             <span className="text-xs font-semibold uppercase tracking-[0.12em] text-steel">

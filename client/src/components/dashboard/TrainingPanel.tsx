@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import { onRiderReady } from "../../lib/api";
 import { useEffect, useState } from "react";
 import {
   fmtDistance,
@@ -267,7 +269,7 @@ export default function TrainingPanel() {
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useEffect(() => onRiderReady(() => {
     Promise.all([
       fetch("/api/insights", { credentials: "include" }).then((r) =>
         r.ok ? r.json() : null,
@@ -282,13 +284,12 @@ export default function TrainingPanel() {
       })
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, []);
+  }), []);
 
   if (loading) {
     return (
       <aside
-        className="flex flex-col gap-3 lg:sticky lg:top-6 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-1"
-        style={{ scrollbarWidth: "thin", scrollbarColor: "#222 transparent" }}
+        className="summary-notes"
       >
         <Header />
         <div className="flex items-center justify-center py-12">
@@ -301,13 +302,12 @@ export default function TrainingPanel() {
   if (!insights || insights.totalRides === 0) {
     return (
       <aside
-        className="flex flex-col gap-3 lg:sticky lg:top-6 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-1"
-        style={{ scrollbarWidth: "thin", scrollbarColor: "#222 transparent" }}
+        className="summary-notes"
       >
         <Header />
         <div className="border border-[#1e1e1e] rounded bg-[#111] p-6 text-center">
           <p className="text-sm text-[#999]">
-            Import your rides to unlock training intelligence
+            Your training summary will appear after your first import.
           </p>
         </div>
       </aside>
@@ -326,16 +326,22 @@ export default function TrainingPanel() {
   const zd = insights.zoneDistribution;
   const recs = insights.recommendations?.slice(0, 4) ?? [];
   const insightCards = insights.insights?.slice(0, 8) ?? [];
+  const summary = document.getElementById("week-summary");
   const w = stats?.thisWeek;
   const a = stats?.allTime;
 
   return (
     <aside
-      className="flex flex-col gap-3 lg:sticky lg:top-6 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto lg:pr-1"
-      style={{ scrollbarWidth: "thin", scrollbarColor: "#222 transparent" }}
+      className="summary-notes"
     >
       <Header />
 
+      {summary && w && createPortal(
+        <a href="/app/training">
+          <span>This week</span>
+          <strong>{fmtDistance(w.distance)} <small>{fmtDistanceUnit()}</small></strong>
+          <span>{w.rides} {w.rides===1?"ride":"rides"} · {fmtStatDuration(w.time)} · {fmtElevation(w.elevation)} {fmtElevationUnit()} climbed ↗</span>
+        </a>, summary)}
       {/* Training Status Hero */}
       <div className="border border-[#1e1e1e] rounded bg-[#111] p-4">
         <div className="flex items-center gap-3 mb-3">
@@ -596,7 +602,7 @@ function Header() {
   return (
     <div className="flex items-center justify-between">
       <h2 className="font-display text-sm uppercase tracking-[0.14em] text-[#aaa]">
-        Cadiv Analysis
+        Training summary
       </h2>
       <a
         href="/app/training"

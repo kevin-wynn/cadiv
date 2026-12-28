@@ -4,6 +4,11 @@ import AppLayout from "../../layouts/AppLayout.astro";
 ---
 
 <AppLayout title="Cadiv | Training">
+  <header class="ride-hero sprint-photo">
+    <span class="eyebrow">Training</span>
+    <h1>On <em>form.</em></h1>
+    <a class="hero-shortcut" href="/app/training/levels">Rider levels ↗</a>
+  </header>
   <TrainingPage client:only="react" />
 
   <style is:global>
@@ -25,8 +30,8 @@ import AppLayout from "../../layouts/AppLayout.astro";
     .trn-spinner {
       width: 20px;
       height: 20px;
-      border: 2px solid #2a2a2a;
-      border-top-color: #6ee6ff;
+      border: 2px solid #3f493f;
+      border-top-color: #b6dace;
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
     }
@@ -38,7 +43,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     .trn-empty {
       text-align: center;
       padding: 6rem 0;
-      color: #888;
+      color: #bbc3b9;
       font-size: 0.85rem;
     }
     .trn-empty-link {
@@ -46,7 +51,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       margin-top: 1rem;
       font-size: 0.7rem;
       font-weight: 600;
-      color: #6ee6ff;
+      color: #b6dace;
       text-transform: uppercase;
       letter-spacing: 0.1em;
     }
@@ -59,24 +64,24 @@ import AppLayout from "../../layouts/AppLayout.astro";
       margin-bottom: 1.5rem;
     }
     .trn-page-title {
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 1.5rem;
       font-weight: 700;
-      color: #f3f3f3;
+      color: #f6f3e7;
     }
     .trn-page-sub {
       font-size: 0.8rem;
-      color: #888;
+      color: #bbc3b9;
       margin-top: 0.15rem;
     }
     .trn-back-link {
       font-size: 0.75rem;
       font-weight: 500;
-      color: #888;
+      color: #bbc3b9;
       transition: color 0.15s;
     }
     .trn-back-link:hover {
-      color: #f3f3f3;
+      color: #f6f3e7;
     }
 
     /* ═══ SECTION TITLE ═══ */
@@ -84,12 +89,12 @@ import AppLayout from "../../layouts/AppLayout.astro";
       display: flex;
       align-items: center;
       gap: 6px;
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 0.78rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.14em;
-      color: #777;
+      color: #a7b1a6;
       margin-bottom: 0.6rem;
     }
     .trn-sec-icon {
@@ -113,7 +118,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       gap: 2rem;
       border: 1px solid #1e1e1e;
       border-radius: 4px;
-      background: #111;
+      background: #1b211c;
       padding: 1.5rem 2rem;
       margin-bottom: 1rem;
     }
@@ -144,10 +149,10 @@ import AppLayout from "../../layouts/AppLayout.astro";
       justify-content: center;
     }
     .trn-level-number {
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 3rem;
       font-weight: 700;
-      color: #f3f3f3;
+      color: #f6f3e7;
       line-height: 1;
     }
     .trn-level-label {
@@ -155,7 +160,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       font-weight: 700;
       letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: #777;
+      color: #a7b1a6;
       margin-top: 2px;
     }
     .trn-level-info {
@@ -164,7 +169,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     }
     .trn-level-badge {
       display: inline-flex;
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.12em;
@@ -175,7 +180,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     }
     .trn-level-tag {
       font-size: 0.82rem;
-      color: #999;
+      color: #bbc3b9;
       margin-top: 0.4rem;
     }
 
@@ -185,7 +190,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     }
     .trn-xp-bar-track {
       height: 6px;
-      background: #1a1a1a;
+      background: #242c25;
       border-radius: 3px;
       overflow: hidden;
     }
@@ -200,7 +205,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       margin-top: 0.3rem;
       font-size: 0.65rem;
       font-weight: 600;
-      color: #888;
+      color: #bbc3b9;
     }
 
     /* Levels link */
@@ -221,7 +226,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     }
     .trn-level-reqs-title {
       font-size: 0.75rem;
-      color: #999;
+      color: #bbc3b9;
       margin-bottom: 0.6rem;
     }
     .trn-level-reqs-title strong {
@@ -233,8 +238,8 @@ import AppLayout from "../../layouts/AppLayout.astro";
       gap: 0.5rem;
     }
     .trn-req {
-      background: #0a0a0a;
-      border: 1px solid #1a1a1a;
+      background: #101410;
+      border: 1px solid #242c25;
       border-radius: 3px;
       padding: 0.5rem 0.6rem;
     }
@@ -253,7 +258,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #999;
+      color: #bbc3b9;
     }
     .trn-req-check {
       font-size: 0.7rem;
@@ -263,11 +268,11 @@ import AppLayout from "../../layouts/AppLayout.astro";
     .trn-req-target {
       font-size: 0.65rem;
       font-weight: 600;
-      color: #888;
+      color: #bbc3b9;
     }
     .trn-req-bar {
       height: 3px;
-      background: #1a1a1a;
+      background: #242c25;
       border-radius: 2px;
       overflow: hidden;
     }
@@ -277,7 +282,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       transition: width 0.6s ease;
     }
     .trn-req-current {
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 0.75rem;
       font-weight: 600;
       color: #ccc;
@@ -299,7 +304,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     .trn-pmc-card {
       border: 1px solid #1e1e1e;
       border-radius: 4px;
-      background: #111;
+      background: #1b211c;
       padding: 1rem;
       text-align: center;
       position: relative;
@@ -309,15 +314,15 @@ import AppLayout from "../../layouts/AppLayout.astro";
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: #888;
+      color: #bbc3b9;
     }
     .trn-pmc-sub-label {
       font-size: 0.6rem;
-      color: #666;
+      color: #a7b1a6;
       letter-spacing: 0.06em;
     }
     .trn-pmc-big {
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 2.2rem;
       font-weight: 700;
       margin-top: 0.2rem;
@@ -325,7 +330,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     }
     .trn-pmc-unit {
       font-size: 0.6rem;
-      color: #777;
+      color: #a7b1a6;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       display: block;
@@ -356,7 +361,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     .trn-chart-container {
       border: 1px solid #1e1e1e;
       border-radius: 4px;
-      background: #111;
+      background: #1b211c;
       padding: 1rem;
     }
     .trn-chart-legend {
@@ -370,7 +375,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       align-items: center;
       gap: 4px;
       font-size: 0.7rem;
-      color: #888;
+      color: #bbc3b9;
     }
     .trn-legend-dot {
       display: inline-block;
@@ -385,7 +390,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       gap: 3px;
       border: 1px solid #1e1e1e;
       border-radius: 4px;
-      background: #111;
+      background: #1b211c;
       padding: 1rem;
       height: 200px;
       align-items: flex-end;
@@ -419,12 +424,12 @@ import AppLayout from "../../layouts/AppLayout.astro";
       display: block;
       font-size: 0.6rem;
       font-weight: 600;
-      color: #888;
+      color: #bbc3b9;
     }
     .trn-week-rides {
       display: block;
       font-size: 0.55rem;
-      color: #777;
+      color: #a7b1a6;
     }
 
     /* ═══ TWO-COLUMN ═══ */
@@ -447,7 +452,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     .trn-zone-list {
       border: 1px solid #1e1e1e;
       border-radius: 4px;
-      background: #111;
+      background: #1b211c;
       padding: 1rem;
       display: flex;
       flex-direction: column;
@@ -463,12 +468,12 @@ import AppLayout from "../../layouts/AppLayout.astro";
       text-align: right;
       font-size: 0.7rem;
       font-weight: 600;
-      color: #999;
+      color: #bbc3b9;
     }
     .trn-zone-bar-track {
       flex: 1;
       height: 10px;
-      background: #1a1a1a;
+      background: #242c25;
       border-radius: 2px;
       overflow: hidden;
     }
@@ -479,13 +484,13 @@ import AppLayout from "../../layouts/AppLayout.astro";
     }
     .trn-zone-pct {
       width: 36px;
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 0.75rem;
       font-weight: 600;
     }
     .trn-zone-footnote {
       font-size: 0.65rem;
-      color: #777;
+      color: #a7b1a6;
       margin-top: 0.3rem;
     }
 
@@ -494,7 +499,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 1px;
-      background: #1a1a1a;
+      background: #242c25;
       border-radius: 4px;
       overflow: hidden;
     }
@@ -504,7 +509,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       }
     }
     .trn-strip-cell {
-      background: #111;
+      background: #1b211c;
       padding: 0.65rem 0.75rem;
     }
     .trn-strip-label {
@@ -512,13 +517,13 @@ import AppLayout from "../../layouts/AppLayout.astro";
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: #888;
+      color: #bbc3b9;
     }
     .trn-strip-value {
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 1rem;
       font-weight: 600;
-      color: #f3f3f3;
+      color: #f6f3e7;
       margin-top: 0.15rem;
     }
 
@@ -527,7 +532,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 1px;
-      background: #1a1a1a;
+      background: #242c25;
       border-radius: 4px;
       overflow: hidden;
     }
@@ -542,7 +547,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       }
     }
     .trn-metric-cell {
-      background: #111;
+      background: #1b211c;
       padding: 0.75rem 0.85rem;
     }
     .trn-metric-label {
@@ -550,10 +555,10 @@ import AppLayout from "../../layouts/AppLayout.astro";
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: #888;
+      color: #bbc3b9;
     }
     .trn-metric-value {
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 1.1rem;
       font-weight: 600;
       margin-top: 0.2rem;
@@ -563,7 +568,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       font-family: "Manrope", system-ui, sans-serif;
       font-size: 0.6rem;
       font-weight: 500;
-      color: #777;
+      color: #a7b1a6;
       margin-left: 2px;
     }
 
@@ -586,7 +591,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     .trn-record-card {
       border: 1px solid #1e1e1e;
       border-radius: 4px;
-      background: #111;
+      background: #1b211c;
       padding: 1rem;
       text-align: center;
     }
@@ -600,13 +605,13 @@ import AppLayout from "../../layouts/AppLayout.astro";
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: #888;
+      color: #bbc3b9;
     }
     .trn-record-value {
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 1.3rem;
       font-weight: 700;
-      color: #f3f3f3;
+      color: #f6f3e7;
       margin-top: 0.2rem;
       line-height: 1.2;
     }
@@ -614,7 +619,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       font-family: "Manrope", system-ui, sans-serif;
       font-size: 0.65rem;
       font-weight: 500;
-      color: #777;
+      color: #a7b1a6;
       margin-left: 2px;
     }
 
@@ -627,7 +632,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     .trn-rec-card {
       border: 1px solid #1e1e1e;
       border-radius: 4px;
-      background: #111;
+      background: #1b211c;
       padding: 0.75rem;
       display: flex;
       gap: 0.5rem;
@@ -635,7 +640,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
       transition: border-color 0.15s;
     }
     .trn-rec-card:hover {
-      border-color: #2a2a2a;
+      border-color: #3f493f;
     }
     .trn-rec-icon {
       font-size: 0.9rem;
@@ -650,20 +655,20 @@ import AppLayout from "../../layouts/AppLayout.astro";
     }
     .trn-rec-body {
       font-size: 0.72rem;
-      color: #999;
+      color: #bbc3b9;
       line-height: 1.55;
       margin-top: 0.2rem;
     }
     .trn-insight-card {
       border: 1px solid #1e1e1e;
       border-radius: 4px;
-      background: #111;
+      background: #1b211c;
       padding: 0.75rem 0.85rem;
-      border-left: 2px solid #2a2a2a;
+      border-left: 2px solid #3f493f;
       transition: border-color 0.15s;
     }
     .trn-insight-card:hover {
-      border-color: #2a2a2a;
+      border-color: #3f493f;
       border-left-color: #444;
     }
     .trn-insight-title {
@@ -674,7 +679,7 @@ import AppLayout from "../../layouts/AppLayout.astro";
     }
     .trn-insight-body {
       font-size: 0.72rem;
-      color: #999;
+      color: #bbc3b9;
       line-height: 1.55;
       margin-top: 0.2rem;
     }
@@ -689,17 +694,17 @@ import AppLayout from "../../layouts/AppLayout.astro";
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #666;
+      color: #a7b1a6;
       border: 1px solid #222;
       border-radius: 2px;
       padding: 1px 5px;
-      background: #0a0a0a;
+      background: #101410;
     }
     .trn-insight-metric {
-      font-family: "Chakra Petch", system-ui, sans-serif;
+      font-family: "Manrope", system-ui, sans-serif;
       font-size: 0.75rem;
       font-weight: 600;
-      color: #6ee6ff;
+      color: #b6dace;
     }
   </style>
 </AppLayout>

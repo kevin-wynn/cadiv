@@ -1039,7 +1039,7 @@ function OnboardingFlow({
   };
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="coach-setup mx-auto">
       {/* Progress dots */}
       <div className="flex items-center justify-center gap-2 mb-8">
         {steps.map((s, i) => (
@@ -1054,21 +1054,21 @@ function OnboardingFlow({
         <div className="cadiv-fade-up">
           <div className="text-center mb-6">
             <h2 className="font-display text-xl font-bold text-chalk">
-              Pick Your Coach
+              Pick your coach
             </h2>
             <p className="text-[0.82rem] text-[#999] mt-1">
               Choose the coaching style that works for you.
             </p>
           </div>
-          <div className="space-y-2">
+          <div className="choices">
             {PERSONALITIES.map((p) => (
               <button
                 key={p.id}
                 onClick={() => setPersonality(p.id)}
-                className={`w-full text-left border rounded p-4 transition ${personality === p.id ? "border-ember bg-[#1a0f09]" : "border-[#1e1e1e] bg-[#111] hover:border-[#333]"}`}
+                aria-pressed={personality === p.id}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{p.emoji}</span>
+                  <span aria-hidden="true">{personality === p.id ? "●" : "○"}</span>
                   <div>
                     <p
                       className={`text-[0.85rem] font-bold ${personality === p.id ? "text-ember" : "text-chalk"}`}
@@ -1096,21 +1096,21 @@ function OnboardingFlow({
         <div className="cadiv-fade-up">
           <div className="text-center mb-6">
             <h2 className="font-display text-xl font-bold text-chalk">
-              What's Your Goal?
+              What’s your goal?
             </h2>
             <p className="text-[0.82rem] text-[#999] mt-1">
               This shapes your entire training plan.
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="choices">
             {GOALS.map((g) => (
               <button
                 key={g.id}
                 onClick={() => setPrimaryGoal(g.id)}
-                className={`text-left border rounded p-3.5 transition ${primaryGoal === g.id ? "border-ember bg-[#1a0f09]" : "border-[#1e1e1e] bg-[#111] hover:border-[#333]"}`}
+                aria-pressed={primaryGoal === g.id}
               >
                 <div className="flex items-start gap-2.5">
-                  <span className="text-lg mt-0.5">{g.emoji}</span>
+                  <span aria-hidden="true">{primaryGoal === g.id ? "●" : "○"}</span>
                   <div>
                     <p
                       className={`text-[0.82rem] font-bold ${primaryGoal === g.id ? "text-ember" : "text-chalk"}`}
@@ -1511,13 +1511,14 @@ export default function CoachingPage() {
   return (
     <div className="cadiv-fade-up">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="ride-hero pass-photo">
         <div>
-          <h1 className="font-display text-2xl font-bold text-chalk">Coach</h1>
+          <span className="eyebrow">Coach</span>
+          <h1>Ride <em>plan.</em></h1>
           <p className="text-[0.78rem] text-steel mt-0.5">
             {hasPlan && personalityInfo
               ? `${personalityInfo.emoji} ${personalityInfo.label} · ${GOALS.find((g) => g.id === data.coachingProfile.primaryGoal)?.label || "Training"}`
-              : "Your personal cycling coach — powered by training science"}
+              : "Set your goals and pick a coaching style."}
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -1549,7 +1550,7 @@ export default function CoachingPage() {
           saving={creating}
         />
       ) : (
-        <div className="flex flex-col md:grid md:grid-cols-[1fr_340px] md:gap-6 md:items-start">
+        <div className="plan-body">
           {/* LEFT — Main content */}
           <div className="space-y-4">
             <CoachStatusHero status={data.coachStatus} plan={data.plan} />

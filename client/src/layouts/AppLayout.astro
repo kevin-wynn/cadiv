@@ -2,6 +2,14 @@
 import "../styles/global.css";
 import NotificationBell from "../components/shared/NotificationBell";
 
+import Wordmark from "../components/Wordmark.astro";
+const path = Astro.url.pathname.replace(/\/$/,"");
+const tabs = [
+  ["Rides","/app/dash"],
+  ["Training","/app/training"],
+  ["Coach","/app/coaching"],
+  ["Settings","/app/settings"]
+];
 interface Props {
   title?: string;
 }
@@ -17,12 +25,9 @@ const { title = "Cadiv" } = Astro.props;
     <meta name="description" content="Cadiv cycling intelligence platform" />
     <title>{title}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#101410" />
+    <link rel="preload" href="/ride/manrope.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body class="h-full bg-midnight antialiased">
     <div id="app-loading" class="flex h-full items-center justify-center">
@@ -38,44 +43,23 @@ const { title = "Cadiv" } = Astro.props;
     </div>
 
     <div id="app-content" class="hidden h-full">
-      <nav class="border-b border-[#1e1e1e] bg-graphite">
-        <div
-          class="mx-auto flex max-w-[1260px] items-center justify-between px-6 py-3"
-        >
-          <a href="/app/dash" class="font-display text-lg font-bold text-chalk"
-            >Cadiv</a
-          >
-          <div class="flex items-center gap-5">
-            <a
-              href="/app/dash"
-              class="text-sm text-steel transition hover:text-chalk">Dash</a
-            >
-            <a
-              href="/app/training"
-              class="text-sm text-steel transition hover:text-chalk">Training</a
-            >
-            <a
-              id="nav-coaching"
-              href="/app/coaching"
-              class="text-sm text-steel transition hover:text-chalk">Coach</a
-            >
-            <a
-              href="/app/settings"
-              class="text-sm text-steel transition hover:text-chalk">Settings</a
-            >
-            <NotificationBell client:load />
-            <button
-              id="nav-logout"
-              type="button"
-              class="rounded-[3px] border border-[#2a2a2a] bg-[#171717] px-3 py-1.5 text-xs font-semibold text-steel transition hover:border-[#404040] hover:text-chalk"
-            >
-              Log out
-            </button>
-          </div>
+      <a class="skip" href="#ride-log">Skip to content</a>
+      <header class="app-bar">
+        <a class="app-logo" aria-label="Cadiv home" href="/app/dash"><Wordmark /></a>
+        <nav aria-label="Rider menu">
+          {tabs.map(([name,href]) =>
+            <a href={href} id={name==="Coach" ? "nav-coaching" : undefined}
+               aria-current={path.startsWith(href)||(name==="Rides" && path.startsWith("/app/activity/")) ? "page" : undefined}>
+              {name}
+            </a>
+          )}
+        </nav>
+        <div class="account">
+          <NotificationBell client:load />
+          <button type="button" id="nav-logout">Log out</button>
         </div>
-      </nav>
-
-      <main class="mx-auto max-w-[1260px] px-6 py-8">
+      </header>
+      <main class="ride-log" id="ride-log">
         <slot />
       </main>
     </div>
@@ -98,6 +82,8 @@ const { title = "Cadiv" } = Astro.props;
           (window as any).__cadivUser = data.user;
           (window as any).__cadivProviders = data.providers;
           (window as any).__cadivPrefs = data.preferences || {};
+
+          window.dispatchEvent(new Event("cadiv:ready"));
 
           // Hide coaching nav if disabled
           if (data.preferences && !data.preferences.coachingEnabled) {

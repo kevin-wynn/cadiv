@@ -1,0 +1,22 @@
+# Only send the client, API and the two shared scene modules to the builder.
+**
+!package.json
+!package-lock.json
+!docker-entrypoint.sh
+!client/package.json
+!client/astro.config.mjs
+!client/tailwind.config.mjs
+!client/tsconfig.json
+!client/src/**
+!client/public/**
+!server/package.json
+!server/prisma.config.ts
+!server/tsconfig.json
+!server/prisma/**
+!server/src/**
+!marketing/src/scripts/peloton.ts
+!marketing/src/scripts/crank.ts
+server/src/generated
+**/.env*
+**/.DS_Store
+**/node_modules

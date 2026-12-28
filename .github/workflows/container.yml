@@ -1,0 +1,71 @@
+name: Build and test Cadiv containers
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  container:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the native image
+        run: |
+          docker build --label org.opencontainers.image.revision="$GITHUB_SHA" -t cadiv:ci .
+          test "$(docker inspect -f '{{.Architecture}}' cadiv:ci)" = "${{ matrix.arch }}"
+      - name: Test migrations, sign-in and the web app against disposable Postgres
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker network create cadiv-test
+          docker run -d --name pg --network cadiv-test -e POSTGRES_USER=cadiv \
+            -e POSTGRES_PASSWORD=test-only -e POSTGRES_DB=cadiv postgres:16-alpine
+          for i in {1..40}; do
+            docker exec pg pg_isready -h 127.0.0.1 -U cadiv && break
+            sleep 1
+          done
+          docker run -d --name web --network cadiv-test -p 127.0.0.1:4321:4321 \
+            -e DATABASE_URL=postgresql://cadiv:test-only@pg:5432/cadiv \
+            -e CADIV_USERNAME=rider -e CADIV_PASSWORD=test-only \
+            -e SESSION_SECRET="$(openssl rand -hex 32)" \
+            -e APP_ORIGIN=http://127.0.0.1:4321 cadiv:ci
+          trap 'docker logs web' ERR
+          base=http://127.0.0.1:4321
+          for i in {1..60}; do
+            if curl -fs "$base/api/health" | jq -e '.ok == true' && \
+               curl -fs -c cookies -H 'Content-Type: application/json' \
+                 -d '{"username":"rider","password":"test-only"}' "$base/api/auth/login" | jq -e '.ok == true'; then
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS -b cookies "$base/api/auth/me" | jq -e '.authenticated and .user.username == "rider"'
+          curl -fsS -b cookies "$base/api/app/dash" | jq -e '.userId != null'
+          curl -fsS "$base/" -o login.html
+          grep -q 'id="login-form"' login.html
+          for file in bends.webp pack.webp crowns.png asphalt.svg manrope.woff2; do
+            curl -fsS "$base/ride/$file" -o /dev/null
+          done
+          for page in dash settings training training/levels coaching; do
+            curl -fsS -b cookies "$base/app/$page" -o page.html
+            grep -q 'id="ride-log"' page.html
+          done
+          curl -fsS -X POST -b cookies "$base/api/auth/logout" | jq -e '.ok == true'
+      - name: Export only the tested image
+        run: docker save cadiv:ci | gzip -1 > cadiv-${{ matrix.arch }}.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cadiv-${{ matrix.arch }}
+          path: cadiv-${{ matrix.arch }}.tar.gz
+          retention-days: 1
+          compression-level: 0

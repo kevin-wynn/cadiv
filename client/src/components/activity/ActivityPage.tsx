@@ -755,7 +755,7 @@ function KeyStrip({ activity }: { activity: Activity }) {
     },
   ];
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#1a1a1a] rounded overflow-hidden mt-4">
+    <div className="ride-metrics detail-metrics">
       {cells.map((c) => (
         <div key={c.label} className="bg-[#111] px-3 py-2.5 text-center">
           <p className="text-[0.55rem] font-bold uppercase tracking-[0.14em] text-[#888]">
@@ -1816,11 +1816,11 @@ export default function ActivityPage() {
             d="M15 19l-7-7 7-7"
           />
         </svg>
-        Back to feed
+        Back to rides
       </a>
 
       {/* ═══ HERO WITH MAP BACKGROUND ═══ */}
-      <div className="relative rounded overflow-hidden border border-[#1a1a1a] min-h-[520px]">
+      <div className={`ride-detail relative overflow-hidden ${a.mapSummaryPolyline || a.mapPolyline ? "has-route" : ""}`}>
         {/* Map background */}
         {(a.mapSummaryPolyline || a.mapPolyline) && (
           <div className="absolute inset-0 z-0 opacity-[1] pointer-events-none">
@@ -1889,7 +1889,7 @@ export default function ActivityPage() {
       {coachMsg && <CoachFeedback msg={coachMsg} />}
 
       {/* ═══ TWO COLUMN ═══ */}
-      <div className="flex flex-col md:grid md:grid-cols-2 md:gap-6 mt-6">
+      <div className="ride-report">
         {/* LEFT */}
         <div>
           {an && <IntensityProfile analysis={an} />}

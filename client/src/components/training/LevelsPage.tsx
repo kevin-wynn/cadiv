@@ -119,7 +119,7 @@ function ReqPill({ label, value }: { label: string; value: string }) {
 function XpBreakdown() {
   return (
     <div className="lvl-xp-info">
-      <h2 className="lvl-section-title">How XP is Calculated</h2>
+      <h2 className="lvl-section-title">How you earn XP</h2>
       <p className="lvl-xp-desc">
         Your rider XP is a composite score based on five key dimensions of your training.
         Each dimension contributes a portion of your total XP, up to a maximum of 1,000.
@@ -225,14 +225,14 @@ export default function LevelsPage() {
   return (
     <div className="lvl-page cadiv-fade-up">
       {/* Header */}
-      <div className="lvl-header">
+      <div className="ride-hero pass-photo">
         <div>
-          <h1 className="lvl-page-title">Rider Levels</h1>
+          <span className="eyebrow">Training</span><h1>Rider <em>levels.</em></h1>
           <p className="lvl-page-sub">
             {LEVELS.length} levels from beginner to grand tour champion
           </p>
         </div>
-        <a href="/app/training" className="lvl-back-link">← Training</a>
+        <a href="/app/training" className="hero-shortcut">← Training</a>
       </div>
 
       {/* Your status */}
@@ -267,7 +267,7 @@ export default function LevelsPage() {
       {/* XP Breakdown */}
       <XpBreakdown />
 
-      {/* All Levels */}
+      {/* All levels */}
       <h2 className="lvl-section-title" style={{ marginTop: "2rem" }}>All Levels</h2>
       <div className="lvl-grid">
         {LEVELS.map((def) => (
