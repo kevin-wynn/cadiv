@@ -1,0 +1,36 @@
+---
+interface Props { code: string; label: string }
+const { code,label } = Astro.props;
+---
+<div class="command">
+  <pre tabindex="0" aria-label={label}><code>{code}</code></pre>
+  <button type="button" aria-label={`Copy ${label}`} hidden>Copy</button>
+  <span class="sr-only" role="status"></span>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>(".command").forEach(box=>{
+    const button=box.querySelector("button")!;
+    const code=box.querySelector("code")!;
+    const status=box.querySelector<HTMLElement>("[role=status]")!;
+    if(!navigator.clipboard?.writeText) return;
+    button.hidden=false;
+    let timer=0;
+    button.addEventListener("click",async ()=>{
+      window.clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(code.textContent ?? "");
+        status.textContent="Copied to clipboard";
+        button.textContent="Copied";
+      }catch{
+        const range=document.createRange();
+        range.selectNodeContents(code);
+        const selection=window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        button.textContent="Selected";
+        status.textContent="Text selected. Use your device’s Copy command.";
+      }
+      timer=window.setTimeout(()=>{button.textContent="Copy";status.textContent="";},2400);
+    });
+  });
+</script>

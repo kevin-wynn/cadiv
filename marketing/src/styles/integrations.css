@@ -1,0 +1,133 @@
+.sync {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  padding: max(100px, min(13vw, 17svh)) var(--gutter) 6svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.terrain {
+  position: absolute;
+  --edge: max(-10vw, 30vw - 56svh);
+  width: min(75vw,112svh);
+  top: min(50%,52svh);
+  translate: 0 -50%;
+  right: var(--edge);
+  z-index: -1;
+}
+.terrain button { bottom: 13%; right: calc(var(--gutter) - var(--edge)); }
+.sync h1 { font-size: min(10.5vw,16svh); }
+.sync h1 em { font-size: 1.92em; margin: -.14em 0 .37em .36em; transform: rotate(-9deg); }
+.sync-copy { max-width: min(33vw,23em); }
+.sync .jump { margin-top: 1.7em; }
+.sources {
+  position: relative;
+  padding: 10vw var(--gutter) 12vw 24vw;
+  overflow: clip;
+  clip-path: polygon(0 3vw,100% 0,100% calc(100% - 5vw),0 100%);
+  z-index: 1;
+}
+.thread { position: absolute; left:0; top:0; pointer-events:none; }
+.provider { position: relative; width: fit-content; --offset: 35px; scroll-margin-top: 9svh; }
+.provider + .provider { margin-top: 8vw; }
+.provider::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: calc(-1 * var(--offset));
+  translate: -50% -50%;
+  border: 2px solid var(--charcoal);
+  box-shadow: 0 0 0 4px var(--paper);
+  width: 15px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--signal);
+}
+.provider h2 {
+  font: 570 clamp(72px,10vw,224px)/1.15 Manrope, sans-serif;
+  letter-spacing: -.081em;
+  margin: .05em 0 .2em -.05em;
+}
+.provider .prose { max-width: 29em; margin-left: 6vw; }
+.provider .jump { margin: 1.4em 0 0 6vw; }
+#whoop { margin-left: 15vw; }
+#weather { margin-left: -3vw; }
+#maps { margin-left: 12vw; }
+.future {
+  position: relative;
+  isolation: isolate;
+  margin-top: -6vw;
+  padding: 17vw var(--gutter) 20vw;
+}
+.future::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#080f09ad, #08100984 40%,transparent 74%),
+              linear-gradient(0deg,#070d0977,transparent 50%);
+  z-index: -1;
+}
+.future em { margin: .18em 0 .5em .38em; }
+.future .prose { max-width: min(40vw,28em); }
+.future .jump { margin-top: 1.5em; }
+@media (max-width: 900px) {
+  .provider .prose { margin-left: 0; }
+  .provider .jump { margin-left: 0; }
+  .sources { padding-block: 16vw; }
+  .provider + .provider { margin-top: 15vw; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .sync { padding-top: 72px; }
+  .sync h1 { font-size: min(10vw, 14svh); }
+  .sync h1 em { margin-bottom: .22em; }
+  .sync-copy { max-width: 35vw; }
+  .sync-copy .lede { font-size: clamp(16px, 4.5svh, 21px); }
+  .sync .jump { margin-top: .65em; }
+}
+@media (max-aspect-ratio: 4/5), (orientation: portrait) and (max-width: 620px) {
+  .sync {
+    --bottom: clamp(18px, 4svh, 48px);
+    min-height: min-content;
+    height: min(100svh, 195vw);
+    padding-top: clamp(84px, 13svh, 132px);
+    padding-bottom: calc(var(--bottom) + 46px);
+  }
+  .sync h1 { font-size: 15vw; }
+  .sync h1 em { display: inline-block; font-size: 1.45em; margin: 0 0 0 .125em; }
+  .sync-copy { max-width: 25em; }
+  .sync-copy .lede { margin-top: min(7.5vw,5svh); }
+  /* Fit the whole switchback route between the copy and the two controls. */
+  .sync .terrain {
+    position: relative;
+    order: 1;
+    flex: 1 0 150px;
+    width: 100%;
+    aspect-ratio: auto;
+    inset: auto;
+    translate: none;
+    z-index: 0;
+  }
+  .sync .terrain .model-view {
+    width: auto;
+    height: min(111vw,125%);
+    aspect-ratio: 1;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+  }
+  .sync .terrain button { right: 0; bottom: -45px; }
+  .sync-copy .jump { margin: 0; position: absolute; bottom: var(--bottom); z-index: 1; }
+}
+@media (max-width: 710px) {
+  .sources { padding: 18vw var(--gutter) 21vw 14vw; }
+  .provider { --offset: 22px; }
+  .provider h2 { font-size: 15.9vw; }
+  #whoop { margin-left: 5vw; }
+  #weather { margin-left: 0; }
+  #maps { margin-left: 6vw; }
+  .future { padding-block: 48vw 26vw; }
+  .future::before { background: linear-gradient(180deg,transparent,#080e0966 35%,#050b07ed 65%); }
+  .future .plate-photo { object-position: 69% center; mask-image: linear-gradient(black 62%, transparent); }
+  .future .prose { max-width: 27em; }
+  .future em { margin-top: .33em; }
+}

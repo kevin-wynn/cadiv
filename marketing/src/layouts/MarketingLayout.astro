@@ -1,165 +1,121 @@
 ---
 import "../styles/global.css";
+import "../styles/site.css";
+import { getImage } from "astro:assets";
+import pass from "../../assets/dolomites.png";
+import Wordmark from "../components/Wordmark.astro";
+import Arrow from "../components/Arrow.astro";
+import manrope from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
 
 interface Props {
-  title?: string;
-  description?: string;
+  title: string;
+  description: string;
+  section?: string;
 }
 
-const {
-  title = "Cadiv",
-  description = "Self-hosted cycling intelligence platform",
-} = Astro.props;
-const currentPath = Astro.url.pathname;
+const { title, description, section } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const home = path === "/";
+const canonical = new URL(home ? "/" : path + "/", Astro.site).href;
+const cover = await getImage({src: pass, width: 1200, height: 630, format: "jpg", quality: 87});
+const photo = new URL(cover.src, Astro.site).href;
+const navigation = [
+  { label: "Overview", href: "/" },
+  { label: "Features", href: "/features" },
+  { label: "Coaching", href: "/#coaching" },
+  { label: "Integrations", href: "/integrations" },
+];
+const resources = [
+  { label: "Self-hosting guide", href: "/self-host" },
+  { label: "Mobile app", href: "/mobile" },
+  { label: "Docker Hub", href: "https://hub.docker.com/r/lukevinskywynn/cadiv" },
+];
 ---
-
 <!doctype html>
-<html lang="en" class="h-full bg-midnight">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#0e100e" />
     <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cadiv" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={photo} />
+    <meta property="og:image:alt" content="Cyclists climbing a switchback in the Dolomites." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href={manrope} as="font" type="font/woff2" crossorigin />
   </head>
-  <body class="h-full bg-midnight antialiased">
-    <!-- ═══════ FIXED NAV ═══════ -->
-    <nav class="cadiv-landing-nav">
-      <div
-        class="mx-auto flex max-w-[1260px] items-center justify-between px-6 py-3 sm:px-10"
-      >
-        <a href="/" class="flex items-center gap-3">
-          <img
-            src="/brand/cadiv-mark.svg"
-            alt="Cadiv"
-            class="h-8 w-8 rounded-[4px]"
-          />
-          <span class="font-display text-lg font-bold tracking-wide text-chalk"
-            >CADIV</span
-          >
+  <body class:list={[home ? "home" : "chapter"]}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="mast" id="top">
+      <div class="frame mast-inner">
+        {home ? <a href="/" class="insignia" aria-label="Cadiv home">
+          <svg viewBox="0 0 50 50" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="4">
+              <path d="M43 14a21 21 0 1 0 0 22" />
+              <path d="M36 17a14 14 0 1 0 0 16" />
+            </g>
+            <path d="M23 25h25" stroke="var(--signal)" stroke-width="5"/>
+          </svg>
+          <span>Self-hosted<br />cycling intelligence</span>
+        </a> : <a href="/" class="brand" aria-label="Cadiv home"><Wordmark /></a>}
+        {section && <span class="chapter-name">{section}</span>}
+        <a class="action mast-action" href={path === "/self-host" ? "#setup" : "/self-host"}>
+          {path === "/self-host" ? "Setup" : "Get Cadiv"}
+          <Arrow direction={path === "/self-host" ? "down" : "out"} />
         </a>
-        <div class="hidden items-center gap-8 sm:flex">
-          <a
-            href="/features"
-            class:list={[
-              "text-[0.78rem] font-semibold uppercase tracking-[0.14em] transition hover:text-chalk",
-              currentPath === "/features" || currentPath === "/features/" ? "text-chalk" : "text-steel",
-            ]}>Features</a
-          >
-          <a
-            href="/integrations"
-            class:list={[
-              "text-[0.78rem] font-semibold uppercase tracking-[0.14em] transition hover:text-chalk",
-              currentPath === "/integrations" || currentPath === "/integrations/" ? "text-chalk" : "text-steel",
-            ]}>Integrations</a
-          >
-          <a
-            href="/mobile"
-            class:list={[
-              "text-[0.78rem] font-semibold uppercase tracking-[0.14em] transition hover:text-chalk",
-              currentPath === "/mobile" || currentPath === "/mobile/" ? "text-chalk" : "text-steel",
-            ]}>Mobile</a
-          >
-          <a
-            href="/self-host"
-            class:list={[
-              "text-[0.78rem] font-semibold uppercase tracking-[0.14em] transition hover:text-chalk",
-              currentPath === "/self-host" || currentPath === "/self-host/" ? "text-chalk" : "text-steel",
-            ]}>Self-Host</a
-          >
-        </div>
-        <a
-          href="/self-host"
-          class="rounded-[4px] border border-ember/40 bg-ember/10 px-4 py-2 text-[0.78rem] font-bold uppercase tracking-[0.12em] text-ember transition hover:bg-ember/20"
-          >Get Started</a
-        >
+        <details class="mobile-menu">
+          <summary aria-label="Navigation menu"><span></span><span></span></summary>
+          <nav aria-label="Site navigation">
+            {[...navigation.slice(0,1),{label:"Ride analysis",href:"/#analysis"},...navigation.slice(1), resources[1], resources[0]].map(({ label, href }) =>
+              <a href={href} aria-current={href === path ? "page" : undefined}>
+                {label}<Arrow direction={href.includes("#") ? "down" : "right"} />
+              </a>
+            )}
+          </nav>
+        </details>
       </div>
-    </nav>
-
-    <main class="relative overflow-hidden bg-midnight pt-14">
-      <slot />
-
-      <!-- ═══════ FOOTER ═══════ -->
-      <footer class="border-t border-[#1a1a1a] py-8">
-        <div
-          class="mx-auto flex max-w-[1260px] flex-col items-center justify-between gap-4 px-6 sm:flex-row sm:px-10"
-        >
-          <div class="flex items-center gap-3">
-            <img
-              src="/brand/cadiv-mark.svg"
-              alt="Cadiv"
-              class="h-6 w-6 rounded-[3px]"
-            />
-            <span
-              class="font-display text-[0.78rem] font-bold tracking-wider text-steel"
-              >CADIV</span
-            >
-          </div>
-          <div class="flex items-center gap-6">
-            <a
-              href="/features"
-              class="text-[0.72rem] text-steel transition hover:text-chalk"
-              >Features</a
-            >
-            <a
-              href="/integrations"
-              class="text-[0.72rem] text-steel transition hover:text-chalk"
-              >Integrations</a
-            >
-            <a
-              href="/mobile"
-              class="text-[0.72rem] text-steel transition hover:text-chalk"
-              >Mobile</a
-            >
-            <a
-              href="/self-host"
-              class="text-[0.72rem] text-steel transition hover:text-chalk"
-              >Self-Host</a
-            >
-          </div>
-          <p class="text-[0.72rem] text-steel">
-            Self-hosted cycling intelligence. Built by riders, for riders.
-          </p>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="frame">
+        <div class="footer-row">
+          <nav aria-label="Product">
+            {navigation.map(({ label, href }) => <a href={href}>{label}</a>)}
+          </nav>
+          <nav aria-label="Resources">
+            {resources.map(({ label, href }) => <a href={href}>{label}</a>)}
+          </nav>
+          <a class="circle" href="#top" aria-label="Back to top"><Arrow direction="up" /></a>
         </div>
-      </footer>
-    </main>
-
+        <div class="signature">
+          <span>© {new Date().getFullYear()} Cadiv</span>
+          <span>Self-hosted cycling intelligence</span>
+        </div>
+      </div>
+    </footer>
     <script>
-      // Intersection observer for scroll reveals
-      const reveals = document.querySelectorAll(".cadiv-reveal");
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("visible");
-              observer.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.08, rootMargin: "0px 0px -40px 0px" },
-      );
-      reveals.forEach((el) => observer.observe(el));
-
-      // Nav background opacity on scroll
-      const nav = document.querySelector(".cadiv-landing-nav") as HTMLElement;
-      if (nav) {
-        window.addEventListener(
-          "scroll",
-          () => {
-            const opacity = Math.min(0.95, 0.82 + window.scrollY / 800);
-            nav.style.background = `rgba(9,9,9,${opacity})`;
-            nav.style.borderBottomColor =
-              window.scrollY > 50 ? "#252525" : "#1a1a1a";
-          },
-          { passive: true },
-        );
-      }
+      const menu = document.querySelector<HTMLDetailsElement>(".mobile-menu")!;
+      document.addEventListener("click", (event) => {
+        if (event.target instanceof Element && !event.target.closest(".mobile-menu summary")) {
+          menu.open = false;
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menu.open) {
+          menu.open = false;
+          menu.querySelector("summary")?.focus();
+        }
+      });
+      menu.addEventListener("focusout", (event) => {
+        if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
+      });
     </script>
   </body>
 </html>

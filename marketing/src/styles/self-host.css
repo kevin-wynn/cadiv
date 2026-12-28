@@ -1,0 +1,147 @@
+.garage {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  isolation: isolate;
+  position: relative;
+  padding: max(100px, min(12vw, 17svh)) var(--gutter) 6svh;
+}
+.garage h1 { font-size: min(9.5vw,14.5svh); }
+.garage h1 em { font-size: 1.62em; margin: .15em 0 .3em .38em; }
+.garage-copy { max-width: min(35vw,25em); }
+.garage .jump { margin-top: 1.5em; }
+.cassette {
+  position: absolute;
+  z-index: -1;
+  --edge: max(-2vw, 29.5vw - 50svh);
+  width: min(63vw,100svh);
+  top: min(50%,52svh);
+  translate: 0 -50%;
+  right: var(--edge);
+}
+.cassette button { right: calc(var(--gutter) - var(--edge)); bottom: 8%; }
+.manual {
+  margin-top: -1vw;
+  padding: 14vw var(--gutter);
+  clip-path: polygon(0 7vw, 100% 0, 100% calc(100% - 6vw), 0 100%);
+}
+.manual-body {
+  max-width: 38em;
+  margin-left: 25vw;
+  font-size: var(--body);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.manual-body :is(article,#whoop) { scroll-margin-top: max(46px,9svh); }
+.manual h2 { font-size: clamp(44px,6.25vw,140px); letter-spacing: -.072em; line-height: 1; margin: 0 0 .42em -.05em; font-weight: 590; }
+.manual nav { display: flex; flex-wrap: wrap; gap: .35em 1.45em; font-size: var(--small); font-weight: 650; margin-top: 1em; }
+.manual nav a { display: inline-flex; align-items: center; min-height: 42px; text-decoration: underline; text-underline-offset: 5px; }
+.step { position: relative; margin-top: clamp(60px,7.8vw,190px); }
+.step .hand {
+  position: absolute;
+  left: -19vw;
+  top: -.18em;
+  font-size: 12vw;
+  color: #db421a;
+}
+.manual-body h3 {
+  font-size: clamp(34px, 3.75vw, 88px);
+  line-height: 1.05;
+  font-weight: 590;
+  letter-spacing: -.06em;
+  margin-bottom: .55em;
+}
+.manual-body h4 {
+  margin: 1.5em 0 .5em;
+  font-size: 1.25em;
+  font-weight: 620;
+  line-height: 1.25;
+  letter-spacing: -.04em;
+}
+.manual-body summary, .manual-body .jump { margin-top: 1em; }
+.manual-body code, .manual-body dt {
+  font: .87em/1.6 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  letter-spacing: -.015em;
+}
+.manual-body .prose code { font-size: .91em; }
+.file {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: .6em;
+  font-size: clamp(22px,2.2vw,50px);
+  margin: 1.6em 0 .65em;
+  font-weight: 620;
+  border-bottom: 2px solid;
+  letter-spacing: -.04em;
+}
+.file:hover .arrow { translate: 0 5px; }
+.file .arrow { height: 1em; width: 1em; }
+.command {
+  position: relative;
+  margin: 1em 0;
+  background: #19201a;
+  color: var(--paper);
+  display: flex;
+  align-items: start;
+}
+.command pre {
+  min-width: 0;
+  overflow: auto;
+  padding: 1em 1.2em;
+  letter-spacing: 0;
+  flex-grow: 1;
+  tab-size: 2;
+}
+.command pre:focus-visible { outline: 2px solid var(--peach); outline-offset: -3px; }
+.command:has(button:not([hidden])) pre { padding-right: .5em; }
+.command button {
+  flex-shrink: 0;
+  font-size: var(--small);
+  font-weight: 600;
+  color: var(--peach);
+  padding: 1.32em 1.15em;
+  min-height: 44px;
+}
+.command button:hover { color: white; }
+.command button:focus-visible { outline-color: var(--peach); outline-offset: -4px; }
+.workshop { padding: 8vw var(--gutter) 16vw; }
+.workshop .headline { margin-left: 6vw; }
+.workshop em { margin: .12em 0 .55em .7em; }
+.workshop .manual-body { margin-left: 31vw; }
+.workshop article + article { margin-top: 4em; }
+.workshop .prose { color: var(--muted); }
+.workshop details > summary { color: var(--peach); }
+.workshop .operation h4 { font-size: 1em; font-weight: 570; }
+.workshop dl { margin-top: 1em; }
+.workshop dl > div { margin-top: 1.7em; }
+.workshop dt { color: var(--peach); }
+.workshop dd { margin-top: .4em; }
+@media (max-aspect-ratio: 1), (max-width: 730px) {
+  .garage { min-height: auto; padding: max(96px,12vw) var(--gutter) 15vw; }
+  .garage .cassette { position: relative; width: 99vw; right: auto; top: auto; margin: -4vw 0 -6vw -4vw; translate: none; order: 1; z-index: 0; }
+  .cassette button { bottom: -1vw; right: 6vw; }
+  .garage h1 { font-size: 11.25vw; }
+  .garage h1 em { font-size: 1.35em; display: inline-block; margin: 0 0 .22em .18em; }
+  .garage-copy { max-width: 24em; margin-top: 1em; position: relative; z-index: 1; }
+  .garage .jump { margin-top: .8em; }
+}
+@media (max-width: 860px) {
+  .manual-body { margin-left: 19vw; }
+  .step .hand { left: -19vw; }
+  .workshop .manual-body { margin-left: 12vw; }
+}
+@media (max-width: 640px) {
+  .manual { padding-block: 21vw; }
+  .manual-body, .workshop .manual-body { margin-left: 0; }
+  .manual nav { gap: 0 1.1em; }
+  .step { margin-top: 13vw; }
+  .step .hand { display: block; position: static; font-size: 19vw; margin-bottom: .26em; }
+  .command pre { padding: .95em .85em; }
+  .command button { font-size: 13px; padding: 1.32em .72em; }
+  .workshop { padding-block: 13vw 28vw; }
+  .workshop .headline { margin-left: 0; }
+  .workshop .headline em { margin-left: .39em; margin-bottom: .82em; }
+  .workshop article + article { margin-top: 3em; }
+}

@@ -1,0 +1,27 @@
+---
+import { Image } from "astro:assets";
+import club from "../../assets/ride-pack-03.jpg";
+
+// A 52-tooth big ring. The tooth roots follow the pitch circle.
+const repeat = (n: number) => Array.from({ length: n }, (_, i) => `rotate(${i*360/n})`);
+---
+<div class="chainring">
+  <Image src={club} alt="Two riders talking on a quiet road in the hills."
+    widths={[560, 820, 1100]} sizes="(max-width: 760px) 85vw, 46vw" format="webp" quality={86}/>
+  <svg class="big-ring" viewBox="-300 -300 600 600" aria-hidden="true">
+    <g fill="var(--signal)">
+      {repeat(52).map(transform =>
+        <path transform={transform} d="M-18 -277 Q-6 -277 -5 -293 L-3 -299H3L5 -293Q6 -277 18 -277V-261H-18Z"/>)}
+      <circle fill="none" stroke="var(--signal)" r="258" stroke-width="18"/>
+    </g>
+    <g fill="none" stroke="var(--charcoal)" stroke-width="2">
+      <circle r="271" />
+      {repeat(4).map(transform =>
+        <g transform={transform}>
+          <circle cy="-262" r="6.8"/>
+          <circle cy="-262" r="2.5" fill="var(--charcoal)"/>
+          <path d="M27 -261 A262 262 0 0 1 261 -27" stroke-width="9" stroke-linecap="round"/>
+        </g>)}
+    </g>
+  </svg>
+</div>

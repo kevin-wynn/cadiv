@@ -1,1434 +1,166 @@
 ---
+import { readFileSync } from "node:fs";
 import MarketingLayout from "../layouts/MarketingLayout.astro";
+import Model from "../components/Model.astro";
+import Command from "../components/Command.astro";
+import Arrow from "../components/Arrow.astro";
+import Finish from "../components/Finish.astro";
+import "../styles/chapters.css";
+import "../styles/self-host.css";
+
+const compose = readFileSync("public/docker-compose.yml", "utf8");
+const env = readFileSync("public/cadiv.env.example", "utf8");
+const domain = `APP_ORIGIN=https://cadiv.example.com
+STRAVA_REDIRECT_URI=https://cadiv.example.com/api/auth/strava/callback
+STRAVA_SUCCESS_REDIRECT=https://cadiv.example.com/app/dash
+STRAVA_FAILURE_REDIRECT=https://cadiv.example.com/?auth=error
+WHOOP_REDIRECT_URI=https://cadiv.example.com/api/auth/whoop/callback`;
+const caddy = `cadiv.example.com {
+  handle /api/* {
+    reverse_proxy 127.0.0.1:4000
+  }
+  handle {
+    reverse_proxy 127.0.0.1:4321
+  }
+}`;
+const commands = [
+  ["Start in the background", "docker compose up -d"],
+  ["View logs", "docker compose logs -f cadiv"],
+  ["Restart the app", "docker compose restart cadiv"],
+  ["Back up PostgreSQL", "docker compose exec -T postgres pg_dump -U cadiv cadiv > backup.sql"],
+  ["Restore into an empty Cadiv database", "docker compose exec -T postgres psql -U cadiv cadiv < backup.sql"],
+  ["Update the images and restart", "docker compose pull && docker compose up -d"],
+  ["Stop the stack", "docker compose down"],
+];
+const variables = [
+  ["CADIV_USERNAME, CADIV_PASSWORD","Required. Your login on the web and on mobile."],
+  ["POSTGRES_PASSWORD","Required for the bundled database. Pick a separate hex password."],
+  ["SESSION_SECRET","Required. A separate random value for signing sessions."],
+  ["DATABASE_URL","Overrides the database connection string that Compose builds."],
+  ["STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET","Required for Strava sync. Copy both from your API app."],
+  ["WHOOP_CLIENT_ID, WHOOP_CLIENT_SECRET","Required only for WHOOP sync."],
+  ["APP_ORIGIN","Public web address. Defaults to http://localhost:4321."],
+  ["STRAVA_REDIRECT_URI, WHOOP_REDIRECT_URI","Callback addresses. By default Cadiv appends /api/auth/strava/callback or /api/auth/whoop/callback to APP_ORIGIN."],
+  ["STRAVA_SUCCESS_REDIRECT, STRAVA_FAILURE_REDIRECT","Optional destinations after authorization. The defaults are /app/dash and /?auth=error at your origin."],
+  ["CLIENT_PORT, SERVER_PORT","Host ports for the web app and API. Defaults are 4321 and 4000. Update the origin and proxy if you change them."],
+];
 ---
+<MarketingLayout section="Self-host" title="Set up Cadiv | Docker Compose guide"
+  description="Install Cadiv and PostgreSQL with Docker Compose. Download the configuration files, link Strava and WHOOP and connect your phone.">
+  <section class="garage" aria-labelledby="garage-title">
+    <Model kind="cassette"/>
+    <h1 id="garage-title">Set up <em>Cadiv.</em></h1>
+    <div class="garage-copy">
+      <p class="lede">Run Cadiv and PostgreSQL on your own server. Your ride history and training plans live there together.</p>
+      <a class="jump" href="#setup">Start with Docker Compose <Arrow direction="down"/></a>
+    </div>
+  </section>
+  <section class="manual ink-on-paper" id="setup" aria-labelledby="install-title">
+    <div class="manual-body">
+      <h2 id="install-title">Installation</h2>
+      <p class="prose">Start on the machine that will run Cadiv. You’ll need Docker Engine and Docker Compose v2. The examples use localhost. For a remote server, see <a href="#domain">custom domains</a>.</p>
+      <nav aria-label="Setup shortcuts">
+        <a href="#files">Files</a>
+        <a href="#strava">Strava</a>
+        <a href="#whoop">WHOOP</a>
+        <a href="#run">Start up</a>
+        <a href="#commands">Commands</a>
+      </nav>
 
-<MarketingLayout
-  title="Self-Host | Cadiv"
-  description="Deploy Cadiv on your own server with Docker Compose. Step-by-step guide including Strava and Whoop OAuth setup."
->
-  <!-- ═══════ HERO ═══════ -->
-  <section class="py-20 sm:py-28">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-fade-up flex items-center gap-2">
-        <span class="inline-block h-2 w-2 rounded-full bg-ember cadiv-pulse"
-        ></span>
-        <span
-          class="text-[0.72rem] font-bold uppercase tracking-[0.2em] text-steel"
-          >Infrastructure</span
-        >
-      </div>
-      <h1
-        class="cadiv-fade-up-d2 mt-6 max-w-[740px] font-display text-[2.5rem] leading-[1.08] text-chalk sm:text-[3.25rem] lg:text-[4rem]"
-      >
-        Self-host everything.<br />
-        <span class="text-ember">Own your data.</span>
-      </h1>
-      <p
-        class="cadiv-fade-up-d3 mt-6 max-w-[560px] text-[1.05rem] leading-[1.7] text-steel"
-      >
-        Cadiv runs entirely on your own hardware. No SaaS subscription, no data
-        harvesting, no third-party analytics. Pull the images, add your keys,
-        and <code
-          class="rounded bg-[#1a1a1a] px-1.5 py-0.5 text-[0.9rem] text-glow"
-          >docker compose up</code
-        >.
-      </p>
+      <article id="files" class="step">
+        <span class="hand" aria-hidden="true">01</span>
+        <h3>Get the files</h3>
+        <p class="prose">Make a folder for this installation. Both files below belong in it.</p>
+        <Command label="directory command" code="mkdir cadiv && cd cadiv" />
+        <a class="file" download href="/docker-compose.yml">docker-compose.yml <Arrow direction="down" /></a>
+        <p class="prose">Keep the filename as it is. Compose will start the Cadiv app and a PostgreSQL 16 database with a persistent volume.</p>
+        <details>
+          <summary>Preview Compose file</summary>
+          <Command label="Compose file" code={compose}/>
+        </details>
+        <a class="file" download href="/cadiv.env.example">cadiv.env.example <Arrow direction="down" /></a>
+        <p class="prose">Save this as <code>.env</code>. Fill in your Cadiv username and password. For the database password and session secret, run the command below twice and use one result for each.</p>
+        <Command label="secret generator command" code="openssl rand -hex 32" />
+        <details>
+          <summary>Preview environment template</summary>
+          <Command label="environment template" code={env}/>
+        </details>
+      </article>
 
-      <!-- Quick stats -->
-      <div class="cadiv-fade-up-d4 mt-10 grid max-w-[600px] grid-cols-3 gap-4">
-        <div class="border-l border-chalk/10 pl-4">
-          <p
-            class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-steel"
-          >
-            Containers
-          </p>
-          <p class="mt-1.5 font-display text-xl text-chalk">2</p>
+      <article class="step" id="strava">
+        <span class="hand" aria-hidden="true">02</span>
+        <h3>Add your ride sources</h3>
+        <div class="prose">
+          <p>To sync rides, create a <a href="https://www.strava.com/settings/api">Strava API app</a>. Use <strong>Cadiv</strong> for the name, Training for the category, and <code>http://localhost:4321</code> for the website. Set the authorization callback domain to <code>localhost</code>.</p>
+          <p>Copy your client ID and secret into <code>STRAVA_CLIENT_ID</code> and <code>STRAVA_CLIENT_SECRET</code> in your <code>.env</code>. You can run Cadiv without either provider and connect later.</p>
         </div>
-        <div class="border-l border-chalk/10 pl-4">
-          <p
-            class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-steel"
-          >
-            Setup Time
-          </p>
-          <p class="mt-1.5 font-display text-xl text-ember">~10 min</p>
+        <div id="whoop">
+          <h4>Using WHOOP too?</h4>
+          <p class="prose">Create a <a href="https://developer-dashboard.whoop.com">WHOOP developer app</a>. Add the following redirect URI and scopes, then put the client ID and secret in the two WHOOP fields.</p>
+          <Command label="WHOOP redirect URI" code="http://localhost:4321/api/auth/whoop/callback"/>
+          <Command label="WHOOP scopes" code="offline read:recovery read:cycles read:workout read:sleep read:profile read:body_measurement"/>
         </div>
-        <div class="border-l border-chalk/10 pl-4">
-          <p
-            class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-steel"
-          >
-            Min RAM
-          </p>
-          <p class="mt-1.5 font-display text-xl text-glow">512 MB</p>
+      </article>
+      <article class="step" id="run">
+        <span class="hand" aria-hidden="true">03</span>
+        <h3>Start the stack</h3>
+        <p class="prose">Run this from your Cadiv folder. Run it again after changing <code>.env</code> so Compose picks up your new settings.</p>
+        <Command label="startup command" code="docker compose up -d"/>
+        <p class="prose">On the first start, Docker pulls both images. Once PostgreSQL is ready, Cadiv applies the database migrations, sets up your account and starts the API and web app.</p>
+      </article>
+      <article class="step" id="sign-in">
+        <span class="hand" aria-hidden="true">04</span>
+        <h3>Connect your account</h3>
+        <div class="prose">
+          <p>Open <a href="http://localhost:4321">localhost:4321</a> on the host machine. Sign in with the username and password from <code>.env</code>.</p>
+          <p>In Settings, choose <strong>Connect Strava</strong> and approve access to import your history. Select <strong>Connect WHOOP</strong> if you added those keys. Cadiv checks for new activities every five minutes.</p>
         </div>
-      </div>
+        <a class="jump" href="/integrations">What syncs <Arrow direction="out" /></a>
+      </article>
     </div>
   </section>
 
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ REQUIREMENTS ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-steel">Prerequisites</p>
-        <h2
-          class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
-        >
-          What you need
-        </h2>
-      </div>
-
-      <div class="cadiv-reveal mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-5">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#0c0c0c]"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#6ee6ff"
-              stroke-width="2"
-              stroke-linecap="round"
-              ><rect x="2" y="3" width="20" height="14" rx="2" ry="2"
-              ></rect><line x1="8" y1="21" x2="16" y2="21"></line><line
-                x1="12"
-                y1="17"
-                x2="12"
-                y2="21"></line></svg
-            >
-          </div>
-          <h3 class="mt-4 font-display text-[0.88rem] font-bold text-chalk">
-            A Server
-          </h3>
-          <p class="mt-2 text-[0.78rem] leading-relaxed text-steel">
-            Any Linux box, VPS, Raspberry Pi, NAS, or even your Mac. 512 MB RAM
-            minimum, 1 GB recommended.
-          </p>
+  <section class="workshop" aria-labelledby="workshop-title">
+    <h2 class="headline" id="workshop-title">In the <em>workshop.</em></h2>
+    <div class="manual-body">
+      <article id="domain">
+        <h3>Custom domains &amp; HTTPS</h3>
+        <div class="prose">
+          <p>The supplied Compose file listens on the host’s loopback address. For access from a phone or a second computer, set up a domain and an HTTPS reverse proxy on that host.</p>
+          <p>Replace <code>cadiv.example.com</code> with your domain. Update the callback domain in Strava and the redirect URI in WHOOP if you use it. Set the matching origin in <code>.env</code>, then run <code>docker compose up -d</code> again.</p>
         </div>
-        <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-5">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#0c0c0c]"
-          >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#6ee6ff"
-              stroke-width="2"
-              stroke-linecap="round"
-              ><path
-                d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"
-              ></path></svg
-            >
-          </div>
-          <h3 class="mt-4 font-display text-[0.88rem] font-bold text-chalk">
-            Docker & Compose
-          </h3>
-          <p class="mt-2 text-[0.78rem] leading-relaxed text-steel">
-            Docker Engine 20+ and Docker Compose v2. That's the only system
-            dependency.
-          </p>
-        </div>
-        <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-5">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-ember/30 bg-ember/8"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#ff4d1f"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              ><polyline points="15,18 10,8 5,18"></polyline><polyline
-                points="18,18 15,12 12,18"></polyline></svg
-            >
-          </div>
-          <h3 class="mt-4 font-display text-[0.88rem] font-bold text-chalk">
-            Strava API App
-          </h3>
-          <p class="mt-2 text-[0.78rem] leading-relaxed text-steel">
-            A free Strava API application for activity import. Takes 2 minutes
-            to create. Optional — connect after login from Settings.
-          </p>
-        </div>
-        <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-5">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-glow/30 bg-glow/8"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#6ee6ff"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              ><path
-                d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
-              ></path></svg
-            >
-          </div>
-          <h3 class="mt-4 font-display text-[0.88rem] font-bold text-chalk">
-            Whoop API App <span class="text-[0.65rem] text-steel"
-              >(optional)</span
-            >
-          </h3>
-          <p class="mt-2 text-[0.78rem] leading-relaxed text-steel">
-            Optional Whoop developer app for recovery and strain data. Free to
-            create.
-          </p>
-        </div>
-      </div>
+        <details>
+          <summary>Show environment and Caddy examples</summary>
+          <h4>Environment</h4>
+          <Command label="domain settings" code={domain}/>
+          <h4>Caddyfile</h4>
+          <Command label="Caddyfile" code={caddy}/>
+        </details>
+        <h4>Connecting your phone</h4>
+        <p class="prose">Check the site opens in your phone’s browser first. Enter that same HTTPS address in the mobile app. Cadiv checks <code>/api/config</code> before sign-in. Use the same credentials as the web app.</p>
+        <a class="jump" href="/mobile">Explore the mobile preview <Arrow direction="out" /></a>
+      </article>
+      <article id="commands">
+        <h3>Common commands</h3>
+        <p class="prose">Use the directory with your Compose file. Back up your database before updating.</p>
+        <details>
+          <summary>Start, back up, restore and update</summary>
+          {commands.map(([label,code])=><div class="operation">
+            <h4>{label}</h4><Command label={label.toLowerCase()} code={code}/>
+          </div>)}
+        </details>
+      </article>
+      <article id="reference">
+        <h3>Server reference</h3>
+        <p class="prose">The Cadiv container runs the web client on port 4321 and the API on port 4000. PostgreSQL uses port 5432 inside the Compose network. Its data stays in the <code>cadiv-pgdata</code> volume.</p>
+        <details>
+          <summary>Environment variables</summary>
+          <dl>{variables.map(([variable,description])=>
+            <div><dt>{variable}</dt><dd>{description}</dd></div>)}
+          </dl>
+        </details>
+      </article>
     </div>
   </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ STEP-BY-STEP ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-ember">Guide</p>
-        <h2
-          class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
-        >
-          Step-by-step setup
-        </h2>
-        <p class="mt-5 max-w-[540px] text-[0.95rem] leading-relaxed text-steel">
-          From zero to riding in about 10 minutes.
-        </p>
-      </div>
-
-      <div class="mt-14 space-y-8">
-        <!-- Step 1: Create Strava App -->
-        <div
-          class="cadiv-reveal rounded-[6px] border border-[#252525] bg-graphite p-6 sm:p-8"
-        >
-          <div class="flex items-start gap-4">
-            <div
-              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ember/40 bg-ember/10 font-display text-[0.88rem] font-bold text-ember"
-            >
-              1
-            </div>
-            <div class="flex-1">
-              <h3 class="font-display text-xl text-chalk">
-                Create a Strava API Application
-              </h3>
-              <p class="mt-2 text-[0.88rem] leading-relaxed text-steel">
-                Strava is used for activity import and sync. Create a free API
-                app to connect your rides after logging in.
-              </p>
-
-              <div class="mt-5 space-y-4">
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >a</span
-                  >
-                  <div>
-                    <p class="text-[0.85rem] text-chalk">
-                      Go to <a
-                        href="https://www.strava.com/settings/api"
-                        target="_blank"
-                        rel="noopener"
-                        class="text-ember underline decoration-ember/30 underline-offset-2 transition hover:decoration-ember"
-                        >strava.com/settings/api</a
-                      > and log in with your Strava account.
-                    </p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >b</span
-                  >
-                  <div>
-                    <p class="text-[0.85rem] text-chalk">
-                      Create a new application with these settings:
-                    </p>
-                    <div
-                      class="mt-3 overflow-hidden rounded-[4px] border border-[#1e1e1e] bg-[#0c0c0c]"
-                    >
-                      <table class="w-full text-[0.78rem]">
-                        <tbody>
-                          <tr class="border-b border-[#1a1a1a]">
-                            <td class="px-4 py-2.5 font-semibold text-steel"
-                              >Application Name</td
-                            >
-                            <td class="px-4 py-2.5 text-chalk"
-                              >Cadiv (or anything you like)</td
-                            >
-                          </tr>
-                          <tr class="border-b border-[#1a1a1a]">
-                            <td class="px-4 py-2.5 font-semibold text-steel"
-                              >Category</td
-                            >
-                            <td class="px-4 py-2.5 text-chalk">Training</td>
-                          </tr>
-                          <tr class="border-b border-[#1a1a1a]">
-                            <td class="px-4 py-2.5 font-semibold text-steel"
-                              >Club</td
-                            >
-                            <td class="px-4 py-2.5 text-steel">(leave blank)</td
-                            >
-                          </tr>
-                          <tr class="border-b border-[#1a1a1a]">
-                            <td class="px-4 py-2.5 font-semibold text-steel"
-                              >Website</td
-                            >
-                            <td class="px-4 py-2.5 text-chalk"
-                              >Your domain or <code
-                                class="rounded bg-[#1a1a1a] px-1 text-glow"
-                                >http://localhost:4321</code
-                              ></td
-                            >
-                          </tr>
-                          <tr>
-                            <td class="px-4 py-2.5 font-semibold text-steel"
-                              >Authorization Callback Domain</td
-                            >
-                            <td class="px-4 py-2.5 text-chalk"
-                              ><code class="rounded bg-[#1a1a1a] px-1 text-glow"
-                                >localhost</code
-                              > or your domain</td
-                            >
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >c</span
-                  >
-                  <div>
-                    <p class="text-[0.85rem] text-chalk">
-                      Note your <span class="font-semibold text-ember"
-                        >Client ID</span
-                      > and <span class="font-semibold text-ember"
-                        >Client Secret</span
-                      > — you'll need them in Step 3.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 2: Whoop (Optional) -->
-        <div
-          class="cadiv-reveal rounded-[6px] border border-[#252525] bg-graphite p-6 sm:p-8"
-        >
-          <div class="flex items-start gap-4">
-            <div
-              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-glow/40 bg-glow/10 font-display text-[0.88rem] font-bold text-glow"
-            >
-              2
-            </div>
-            <div class="flex-1">
-              <div class="flex items-center gap-3">
-                <h3 class="font-display text-xl text-chalk">
-                  Create a Whoop Developer App
-                </h3>
-                <span
-                  class="rounded-[2px] border border-[#333] bg-[#181818] px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-steel"
-                  >Optional</span
-                >
-              </div>
-              <p class="mt-2 text-[0.88rem] leading-relaxed text-steel">
-                If you use a Whoop band and want recovery, strain, and workout
-                data, set up a developer app. Skip this if you only use Strava.
-              </p>
-
-              <div class="mt-5 space-y-4">
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >a</span
-                  >
-                  <p class="text-[0.85rem] text-chalk">
-                    Go to <a
-                      href="https://developer-dashboard.whoop.com"
-                      target="_blank"
-                      rel="noopener"
-                      class="text-glow underline decoration-glow/30 underline-offset-2 transition hover:decoration-glow"
-                      >developer-dashboard.whoop.com</a
-                    > and sign in.
-                  </p>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >b</span
-                  >
-                  <div>
-                    <p class="text-[0.85rem] text-chalk">
-                      Create a new application. Set the redirect URI to:
-                    </p>
-                    <div
-                      class="mt-2 rounded-[4px] border border-[#1e1e1e] bg-[#0c0c0c] p-3 font-mono text-[0.78rem]"
-                    >
-                      <span class="text-glow"
-                        >http://localhost:4000/api/auth/whoop/callback</span
-                      >
-                    </div>
-                    <p class="mt-2 text-[0.78rem] text-steel">
-                      Replace <code class="text-glow">localhost</code> with your domain
-                      if deploying remotely.
-                    </p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >c</span
-                  >
-                  <div>
-                    <p class="text-[0.85rem] text-chalk">
-                      Enable these scopes:
-                    </p>
-                    <div class="mt-2 flex flex-wrap gap-1.5">
-                      {
-                        [
-                          "offline",
-                          "read:recovery",
-                          "read:cycles",
-                          "read:workout",
-                          "read:sleep",
-                          "read:profile",
-                          "read:body_measurement",
-                        ].map((scope) => (
-                          <span class="rounded-[2px] border border-glow/30 bg-glow/8 px-2 py-0.5 font-mono text-[0.65rem] text-glow">
-                            {scope}
-                          </span>
-                        ))
-                      }
-                    </div>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >d</span
-                  >
-                  <p class="text-[0.85rem] text-chalk">
-                    Note your <span class="font-semibold text-glow"
-                      >Client ID</span
-                    > and <span class="font-semibold text-glow"
-                      >Client Secret</span
-                    >.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 3: Create config files -->
-        <div
-          class="cadiv-reveal rounded-[6px] border border-[#252525] bg-graphite p-6 sm:p-8"
-        >
-          <div class="flex items-start gap-4">
-            <div
-              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ember/40 bg-ember/10 font-display text-[0.88rem] font-bold text-ember"
-            >
-              3
-            </div>
-            <div class="flex-1">
-              <h3 class="font-display text-xl text-chalk">
-                Create your config files
-              </h3>
-              <p class="mt-2 text-[0.88rem] leading-relaxed text-steel">
-                Create a new directory and two files. No source code needed —
-                Docker pulls the pre-built images.
-              </p>
-
-              <div class="mt-5 space-y-5">
-                <!-- Create directory -->
-                <div>
-                  <p
-                    class="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-steel"
-                  >
-                    Create a directory
-                  </p>
-                  <div class="cadiv-terminal mt-2">
-                    <div
-                      class="flex items-center gap-2 border-b border-[#1a1a1a] px-4 py-2"
-                    >
-                      <div class="h-2 w-2 rounded-full bg-[#ff5f57]"></div>
-                      <div class="h-2 w-2 rounded-full bg-[#febc2e]"></div>
-                      <div class="h-2 w-2 rounded-full bg-[#28c840]"></div>
-                    </div>
-                    <div class="p-4 font-mono text-[0.78rem] leading-relaxed">
-                      <p>
-                        <span class="text-glow">$</span>
-                        <span class="text-chalk">mkdir cadiv && cd cadiv</span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- docker-compose.yml -->
-                <div>
-                  <p
-                    class="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-steel"
-                  >
-                    Create docker-compose.yml
-                  </p>
-                  <p class="mt-1.5 text-[0.82rem] text-steel">
-                    Paste this into <code
-                      class="rounded bg-[#1a1a1a] px-1 text-glow"
-                      >docker-compose.yml</code
-                    >:
-                  </p>
-                  <div class="cadiv-terminal mt-3">
-                    <div
-                      class="flex items-center gap-2 border-b border-[#1a1a1a] px-4 py-2"
-                    >
-                      <div class="h-2 w-2 rounded-full bg-[#ff5f57]"></div>
-                      <div class="h-2 w-2 rounded-full bg-[#febc2e]"></div>
-                      <div class="h-2 w-2 rounded-full bg-[#28c840]"></div>
-                      <span class="ml-2 text-[0.62rem] text-steel"
-                        >docker-compose.yml</span
-                      >
-                    </div>
-                    <div class="p-4 font-mono text-[0.68rem] leading-[1.7]">
-                      <p>
-                        <span class="text-steel">version:</span>
-                        <span class="text-chalk">"3.9"</span>
-                      </p>
-                      <p class="mt-1">
-                        <span class="text-steel">services:</span>
-                      </p>
-                      <p class="pl-4">
-                        <span class="text-glow">postgres:</span>
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">image:</span>
-                        <span class="text-chalk">postgres:16-alpine</span>
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">environment:</span>
-                      </p>
-                      <p class="pl-12">
-                        <span class="text-ember">POSTGRES_PASSWORD</span><span
-                          class="text-steel"
-                          >: $&#123;POSTGRES_PASSWORD&#125;</span
-                        >
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">volumes:</span>
-                        <span class="text-chalk"
-                          >[ cadiv-pgdata:/var/lib/postgresql/data ]</span
-                        >
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">healthcheck:</span>
-                      </p>
-                      <p class="pl-12">
-                        <span class="text-steel">test:</span>
-                        <span class="text-chalk"
-                          >[ "CMD-SHELL", "pg_isready -U cadiv" ]</span
-                        >
-                      </p>
-                      <p class="mt-1 pl-4">
-                        <span class="text-glow">cadiv:</span>
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">image:</span>
-                        <span class="text-ember"
-                          >lukevinskywynn/cadiv:latest</span
-                        >
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">depends_on:</span>
-                        <span class="text-chalk"
-                          >&#123; postgres: &#123; condition: service_healthy
-                          &#125; &#125;</span
-                        >
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">env_file:</span>
-                        <span class="text-chalk">.env</span>
-                      </p>
-                      <p class="pl-8">
-                        <span class="text-steel">ports:</span>
-                        <span class="text-chalk"
-                          >[ "4000:4000", "4321:4321" ]</span
-                        >
-                      </p>
-                      <p class="mt-1">
-                        <span class="text-steel">volumes:</span>
-                      </p>
-                      <p class="pl-4">
-                        <span class="text-chalk">cadiv-pgdata:</span>
-                      </p>
-                    </div>
-                  </div>
-                  <p class="mt-3 text-[0.78rem] text-steel">
-                    The full <code class="rounded bg-[#1a1a1a] px-1 text-glow"
-                      >docker-compose.yml</code
-                    > with all environment variables is available on <a
-                      href="https://hub.docker.com/r/lukevinskywynn/cadiv"
-                      target="_blank"
-                      rel="noopener"
-                      class="text-ember underline decoration-ember/30 underline-offset-2"
-                      >Docker Hub</a
-                    >.
-                  </p>
-                </div>
-
-                <!-- Create .env -->
-                <div>
-                  <p
-                    class="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-steel"
-                  >
-                    Create your .env file
-                  </p>
-                  <p class="mt-1.5 text-[0.82rem] text-steel">
-                    Create a <code class="rounded bg-[#1a1a1a] px-1 text-glow"
-                      >.env</code
-                    > file in the same directory with your secrets:
-                  </p>
-                  <div class="cadiv-terminal mt-3">
-                    <div
-                      class="flex items-center gap-2 border-b border-[#1a1a1a] px-4 py-2"
-                    >
-                      <div class="h-2 w-2 rounded-full bg-[#ff5f57]"></div>
-                      <div class="h-2 w-2 rounded-full bg-[#febc2e]"></div>
-                      <div class="h-2 w-2 rounded-full bg-[#28c840]"></div>
-                      <span class="ml-2 text-[0.62rem] text-steel">.env</span>
-                    </div>
-                    <div class="p-4 font-mono text-[0.72rem] leading-[1.8]">
-                      <p class="text-[#666]"># Your login credentials</p>
-                      <p>
-                        <span class="text-ember">CADIV_USERNAME</span><span
-                          class="text-steel">=</span
-                        ><span class="text-chalk">admin</span>
-                      </p>
-                      <p>
-                        <span class="text-ember">CADIV_PASSWORD</span><span
-                          class="text-steel">=</span
-                        ><span class="text-chalk">your-strong-password</span>
-                      </p>
-                      <p class="mt-2 text-[#666]"># PostgreSQL</p>
-                      <p>
-                        <span class="text-ember">POSTGRES_PASSWORD</span><span
-                          class="text-steel">=</span
-                        ><span class="text-chalk"
-                          >your-strong-database-password</span
-                        >
-                      </p>
-                      <p class="mt-2 text-[#666]">
-                        # Session secret (generate: openssl rand -hex 32)
-                      </p>
-                      <p>
-                        <span class="text-ember">SESSION_SECRET</span><span
-                          class="text-steel">=</span
-                        ><span class="text-chalk">your-64-char-hex-string</span>
-                      </p>
-                      <p class="mt-2 text-[#666]">
-                        # Strava (optional, from Step 1)
-                      </p>
-                      <p>
-                        <span class="text-glow">STRAVA_CLIENT_ID</span><span
-                          class="text-steel">=</span
-                        ><span class="text-chalk">12345</span>
-                      </p>
-                      <p>
-                        <span class="text-glow">STRAVA_CLIENT_SECRET</span><span
-                          class="text-steel">=</span
-                        ><span class="text-chalk">abc123def456...</span>
-                      </p>
-                      <p class="mt-2 text-[#666]">
-                        # Whoop (optional, from Step 2)
-                      </p>
-                      <p>
-                        <span class="text-glow">WHOOP_CLIENT_ID</span><span
-                          class="text-steel">=</span
-                        ><span class="text-chalk">your-whoop-id</span>
-                      </p>
-                      <p>
-                        <span class="text-glow">WHOOP_CLIENT_SECRET</span><span
-                          class="text-steel">=</span
-                        ><span class="text-chalk">your-whoop-secret</span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Generate session secret -->
-                <div class="rounded-[4px] border border-glow/20 bg-glow/5 p-4">
-                  <p
-                    class="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-glow"
-                  >
-                    Tip: Generate a secure session secret
-                  </p>
-                  <div
-                    class="mt-2 rounded-[3px] bg-[#0c0c0c] px-3 py-2 font-mono text-[0.78rem]"
-                  >
-                    <span class="text-glow">$</span>
-                    <span class="text-chalk">openssl rand -hex 32</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 4: Deploy -->
-        <div
-          class="cadiv-reveal rounded-[6px] border border-[#252525] bg-graphite p-6 sm:p-8"
-        >
-          <div class="flex items-start gap-4">
-            <div
-              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ember/40 bg-ember/10 font-display text-[0.88rem] font-bold text-ember"
-            >
-              4
-            </div>
-            <div class="flex-1">
-              <h3 class="font-display text-xl text-chalk">Pull & Start</h3>
-              <p class="mt-2 text-[0.88rem] leading-relaxed text-steel">
-                One command to pull the image and start everything.
-              </p>
-
-              <div class="cadiv-terminal mt-5">
-                <div
-                  class="flex items-center gap-2 border-b border-[#1a1a1a] px-4 py-2"
-                >
-                  <div class="h-2 w-2 rounded-full bg-[#ff5f57]"></div>
-                  <div class="h-2 w-2 rounded-full bg-[#febc2e]"></div>
-                  <div class="h-2 w-2 rounded-full bg-[#28c840]"></div>
-                </div>
-                <div class="p-4 font-mono text-[0.78rem] leading-relaxed">
-                  <p>
-                    <span class="text-glow">$</span>
-                    <span class="text-chalk">docker compose up -d</span>
-                  </p>
-                  <p class="mt-1 text-steel">[+] Pulling 2/2</p>
-                  <p class="mt-1 text-steel">[+] Running 2/2</p>
-                  <p class="text-steel">
-                    ✔ Container cadiv-postgres <span class="text-[#28c840]"
-                      >Started</span
-                    >
-                  </p>
-                  <p class="text-steel">
-                    ✔ Container cadiv <span class="text-[#28c840]">Started</span
-                    >
-                  </p>
-                </div>
-              </div>
-
-              <p class="mt-4 text-[0.85rem] text-steel">
-                The first run downloads the pre-built image from Docker Hub.
-                Subsequent starts are near-instant.
-              </p>
-
-              <div
-                class="mt-5 rounded-[4px] border border-[#1e1e1e] bg-[#111] p-4"
-              >
-                <p
-                  class="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-steel"
-                >
-                  What happens on startup
-                </p>
-                <div class="mt-3 space-y-2">
-                  <div class="flex items-center gap-3">
-                    <span class="text-[0.72rem] font-bold text-ember">1.</span>
-                    <span class="text-[0.82rem] text-chalk"
-                      >PostgreSQL starts and waits for healthy</span
-                    >
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <span class="text-[0.72rem] font-bold text-ember">2.</span>
-                    <span class="text-[0.82rem] text-chalk"
-                      >Server runs <code
-                        class="rounded bg-[#1a1a1a] px-1 text-glow text-[0.72rem]"
-                        >prisma migrate deploy</code
-                      > to create/update tables</span
-                    >
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <span class="text-[0.72rem] font-bold text-ember">3.</span>
-                    <span class="text-[0.82rem] text-chalk"
-                      >Your user account is provisioned from <code
-                        class="rounded bg-[#1a1a1a] px-1 text-glow text-[0.72rem]"
-                        >CADIV_USERNAME</code
-                      > / <code
-                        class="rounded bg-[#1a1a1a] px-1 text-glow text-[0.72rem]"
-                        >CADIV_PASSWORD</code
-                      ></span
-                    >
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <span class="text-[0.72rem] font-bold text-ember">4.</span>
-                    <span class="text-[0.82rem] text-chalk"
-                      >Express server starts on port 4000</span
-                    >
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <span class="text-[0.72rem] font-bold text-ember">5.</span>
-                    <span class="text-[0.82rem] text-chalk"
-                      >Astro client starts on port 4321</span
-                    >
-                  </div>
-                  <div class="flex items-center gap-3">
-                    <span class="text-[0.72rem] font-bold text-ember">6.</span>
-                    <span class="text-[0.82rem] text-chalk"
-                      >Background sync scheduler starts (Strava + Whoop every 5
-                      min)</span
-                    >
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 5: Connect & Ride -->
-        <div
-          class="cadiv-reveal rounded-[6px] border border-[#252525] bg-graphite p-6 sm:p-8"
-        >
-          <div class="flex items-start gap-4">
-            <div
-              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ember/40 bg-ember/10 font-display text-[0.88rem] font-bold text-ember"
-            >
-              5
-            </div>
-            <div class="flex-1">
-              <h3 class="font-display text-xl text-chalk">Sign In & Ride</h3>
-              <p class="mt-2 text-[0.88rem] leading-relaxed text-steel">
-                Open your browser and sign in with your credentials.
-              </p>
-
-              <div class="mt-5 space-y-4">
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >a</span
-                  >
-                  <div>
-                    <p class="text-[0.85rem] text-chalk">
-                      Open <a
-                        href="http://localhost:4321"
-                        class="text-glow underline decoration-glow/30 underline-offset-2"
-                        >http://localhost:4321</a
-                      > in your browser.
-                    </p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >b</span
-                  >
-                  <p class="text-[0.85rem] text-chalk">
-                    Sign in with the <strong class="text-ember">username</strong
-                    > and
-                    <strong class="text-ember">password</strong> you set in your
-                    <code class="rounded bg-[#1a1a1a] px-1 text-glow">.env</code
-                    > file.
-                  </p>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >c</span
-                  >
-                  <p class="text-[0.85rem] text-chalk">
-                    Go to Settings → Connected Accounts → <strong
-                      class="text-ember">Connect Strava</strong
-                    > to import your ride history.
-                  </p>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span
-                    class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1a1a1a] text-[0.55rem] font-bold text-steel"
-                    >d</span
-                  >
-                  <p class="text-[0.85rem] text-chalk">
-                    (Optional) Connect Whoop for recovery and strain data.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ ARCHITECTURE ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-steel">Architecture</p>
-        <h2
-          class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
-        >
-          What's in the box
-        </h2>
-      </div>
-
-      <div class="cadiv-reveal mt-10 grid gap-5 lg:grid-cols-2">
-        <!-- Postgres -->
-        <div class="rounded-[6px] border border-[#252525] bg-[#111] p-6">
-          <div class="flex items-center gap-3">
-            <div
-              class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-glow/30 bg-glow/8"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#6ee6ff"
-                stroke-width="2"
-                stroke-linecap="round"
-                ><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path
-                  d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path
-                  d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg
-              >
-            </div>
-            <div>
-              <h3 class="font-display text-lg text-chalk">PostgreSQL 16</h3>
-              <p class="text-[0.72rem] text-steel">cadiv-postgres</p>
-            </div>
-          </div>
-          <p class="mt-4 text-[0.82rem] leading-relaxed text-steel">
-            All your data lives here — activities, coaching plans, user
-            profiles, notifications, sync cursors. Persistent volume means your
-            data survives container restarts and upgrades.
-          </p>
-          <div
-            class="mt-4 rounded-[3px] border border-[#1e1e1e] bg-[#0c0c0c] px-3 py-2"
-          >
-            <p class="font-mono text-[0.68rem] text-steel">
-              Port: <span class="text-glow">5432</span> · Volume: <span
-                class="text-glow">cadiv-pgdata</span
-              >
-            </p>
-          </div>
-        </div>
-
-        <!-- Cadiv -->
-        <div class="rounded-[6px] border border-[#252525] bg-[#111] p-6">
-          <div class="flex items-center gap-3">
-            <div
-              class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-ember/30 bg-ember/8"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#ff4d1f"
-                stroke-width="2"
-                stroke-linecap="round"
-                ><rect x="2" y="2" width="20" height="8" rx="2" ry="2"
-                ></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"
-                ></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line
-                  x1="6"
-                  y1="18"
-                  x2="6.01"
-                  y2="18"></line></svg
-              >
-            </div>
-            <div>
-              <h3 class="font-display text-lg text-chalk">Cadiv</h3>
-              <p class="text-[0.72rem] text-steel">lukevinskywynn/cadiv</p>
-            </div>
-          </div>
-          <p class="mt-4 text-[0.82rem] leading-relaxed text-steel">
-            A single container running the full stack: Express API server with
-            Prisma ORM (port 4000) and Astro + React web client (port 4321).
-            Handles OAuth, data import, training insights, coaching engine,
-            notifications, and background sync.
-          </p>
-          <div
-            class="mt-4 rounded-[3px] border border-[#1e1e1e] bg-[#0c0c0c] px-3 py-2"
-          >
-            <p class="font-mono text-[0.68rem] text-steel">
-              Ports: <span class="text-ember">4000</span> (API) + <span
-                class="text-chalk">4321</span
-              > (Web)
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ CUSTOM DOMAIN ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-steel">Advanced</p>
-        <h2
-          class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
-        >
-          Custom domain & HTTPS
-        </h2>
-        <p class="mt-5 max-w-[540px] text-[0.95rem] leading-relaxed text-steel">
-          Deploying to a VPS with a custom domain? Here's how to update the
-          configuration.
-        </p>
-      </div>
-
-      <div class="cadiv-reveal mt-10 space-y-6">
-        <!-- Update URLs -->
-        <div class="rounded-[6px] border border-[#252525] bg-[#111] p-6">
-          <h3 class="font-display text-lg text-chalk">
-            1. Update redirect URLs
-          </h3>
-          <p class="mt-2 text-[0.85rem] text-steel">
-            Replace <code class="rounded bg-[#1a1a1a] px-1 text-glow"
-              >localhost</code
-            > with your domain in <code
-              class="rounded bg-[#1a1a1a] px-1 text-glow">.env</code
-            >:
-          </p>
-          <div class="cadiv-terminal mt-3">
-            <div
-              class="flex items-center gap-2 border-b border-[#1a1a1a] px-4 py-2"
-            >
-              <div class="h-2 w-2 rounded-full bg-[#ff5f57]"></div>
-              <div class="h-2 w-2 rounded-full bg-[#febc2e]"></div>
-              <div class="h-2 w-2 rounded-full bg-[#28c840]"></div>
-              <span class="ml-2 text-[0.62rem] text-steel">.env</span>
-            </div>
-            <div class="p-4 font-mono text-[0.72rem] leading-[1.8]">
-              <p>
-                <span class="text-ember">APP_ORIGIN</span><span
-                  class="text-steel">=</span
-                ><span class="text-chalk">https://cadiv.yourdomain.com</span>
-              </p>
-              <p>
-                <span class="text-ember">STRAVA_REDIRECT_URI</span><span
-                  class="text-steel">=</span
-                ><span class="text-chalk"
-                  >https://cadiv.yourdomain.com/api/auth/strava/callback</span
-                >
-              </p>
-              <p>
-                <span class="text-ember">STRAVA_SUCCESS_REDIRECT</span><span
-                  class="text-steel">=</span
-                ><span class="text-chalk"
-                  >https://cadiv.yourdomain.com/app/dash</span
-                >
-              </p>
-              <p>
-                <span class="text-ember">STRAVA_FAILURE_REDIRECT</span><span
-                  class="text-steel">=</span
-                ><span class="text-chalk"
-                  >https://cadiv.yourdomain.com/?auth=error</span
-                >
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Update Strava -->
-        <div class="rounded-[6px] border border-[#252525] bg-[#111] p-6">
-          <h3 class="font-display text-lg text-chalk">
-            2. Update Strava callback domain
-          </h3>
-          <p class="mt-2 text-[0.85rem] text-steel">
-            Go back to <a
-              href="https://www.strava.com/settings/api"
-              target="_blank"
-              rel="noopener"
-              class="text-ember underline decoration-ember/30 underline-offset-2"
-              >strava.com/settings/api</a
-            > and update the <strong>Authorization Callback Domain</strong> to your
-            domain (e.g., <code class="rounded bg-[#1a1a1a] px-1 text-glow"
-              >cadiv.yourdomain.com</code
-            >).
-          </p>
-        </div>
-
-        <!-- Reverse proxy -->
-        <div class="rounded-[6px] border border-[#252525] bg-[#111] p-6">
-          <h3 class="font-display text-lg text-chalk">
-            3. Add a reverse proxy
-          </h3>
-          <p class="mt-2 text-[0.85rem] text-steel">
-            Use Nginx, Caddy, or Traefik to terminate TLS and proxy to the
-            containers. Example with Caddy:
-          </p>
-          <div class="cadiv-terminal mt-3">
-            <div
-              class="flex items-center gap-2 border-b border-[#1a1a1a] px-4 py-2"
-            >
-              <div class="h-2 w-2 rounded-full bg-[#ff5f57]"></div>
-              <div class="h-2 w-2 rounded-full bg-[#febc2e]"></div>
-              <div class="h-2 w-2 rounded-full bg-[#28c840]"></div>
-              <span class="ml-2 text-[0.62rem] text-steel">Caddyfile</span>
-            </div>
-            <div class="p-4 font-mono text-[0.72rem] leading-[1.8]">
-              <p>
-                <span class="text-glow">cadiv.yourdomain.com</span>
-                <span class="text-steel">&#123;</span>
-              </p>
-              <p class="pl-4">
-                <span class="text-ember">handle</span>
-                <span class="text-chalk">/api/*</span>
-                <span class="text-steel">&#123;</span>
-              </p>
-              <p class="pl-8">
-                <span class="text-steel">reverse_proxy</span>
-                <span class="text-chalk">localhost:4000</span>
-              </p>
-              <p class="pl-4"><span class="text-steel">&#125;</span></p>
-              <p class="pl-4">
-                <span class="text-ember">handle</span>
-                <span class="text-steel">&#123;</span>
-              </p>
-              <p class="pl-8">
-                <span class="text-steel">reverse_proxy</span>
-                <span class="text-chalk">localhost:4321</span>
-              </p>
-              <p class="pl-4"><span class="text-steel">&#125;</span></p>
-              <p><span class="text-steel">&#125;</span></p>
-            </div>
-          </div>
-          <p class="mt-3 text-[0.78rem] text-steel">
-            Caddy automatically provisions Let's Encrypt certificates. Zero
-            HTTPS configuration needed.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ COMMON COMMANDS ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-steel">Operations</p>
-        <h2
-          class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
-        >
-          Common commands
-        </h2>
-      </div>
-
-      <div class="cadiv-reveal mt-10 grid gap-4 sm:grid-cols-2">
-        {
-          [
-            {
-              cmd: "docker compose up -d",
-              desc: "Start all containers in background",
-            },
-            { cmd: "docker compose down", desc: "Stop all containers" },
-            {
-              cmd: "docker compose logs -f cadiv",
-              desc: "Follow Cadiv logs",
-            },
-            {
-              cmd: "docker compose pull && docker compose up -d",
-              desc: "Update to latest version",
-            },
-            {
-              cmd: "docker compose exec postgres pg_dump -U cadiv cadiv > backup.sql",
-              desc: "Backup database",
-            },
-            {
-              cmd: "docker compose exec -T postgres psql -U cadiv cadiv < backup.sql",
-              desc: "Restore database",
-            },
-            {
-              cmd: "docker compose restart cadiv",
-              desc: "Restart Cadiv",
-            },
-          ].map((item) => (
-            <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-4">
-              <p class="font-mono text-[0.75rem] text-glow">{item.cmd}</p>
-              <p class="mt-1.5 text-[0.78rem] text-steel">{item.desc}</p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ ENV REFERENCE ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-steel">Reference</p>
-        <h2
-          class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
-        >
-          Environment variables
-        </h2>
-      </div>
-
-      <div
-        class="cadiv-reveal mt-10 overflow-hidden rounded-[6px] border border-[#252525]"
-      >
-        <table class="w-full text-[0.78rem]">
-          <thead>
-            <tr class="border-b border-[#252525] bg-[#111]">
-              <th
-                class="px-4 py-3 text-left font-display font-bold uppercase tracking-wider text-steel"
-                >Variable</th
-              >
-              <th
-                class="px-4 py-3 text-left font-display font-bold uppercase tracking-wider text-steel"
-                >Required</th
-              >
-              <th
-                class="px-4 py-3 text-left font-display font-bold uppercase tracking-wider text-steel"
-                >Description</th
-              >
-            </tr>
-          </thead>
-          <tbody class="bg-graphite">
-            {
-              [
-                {
-                  name: "DATABASE_URL",
-                  req: false,
-                  desc: "Full PostgreSQL connection string. If set, uses this instead of the bundled Postgres container",
-                },
-                {
-                  name: "POSTGRES_PASSWORD",
-                  req: true,
-                  desc: "Password for the bundled PostgreSQL container. Not needed if using DATABASE_URL",
-                },
-                {
-                  name: "SESSION_SECRET",
-                  req: true,
-                  desc: "Secret for signing session cookies. Use openssl rand -hex 32",
-                },
-                {
-                  name: "STRAVA_CLIENT_ID",
-                  req: true,
-                  desc: "Your Strava API application Client ID",
-                },
-                {
-                  name: "STRAVA_CLIENT_SECRET",
-                  req: true,
-                  desc: "Your Strava API application Client Secret",
-                },
-                {
-                  name: "STRAVA_REDIRECT_URI",
-                  req: false,
-                  desc: "OAuth callback URL. Default: http://localhost:4000/api/auth/strava/callback",
-                },
-                {
-                  name: "STRAVA_SUCCESS_REDIRECT",
-                  req: false,
-                  desc: "URL after successful auth. Default: http://localhost:4321/app/dash",
-                },
-                {
-                  name: "STRAVA_FAILURE_REDIRECT",
-                  req: false,
-                  desc: "URL after failed auth. Default: http://localhost:4321/?auth=error",
-                },
-                {
-                  name: "WHOOP_CLIENT_ID",
-                  req: false,
-                  desc: "Whoop developer app Client ID (optional)",
-                },
-                {
-                  name: "WHOOP_CLIENT_SECRET",
-                  req: false,
-                  desc: "Whoop developer app Client Secret (optional)",
-                },
-                {
-                  name: "WHOOP_REDIRECT_URI",
-                  req: false,
-                  desc: "Whoop OAuth callback URL (optional)",
-                },
-                {
-                  name: "APP_ORIGIN",
-                  req: false,
-                  desc: "Frontend URL. Default: http://localhost:4321",
-                },
-                {
-                  name: "CLIENT_PORT",
-                  req: false,
-                  desc: "Host port for web UI. Default: 4321",
-                },
-                {
-                  name: "SERVER_PORT",
-                  req: false,
-                  desc: "Host port for API. Default: 4000",
-                },
-                {
-                  name: "POSTGRES_PORT",
-                  req: false,
-                  desc: "Host port for PostgreSQL. Default: 5432",
-                },
-              ].map((v) => (
-                <tr class="border-b border-[#1e1e1e]">
-                  <td class="px-4 py-2.5 font-mono text-glow">{v.name}</td>
-                  <td class="px-4 py-2.5">
-                    {v.req ? (
-                      <span class="text-ember font-bold">Yes</span>
-                    ) : (
-                      <span class="text-steel">No</span>
-                    )}
-                  </td>
-                  <td class="px-4 py-2.5 text-chalk">{v.desc}</td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ MOBILE APP ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-steel">Mobile</p>
-        <h2
-          class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
-        >
-          Connecting the mobile app
-        </h2>
-        <p class="mt-5 max-w-[540px] text-[0.95rem] leading-relaxed text-steel">
-          The Cadiv mobile app (React Native / Expo) can point to your
-          self-hosted server for a fully private mobile experience.
-        </p>
-      </div>
-
-      <div class="cadiv-reveal mt-10 space-y-5">
-        <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-5">
-          <p class="font-display text-[0.88rem] font-bold text-chalk">
-            1. Download the Cadiv app
-          </p>
-          <p class="mt-2 text-[0.82rem] text-steel">
-            Install the Cadiv mobile app from the App Store or Google Play. The
-            same app works with any Cadiv server — no custom builds required.
-          </p>
-        </div>
-        <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-5">
-          <p class="font-display text-[0.88rem] font-bold text-chalk">
-            2. Connect to your server
-          </p>
-          <p class="mt-2 text-[0.82rem] text-steel">
-            When you open the app for the first time, you'll see the <strong
-              class="text-chalk">Connect to Server</strong
-            > screen. Enter your server URL (e.g., <code
-              class="rounded bg-[#1a1a1a] px-1 text-glow text-[0.75rem]"
-              >https://cadiv.yourdomain.com</code
-            > or <code
-              class="rounded bg-[#1a1a1a] px-1 text-glow text-[0.75rem]"
-              >http://192.168.1.50:4000</code
-            >).
-          </p>
-          <p class="mt-2 text-[0.82rem] text-steel">
-            The app verifies the connection by fetching <code
-              class="rounded bg-[#1a1a1a] px-1 text-glow text-[0.75rem]"
-              >/api/config</code
-            > from your server. Once verified, it stores the URL securely and proceeds
-            to login — using your server's own Strava app credentials.
-          </p>
-          <div class="mt-4 rounded-[3px] border border-glow/20 bg-glow/5 p-3">
-            <p
-              class="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-glow"
-            >
-              Zero configuration
-            </p>
-            <p class="mt-1.5 text-[0.78rem] text-steel">
-              The server URL is configured in-app — not hardcoded. You can
-              change it anytime from Settings → Server.
-            </p>
-          </div>
-        </div>
-        <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-5">
-          <p class="font-display text-[0.88rem] font-bold text-chalk">
-            3. Authenticate via Strava
-          </p>
-          <p class="mt-2 text-[0.82rem] text-steel">
-            Tap <strong class="text-ember">Connect with Strava</strong>. The app
-            opens the Strava OAuth flow against your server. Your server
-            exchanges the auth code, creates a JWT, and redirects back to the
-            app. All authentication is handled by your self-hosted server —
-            nothing touches any external service beyond Strava's OAuth.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ BOTTOM CTA ═══════ -->
-  <section class="py-20 sm:py-28">
-    <div class="mx-auto max-w-[1260px] px-6 text-center sm:px-10">
-      <div class="cadiv-reveal">
-        <h2
-          class="font-display text-3xl leading-tight text-chalk sm:text-4xl lg:text-5xl"
-        >
-          Your data.<br />
-          <span class="text-ember">Your server.</span><br />
-          Your edge.
-        </h2>
-        <p
-          class="mx-auto mt-6 max-w-[500px] text-[0.95rem] leading-relaxed text-steel"
-        >
-          No subscriptions. No data harvesting. Just you, your bike, and your
-          own server.
-        </p>
-        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <a
-            href="https://hub.docker.com/r/lukevinskywynn/cadiv"
-            target="_blank"
-            rel="noopener"
-            class="group flex items-center gap-3 rounded-[4px] border border-ember/50 bg-ember/10 px-8 py-4 text-[0.88rem] font-bold uppercase tracking-[0.12em] text-ember transition hover:bg-ember/20 hover:border-ember/80"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              ><rect x="2" y="2" width="20" height="8" rx="2" ry="2"
-              ></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"
-              ></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line
-                x1="6"
-                y1="18"
-                x2="6.01"
-                y2="18"></line></svg
-            >
-            <span>View on Docker Hub</span>
-          </a>
-          <a
-            href="/features"
-            class="group flex items-center gap-3 rounded-[4px] border border-[#2a2a2a] bg-[#111] px-8 py-4 text-[0.88rem] font-bold uppercase tracking-[0.12em] text-steel transition hover:text-chalk hover:border-[#3a3a3a]"
-          >
-            <span>See all features</span>
-            <span class="text-xl transition group-hover:translate-x-1">→</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <Finish docker />
 </MarketingLayout>

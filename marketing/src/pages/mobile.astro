@@ -1,817 +1,130 @@
 ---
+import { Image } from "astro:assets";
 import MarketingLayout from "../layouts/MarketingLayout.astro";
+import Arrow from "../components/Arrow.astro";
+import Turns from "../components/Turns.astro";
+import Finish from "../components/Finish.astro";
+import pocket from "../../assets/pocket.png";
+import { rides, trace } from "../data/rides";
+import "../styles/chapters.css";
+import "../styles/mobile.css";
+
+const screens = [
+  {name:"Feed", label:"Your last ride", text:"Strava rides and WHOOP workouts share one feed. Open an activity to follow the route, check your splits and see the effort in context."},
+  {name:"Ride", label:"Over the pass", text:"Compare your power and heart rate with past rides. See what the second climb took out of you and how it changed your training load."},
+  {name:"Training", label:"How the week adds up", text:"Follow fitness, fatigue and form alongside your mileage, estimated threshold power and consistency."},
+  {name:"Coach", label:"A plan for tomorrow", text:"See your weekly plan, a morning briefing and feedback after each ride. Your goals and the time you have available shape the next session."},
+];
+const dolomites = rides[0];
+const heights = trace(dolomites);
+const line = heights.map(({y},i)=>(i?"L":"M")+i+" "+y).join("");
+const symbols = [
+  "M4 8l8-5 8 5v12h-6v-7h-4v7H4Z",
+  "M2 18l6-11 4 7 4-10 6 14H2Z",
+  "M4 19v-5m5 5V8m5 11V4m5 15v-9",
+  "M3 4h18v13H9l-6 4ZM8 9h8m-8 4h5"
+];
 ---
-
-<MarketingLayout
-  title="Mobile App | Cadiv"
-  description="The Cadiv mobile app — your cycling intelligence on iOS and Android. Track rides, monitor fitness, get coached, fuel smarter, and own every byte of your data."
->
-  <!-- ═══════ HERO ═══════ -->
-  <section class="py-20 sm:py-28">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-fade-up flex items-center gap-2">
-        <span class="inline-block h-2 w-2 rounded-full bg-ember cadiv-pulse"
-        ></span>
-        <span
-          class="text-[0.72rem] font-bold uppercase tracking-[0.2em] text-steel"
-          >Mobile</span
-        >
+<MarketingLayout section="Mobile" title="Mobile app preview | Cadiv"
+   description="Try a sample of Cadiv for iOS and Android. Follow your rides and coaching from the phone you take on the road.">
+  <section class="pocket" aria-labelledby="pocket-title">
+    <div class="jersey">
+      <div>
+        <Image src={pocket} alt="A phone tucked into the rear pocket of an orange cycling jersey." widths={[1024, 1300, 1672]} sizes="(max-aspect-ratio:1) 148svh, 100vw" format="webp" quality={89} loading="eager" fetchpriority="high"/>
+        <svg viewBox="0 0 220 120" fill="none" aria-hidden="true">
+          {[16,34,52].map((r,i) =>
+             <path style={`--pulse:${i}`} d={`M${110-r*1.4} ${105-r} q${r*1.4} ${-r*1.48} ${r*2.8} 0`} stroke="currentColor" stroke-width="5" stroke-linecap="round" />)}
+        </svg>
       </div>
-      <h1
-        class="cadiv-fade-up-d2 mt-6 max-w-[740px] font-display text-[2.5rem] leading-[1.08] text-chalk sm:text-[3.25rem] lg:text-[4rem]"
-      >
-        Train smarter.<br />
-        <span class="text-ember">From anywhere.</span>
-      </h1>
-      <p
-        class="cadiv-fade-up-d3 mt-6 max-w-[560px] text-[1.05rem] leading-[1.7] text-steel"
-      >
-        Everything you need to ride faster, recover smarter, and stay consistent
-        — right on your phone. Review rides, track your fitness, and get
-        coaching feedback. All your data, always under your control.
-      </p>
-
-      <!-- Quick stats -->
-      <div class="cadiv-fade-up-d4 mt-10 grid max-w-[700px] grid-cols-3 gap-4">
-        <div class="border-l border-chalk/10 pl-4">
-          <p
-            class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-steel"
-          >
-            Platform
-          </p>
-          <p class="mt-1.5 font-display text-xl text-ember">iOS + Android</p>
+    </div>
+    <h1 id="pocket-title">In your <em>pocket.</em></h1>
+    <div class="pocket-copy">
+      <p class="stamp">Mobile preview &nbsp; / &nbsp; iOS + Android</p>
+      <p class="lede">Take your training log and your coach with you. Your rides stay on your Cadiv server.</p>
+      <a class="jump" href="#preview">Try the preview <Arrow direction="down" /></a>
+    </div>
+    <svg class="seam" viewBox="0 0 1000 128" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-5 1Q219 166 583 61T1120 66V135H-5Z" fill="var(--paper)" />
+      <path d="M-5 19Q219 181 583 75T1120 80" fill="none" stroke="var(--charcoal)" vector-effect="non-scaling-stroke" stroke-dasharray="5 6"/>
+    </svg>
+  </section>
+  <section id="preview" class="preview ink-on-paper" data-samples={screens.length} aria-label="Interactive mobile preview">
+    <h2 class="stamp">Inside the app &nbsp; / &nbsp; Sample screens</h2>
+    <div class="handset">
+      <div class="letterpress" aria-hidden="true">
+        {screens.map(({name},i)=><span data-sample={i} hidden={i!==0}>{name}</span>)}
+      </div>
+      <div class="phone">
+        <div class="phone-bar" aria-hidden="true">07:32 <i></i><span>5G &nbsp;▰</span></div>
+        <div class="glass" data-swipe aria-live="polite">
+          <article data-sample="0">
+            <h3>Feed</h3>
+            <p class="phone-label">Today &nbsp; / &nbsp; Strava</p>
+            <h4>Two passes</h4>
+            <svg class="sample-map" viewBox="0 0 265 135" fill="none" aria-label="Sample route" role="img">
+              <g stroke="#353a37" stroke-width="1">
+                {Array.from({length:14},(_,i)=><path d={`M0 ${i*14}C80 ${i*9-72} 110 ${i*10+81} 190 ${i*11+11}S236 ${i*10-75} 284 ${i*10+26}`}/>)}
+              </g>
+              <path stroke="var(--signal)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M32 98L66 62 73 61 75 49 98 35 98 27 132 13 165 31 166 43 187 38 207 50 200 62 219 65 225 85 184 98 171 85 155 91 142 74 116 68 92 81 84 78 66 96 42 105Z"/>
+              <circle cx="32" cy="98" r="5" fill="white"/>
+            </svg>
+            <p class="phone-stat">68.7 km</p>
+            <p>1,882 m up &nbsp; / &nbsp; 3:36:10</p>
+            <button class="open-ride" data-pick="1" hidden data-choices>View ride <Arrow /></button>
+          </article>
+          <article data-sample="1" hidden>
+            <h3>Two passes</h3>
+            <p class="phone-label">Dolomites &nbsp; / &nbsp; Climbing</p>
+            <svg class="sample-profile" viewBox={`0 0 ${heights.length-1} 100`} preserveAspectRatio="none" aria-hidden="true">
+              <path d={line+"V100H0Z"} fill="#ff592a30"/>
+              <path d={line} vector-effect="non-scaling-stroke" stroke="var(--signal)" stroke-width="1.5" fill="none" />
+            </svg>
+            <h4>Second pass</h4>
+            <p>{dolomites.stops[2].note}</p>
+          </article>
+          <article data-sample="2" hidden>
+            <h3>Training</h3>
+            <p class="phone-label">Form today</p>
+            <p class="phone-stat">−12</p>
+            <svg class="sample-profile" viewBox="0 0 240 100" fill="none" stroke-width="2" aria-hidden="true">
+              <path stroke="var(--signal)" d="M0 89 13 79 24 74 38 65 54 73 70 54 84 47 103 57 117 60 140 37 159 47 177 37 193 44 206 36 222 45 239 8"/>
+              <path stroke="white" d="M0 72 13 70 24 68 38 65 54 69 70 63 84 60 103 62 117 61 140 55 159 58 177 51 193 53 206 50 222 54 239 45"/>
+            </svg>
+            <p>Fitness 52 &nbsp; / &nbsp; <strong>Fatigue 64</strong></p>
+            <p class="phone-label">Estimated FTP</p><h4>248 W</h4>
+          </article>
+          <article data-sample="3" hidden>
+            <h3>Coach</h3>
+            <p class="phone-label">Week 3 &nbsp; / &nbsp; Monday</p>
+            <p class="phone-stat">Rest day</p>
+            <p>{dolomites.review}</p>
+            <p class="phone-label">Next session</p>
+            <h4>Easy spin</h4>
+            <p>45 min &nbsp; / &nbsp; Recovery</p>
+          </article>
         </div>
-        <div class="border-l border-chalk/10 pl-4">
-          <p
-            class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-steel"
-          >
-            Your data
-          </p>
-          <p class="mt-1.5 font-display text-xl text-chalk">Self-hosted</p>
-        </div>
-        <div class="border-l border-chalk/10 pl-4">
-          <p
-            class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-steel"
-          >
-            Connected
-          </p>
-          <p class="mt-1.5 font-display text-xl text-chalk">Strava + Whoop</p>
+        <div class="phone-tabs" role="group" aria-label="Preview screens" data-choices hidden>
+          {screens.map(({name},i) => <button data-pick={i} aria-pressed={i===0?"true":"false"}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={symbols[i]}/></svg>{name}
+          </button>)}
         </div>
       </div>
     </div>
+    <Turns count={screens.length} item="sample screen" />
+    <div class="screen-notes" aria-live="polite">
+      {screens.map(({label,text},i)=><div data-sample={i} hidden={i!==0}>
+        <h3>{label}</h3><p class="prose">{text}</p>
+      </div>)}
+    </div>
+    <noscript><p class="prose">The mobile preview also includes ride details, training trends, weekly plans and feedback from your coach.</p></noscript>
   </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ FEATURES ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-steel">What's inside</p>
-        <h2
-          class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
-        >
-          Built for how you actually ride.
-        </h2>
-        <p class="mt-5 max-w-[540px] text-[0.95rem] leading-relaxed text-steel">
-          Not another generic fitness app. Cadiv is purpose-built for cyclists —
-          every screen, every metric, every insight is designed around your life
-          on the bike.
-        </p>
-      </div>
-
-      <div class="cadiv-reveal mt-14 space-y-20">
-        <!-- Feed -->
-        <div class="grid items-center gap-10 lg:grid-cols-2">
-          <div>
-            <div class="flex items-center gap-3">
-              <div
-                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-chalk/20 bg-chalk/5"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#f3f3f3"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  ><rect x="3" y="3" width="7" height="7"></rect><rect
-                    x="14"
-                    y="3"
-                    width="7"
-                    height="7"></rect><rect x="14" y="14" width="7" height="7"
-                  ></rect><rect x="3" y="14" width="7" height="7"></rect></svg
-                >
-              </div>
-              <h3 class="font-display text-2xl text-chalk">
-                Your rides, at a glance
-              </h3>
-            </div>
-            <p class="mt-4 text-[0.92rem] leading-relaxed text-steel">
-              Every ride shows up with your key numbers and intelligent analysis
-              — so you can see what happened and what it means without digging
-              through menus. Tap any ride to go deeper.
-            </p>
-            <div class="mt-6 space-y-3">
-              {
-                [
-                  "Clean card layout with all the data you need",
-                  "Distance, time, elevation, and speed on every card",
-                  "AI-powered analysis that tells you what actually mattered",
-                  "Strava and Whoop rides, all in one chronological feed",
-                  "New rides sync automatically — just open the app",
-                ].map((f) => (
-                  <div class="flex items-start gap-3">
-                    <span class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-ember/30 bg-ember/10 text-[0.5rem] text-ember">
-                      ✓
-                    </span>
-                    <span class="text-[0.82rem] text-chalk">{f}</span>
-                  </div>
-                ))
-              }
-            </div>
-          </div>
-          <!-- Phone mockup -->
-          <div class="flex justify-center">
-            <div class="relative w-[260px]">
-              <div
-                class="rounded-[28px] border-2 border-[#2a2a2a] bg-[#0c0c0c] p-3 shadow-card"
-              >
-                <div class="rounded-[20px] bg-[#090909] p-4">
-                  <p
-                    class="font-display text-[0.65rem] font-bold uppercase tracking-wider text-steel"
-                  >
-                    Feed
-                  </p>
-                  <div class="mt-3 space-y-2.5">
-                    {
-                      [
-                        {
-                          name: "Morning Century",
-                          dist: "102.4 mi",
-                          time: "5:12:30",
-                          color: "ember",
-                        },
-                        {
-                          name: "Recovery Spin",
-                          dist: "18.2 mi",
-                          time: "0:52:15",
-                          color: "glow",
-                        },
-                        {
-                          name: "Tempo Intervals",
-                          dist: "34.8 mi",
-                          time: "1:28:40",
-                          color: "cyan",
-                        },
-                      ].map((ride) => (
-                        <div class="rounded-[6px] border border-[#1e1e1e] bg-[#111] p-2.5">
-                          <div class="flex items-center justify-between">
-                            <p class="font-display text-[0.6rem] font-bold text-chalk">
-                              {ride.name}
-                            </p>
-                            <span
-                              class={`h-1.5 w-1.5 rounded-full bg-${ride.color}`}
-                            />
-                          </div>
-                          <div class="mt-1.5 h-[28px] rounded-[3px] bg-[#181818]">
-                            <svg
-                              viewBox="0 0 200 28"
-                              class="h-full w-full opacity-40"
-                            >
-                              <polyline
-                                points="10,20 30,8 60,15 90,5 120,12 150,8 190,18"
-                                fill="none"
-                                stroke="#6ee6ff"
-                                stroke-width="1.5"
-                              />
-                            </svg>
-                          </div>
-                          <div class="mt-1.5 flex justify-between">
-                            <span class="text-[0.5rem] text-steel">
-                              {ride.dist}
-                            </span>
-                            <span class="text-[0.5rem] text-steel">
-                              {ride.time}
-                            </span>
-                          </div>
-                        </div>
-                      ))
-                    }
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Training -->
-        <div class="grid items-center gap-10 lg:grid-cols-2">
-          <div class="order-2 lg:order-1 flex justify-center">
-            <div class="relative w-[260px]">
-              <div
-                class="rounded-[28px] border-2 border-[#2a2a2a] bg-[#0c0c0c] p-3 shadow-card"
-              >
-                <div class="rounded-[20px] bg-[#090909] p-4">
-                  <p
-                    class="font-display text-[0.65rem] font-bold uppercase tracking-wider text-steel"
-                  >
-                    Training
-                  </p>
-                  <!-- PMC mockup -->
-                  <div class="mt-3 grid grid-cols-3 gap-2">
-                    <div
-                      class="rounded-[4px] border border-cyan/20 bg-cyan/5 p-2 text-center"
-                    >
-                      <p class="font-display text-[0.85rem] text-cyan">52</p>
-                      <p
-                        class="text-[0.42rem] uppercase tracking-wider text-steel"
-                      >
-                        Fitness
-                      </p>
-                    </div>
-                    <div
-                      class="rounded-[4px] border border-ember/20 bg-ember/5 p-2 text-center"
-                    >
-                      <p class="font-display text-[0.85rem] text-ember">38</p>
-                      <p
-                        class="text-[0.42rem] uppercase tracking-wider text-steel"
-                      >
-                        Fatigue
-                      </p>
-                    </div>
-                    <div
-                      class="rounded-[4px] border border-[#4ade80]/20 bg-[#4ade80]/5 p-2 text-center"
-                    >
-                      <p class="font-display text-[0.85rem] text-[#4ade80]">
-                        +14
-                      </p>
-                      <p
-                        class="text-[0.42rem] uppercase tracking-wider text-steel"
-                      >
-                        Form
-                      </p>
-                    </div>
-                  </div>
-                  <!-- Status hero -->
-                  <div
-                    class="mt-3 flex items-center gap-2 rounded-[4px] border border-[#4ade80]/20 bg-[#4ade80]/5 p-2"
-                  >
-                    <span class="h-2 w-2 rounded-full bg-[#4ade80]"></span>
-                    <span
-                      class="font-display text-[0.55rem] font-bold uppercase tracking-wider text-[#4ade80]"
-                      >Fresh — Ready to push</span
-                    >
-                  </div>
-                  <!-- FTP + Consistency -->
-                  <div class="mt-2 grid grid-cols-2 gap-2">
-                    <div
-                      class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-2"
-                    >
-                      <p
-                        class="text-[0.42rem] uppercase tracking-wider text-steel"
-                      >
-                        Est. FTP
-                      </p>
-                      <p class="font-display text-[0.7rem] text-chalk">
-                        248<span class="text-[0.45rem] text-steel">w</span>
-                      </p>
-                    </div>
-                    <div
-                      class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-2"
-                    >
-                      <p
-                        class="text-[0.42rem] uppercase tracking-wider text-steel"
-                      >
-                        Consistency
-                      </p>
-                      <p class="font-display text-[0.7rem] text-chalk">
-                        87<span class="text-[0.45rem] text-steel">%</span>
-                      </p>
-                    </div>
-                  </div>
-                  <!-- Key metrics -->
-                  <div
-                    class="mt-2 rounded-[4px] border border-[#1e1e1e] bg-[#111] p-2"
-                  >
-                    <p
-                      class="text-[0.42rem] uppercase tracking-wider text-steel"
-                    >
-                      This Week
-                    </p>
-                    <div class="mt-1 flex justify-between text-[0.5rem]">
-                      <span class="text-chalk">4 rides</span>
-                      <span class="text-chalk">186 mi</span>
-                      <span class="text-chalk">8:42</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="order-1 lg:order-2">
-            <div class="flex items-center gap-3">
-              <div
-                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-cyan/30 bg-cyan/8"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#6ee6ff"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  ><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"
-                  ></polyline></svg
-                >
-              </div>
-              <h3 class="font-display text-2xl text-chalk">
-                Know when to push, when to rest
-              </h3>
-            </div>
-            <p class="mt-4 text-[0.92rem] leading-relaxed text-steel">
-              The same fitness and fatigue tracking used by WorldTour teams —
-              computed automatically from your rides. Cadiv tells you if you're
-              fresh and ready to go hard, or if you need another recovery day.
-              No guessing.
-            </p>
-            <div class="mt-6 space-y-3">
-              {
-                [
-                  "Fitness, fatigue, and form scores updated after every ride",
-                  "Estimated FTP calculated from your best efforts",
-                  "Clear training status: fresh, fatigued, or overreaching",
-                  "Weekly volume — rides, miles, and hours at a glance",
-                  "Consistency score so you know if you're staying on track",
-                ].map((f) => (
-                  <div class="flex items-start gap-3">
-                    <span class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-cyan/30 bg-cyan/10 text-[0.5rem] text-cyan">
-                      ✓
-                    </span>
-                    <span class="text-[0.82rem] text-chalk">{f}</span>
-                  </div>
-                ))
-              }
-            </div>
-          </div>
-        </div>
-
-        <!-- Coaching -->
-        <div class="grid items-center gap-10 lg:grid-cols-2">
-          <div>
-            <div class="flex items-center gap-3">
-              <div
-                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-ember/30 bg-ember/8"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#ff4d1f"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  ><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"
-                  ></polygon></svg
-                >
-              </div>
-              <h3 class="font-display text-2xl text-chalk">
-                A coach that knows your riding
-              </h3>
-            </div>
-            <p class="mt-4 text-[0.92rem] leading-relaxed text-steel">
-              Cadiv builds training plans around your schedule and goals —
-              whether you're chasing an FTP number, prepping for a century, or
-              just trying to ride more consistently. You'll get daily briefings,
-              post-ride feedback, and a coach personality that matches how you
-              like to be pushed.
-            </p>
-            <div class="mt-6 space-y-3">
-              {
-                [
-                  "Pick your coach style — from laid-back guide to drill sergeant",
-                  "Structured weekly plans that adapt to your availability",
-                  "Post-ride feedback that actually references your numbers",
-                  "Daily briefings so you know what today's ride should look like",
-                  "Ride streak tracking to keep your momentum going",
-                  "Milestone celebrations when you hit new personal bests",
-                ].map((f) => (
-                  <div class="flex items-start gap-3">
-                    <span class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-ember/30 bg-ember/10 text-[0.5rem] text-ember">
-                      ✓
-                    </span>
-                    <span class="text-[0.82rem] text-chalk">{f}</span>
-                  </div>
-                ))
-              }
-            </div>
-          </div>
-          <!-- Phone mockup -->
-          <div class="flex justify-center">
-            <div class="relative w-[260px]">
-              <div
-                class="rounded-[28px] border-2 border-[#2a2a2a] bg-[#0c0c0c] p-3 shadow-card"
-              >
-                <div class="rounded-[20px] bg-[#090909] p-4">
-                  <p
-                    class="font-display text-[0.65rem] font-bold uppercase tracking-wider text-steel"
-                  >
-                    Coach
-                  </p>
-                  <!-- Streak -->
-                  <div
-                    class="mt-3 flex items-center gap-3 rounded-[4px] border border-ember/20 bg-ember/5 p-2"
-                  >
-                    <span class="font-display text-[1rem] text-ember">🔥</span>
-                    <div>
-                      <p
-                        class="font-display text-[0.6rem] font-bold text-chalk"
-                      >
-                        12 Day Streak
-                      </p>
-                      <p class="text-[0.42rem] text-steel">Best: 18 days</p>
-                    </div>
-                  </div>
-                  <!-- Plan card -->
-                  <div
-                    class="mt-2 rounded-[4px] border border-[#1e1e1e] bg-[#111] p-2.5"
-                  >
-                    <div class="flex items-center justify-between">
-                      <p
-                        class="font-display text-[0.55rem] font-bold text-chalk"
-                      >
-                        Week 3 — Build Phase
-                      </p>
-                      <div class="h-5 w-5 rounded-full border border-ember/30">
-                        <svg viewBox="0 0 20 20" class="h-full w-full">
-                          <circle
-                            cx="10"
-                            cy="10"
-                            r="8"
-                            fill="none"
-                            stroke="#1e1e1e"
-                            stroke-width="2"></circle>
-                          <circle
-                            cx="10"
-                            cy="10"
-                            r="8"
-                            fill="none"
-                            stroke="#ff4d1f"
-                            stroke-width="2"
-                            stroke-dasharray="50.2"
-                            stroke-dashoffset="12.5"
-                            transform="rotate(-90 10 10)"></circle>
-                        </svg>
-                      </div>
-                    </div>
-                    <div class="mt-2 space-y-1.5">
-                      {
-                        [
-                          { day: "Mon", type: "Endurance", icon: "∞" },
-                          { day: "Tue", type: "Rest Day", icon: "☾" },
-                          { day: "Wed", type: "Tempo", icon: "⊕" },
-                        ].map((w) => (
-                          <div class="flex items-center gap-2 text-[0.5rem]">
-                            <span class="w-6 font-bold text-steel">
-                              {w.day}
-                            </span>
-                            <span class="text-chalk">{w.icon}</span>
-                            <span class="text-chalk">{w.type}</span>
-                          </div>
-                        ))
-                      }
-                    </div>
-                  </div>
-                  <!-- Message -->
-                  <div
-                    class="mt-2 rounded-[4px] border-l-2 border-ember bg-[#111] p-2.5"
-                  >
-                    <p
-                      class="text-[0.42rem] font-bold uppercase tracking-wider text-ember"
-                    >
-                      Post-Ride Feedback
-                    </p>
-                    <p class="mt-1 text-[0.5rem] leading-relaxed text-chalk">
-                      Solid tempo effort today. You held 215w for the full 40
-                      minutes — that's a new best.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Ride Detail -->
-        <div class="grid items-center gap-10 lg:grid-cols-2">
-          <div>
-            <div class="flex items-center gap-3">
-              <div
-                class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#a78bfa]/30 bg-[#a78bfa]/8"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#a78bfa"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  ><circle cx="12" cy="12" r="10"></circle><polyline
-                    points="12,6 12,12 16,14"></polyline></svg
-                >
-              </div>
-              <h3 class="font-display text-2xl text-chalk">
-                Dig into any ride
-              </h3>
-            </div>
-            <p class="mt-4 text-[0.92rem] leading-relaxed text-steel">
-              Tap a ride to see everything — a performance score, how your power
-              and heart rate broke down across intensity zones, how this ride
-              compares to your averages, and what it did to your overall
-              fitness. It's the post-ride debrief you actually want.
-            </p>
-            <div class="mt-6 space-y-3">
-              {
-                [
-                  "Full map so you can see exactly where you went",
-                  "Performance score that rates how good the ride was",
-                  "Intensity breakdown across your training zones",
-                  "Side-by-side comparison with your personal averages",
-                  "See how the ride moved your fitness and fatigue numbers",
-                  "AI insights that highlight what stood out about the effort",
-                  "Full power, heart rate, speed, and elevation data",
-                ].map((f) => (
-                  <div class="flex items-start gap-3">
-                    <span class="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[#a78bfa]/30 bg-[#a78bfa]/10 text-[0.5rem] text-[#a78bfa]">
-                      ✓
-                    </span>
-                    <span class="text-[0.82rem] text-chalk">{f}</span>
-                  </div>
-                ))
-              }
-            </div>
-          </div>
-          <!-- Phone mockup -->
-          <div class="flex justify-center">
-            <div class="relative w-[260px]">
-              <div
-                class="rounded-[28px] border-2 border-[#2a2a2a] bg-[#0c0c0c] p-3 shadow-card"
-              >
-                <div class="rounded-[20px] bg-[#090909] p-4">
-                  <p
-                    class="font-display text-[0.65rem] font-bold uppercase tracking-wider text-steel"
-                  >
-                    Ride Detail
-                  </p>
-                  <!-- Route map -->
-                  <div
-                    class="mt-3 h-[60px] rounded-[4px] bg-[#111] border border-[#1e1e1e] flex items-center justify-center overflow-hidden"
-                  >
-                    <svg viewBox="0 0 200 50" class="h-full w-full">
-                      <defs>
-                        <linearGradient
-                          id="routeGrad"
-                          x1="0%"
-                          y1="0%"
-                          x2="100%"
-                          y2="0%"
-                        >
-                          <stop offset="0%" stop-color="#6ee6ff"></stop>
-                          <stop offset="100%" stop-color="#ff4d1f"></stop>
-                        </linearGradient>
-                      </defs>
-                      <polyline
-                        points="10,40 25,15 45,30 70,10 100,25 130,8 155,20 175,12 190,35"
-                        fill="none"
-                        stroke="url(#routeGrad)"
-                        stroke-width="2"
-                        stroke-linecap="round"></polyline>
-                    </svg>
-                  </div>
-                  <!-- Score + type -->
-                  <div class="mt-2 flex items-center gap-3">
-                    <div
-                      class="flex h-10 w-10 items-center justify-center rounded-full border border-cyan/30"
-                    >
-                      <span class="font-display text-[0.7rem] text-cyan"
-                        >84</span
-                      >
-                    </div>
-                    <div>
-                      <p class="font-display text-[0.55rem] text-chalk">
-                        Morning Century
-                      </p>
-                      <span
-                        class="rounded-[2px] bg-cyan/10 border border-cyan/20 px-1.5 py-0.5 text-[0.38rem] font-bold uppercase text-cyan"
-                        >Endurance</span
-                      >
-                    </div>
-                  </div>
-                  <!-- Key metrics -->
-                  <div class="mt-2 grid grid-cols-4 gap-1">
-                    {
-                      [
-                        { label: "Distance", value: "102.4", unit: "mi" },
-                        { label: "Time", value: "5:12", unit: "h" },
-                        { label: "Elev", value: "4,820", unit: "ft" },
-                        { label: "Speed", value: "19.6", unit: "mph" },
-                      ].map((m) => (
-                        <div class="rounded-[3px] bg-[#111] border border-[#1e1e1e] p-1.5 text-center">
-                          <p class="font-display text-[0.5rem] text-chalk">
-                            {m.value}
-                            <span class="text-[0.35rem] text-steel">
-                              {m.unit}
-                            </span>
-                          </p>
-                          <p class="text-[0.32rem] uppercase text-steel">
-                            {m.label}
-                          </p>
-                        </div>
-                      ))
-                    }
-                  </div>
-                  <!-- Intensity bar -->
-                  <div
-                    class="mt-2 rounded-[3px] border border-[#1e1e1e] bg-[#111] p-2"
-                  >
-                    <p
-                      class="text-[0.38rem] uppercase tracking-wider text-steel"
-                    >
-                      Intensity Profile
-                    </p>
-                    <div class="mt-1 flex h-2 rounded-full overflow-hidden">
-                      <div class="bg-[#4ade80] w-[40%]"></div>
-                      <div class="bg-[#6ee6ff] w-[25%]"></div>
-                      <div class="bg-[#f0a050] w-[20%]"></div>
-                      <div class="bg-[#ff4d1f] w-[10%]"></div>
-                      <div class="bg-[#ef4444] w-[5%]"></div>
-                    </div>
-                  </div>
-                  <!-- Insight -->
-                  <div
-                    class="mt-2 rounded-[3px] border-l-2 border-cyan bg-[#111] p-2"
-                  >
-                    <p class="text-[0.42rem] leading-relaxed text-chalk">
-                      Top 10% power output. Great pacing — even splits across
-                      the full century.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+  <section class="pairing ink-on-paper">
+    <h2 class="headline">Same server. <em>Same login.</em></h2>
+    <div class="prose">
+      <p>Already testing Cadiv on your phone? Open your Cadiv address in the phone’s browser first. If your usual bookmark starts with localhost, you’ll need a <a href="/self-host#domain">reachable server address</a>.</p>
+      <p>Enter that HTTPS address in the app and sign in with your web account. Link Strava in the web app to start syncing. You can switch servers later in settings.</p>
+      <a class="jump" href="/features">Explore all features <Arrow direction="out" /></a>
     </div>
   </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ YOUR DATA, YOUR SERVER ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-steel">Your data</p>
-        <h2
-          class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl"
-        >
-          Connects to your own server.
-        </h2>
-        <p class="mt-5 max-w-[560px] text-[0.95rem] leading-relaxed text-steel">
-          Cadiv is self-hosted — your ride data lives on your own server, not
-          someone else's cloud. The mobile app connects directly to it. Setup
-          takes about 30 seconds.
-        </p>
-      </div>
-
-      <div class="cadiv-reveal mt-14 max-w-[640px] space-y-6">
-        <div class="rounded-[6px] border border-[#252525] bg-graphite p-6">
-          <div class="flex items-start gap-4">
-            <div
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ember/40 bg-ember/10 font-display text-[0.82rem] font-bold text-ember"
-            >
-              1
-            </div>
-            <div>
-              <h3 class="font-display text-lg text-chalk">
-                Enter your server address
-              </h3>
-              <p class="mt-2 text-[0.85rem] text-steel">
-                Open the app for the first time and type in your server's web
-                address. The app checks the connection automatically.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="rounded-[6px] border border-[#252525] bg-graphite p-6">
-          <div class="flex items-start gap-4">
-            <div
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ember/40 bg-ember/10 font-display text-[0.82rem] font-bold text-ember"
-            >
-              2
-            </div>
-            <div>
-              <h3 class="font-display text-lg text-chalk">
-                Sign in with Strava
-              </h3>
-              <p class="mt-2 text-[0.85rem] text-steel">
-                Tap <strong class="text-ember">Connect with Strava</strong> and authorize
-                your account. Your server handles everything — your credentials never
-                touch a third party.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div class="rounded-[6px] border border-[#252525] bg-graphite p-6">
-          <div class="flex items-start gap-4">
-            <div
-              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#4ade80]/40 bg-[#4ade80]/10 font-display text-[0.82rem] font-bold text-[#4ade80]"
-            >
-              ✓
-            </div>
-            <div>
-              <h3 class="font-display text-lg text-chalk">Ride</h3>
-              <p class="mt-2 text-[0.85rem] text-steel">
-                That's it. Your rides sync, your training numbers update, your
-                coach checks in — all flowing between your phone and your
-                server. Change servers anytime from settings.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="cadiv-reveal mt-10 max-w-[640px]">
-        <div class="rounded-[4px] border border-[#1e1e1e] bg-[#111] p-5">
-          <p class="text-[0.85rem] leading-relaxed text-steel">
-            <strong class="text-chalk">Don't have a server yet?</strong> The
-            <a
-              href="/self-host"
-              class="text-ember underline underline-offset-2 hover:text-chalk"
-              >self-host guide</a
-            >
-            walks you through setting one up in under 5 minutes. No coding required
-            — just a machine that can run Docker.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ BOTTOM CTA ═══════ -->
-  <section class="py-20 sm:py-28">
-    <div class="mx-auto max-w-[1260px] px-6 text-center sm:px-10">
-      <div class="cadiv-reveal">
-        <h2
-          class="font-display text-3xl leading-tight text-chalk sm:text-4xl lg:text-5xl"
-        >
-          Your rides.<br />
-          <span class="text-ember">Your phone.</span><br />
-          Your server.
-        </h2>
-        <p
-          class="mx-auto mt-6 max-w-[500px] text-[0.95rem] leading-relaxed text-steel"
-        >
-          Download the app, point it at your server, and ride. Full cycling
-          intelligence — completely under your control.
-        </p>
-        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <a
-            href="/self-host"
-            class="group flex items-center gap-3 rounded-[4px] border border-ember/50 bg-ember/10 px-8 py-4 text-[0.88rem] font-bold uppercase tracking-[0.12em] text-ember transition hover:bg-ember/20 hover:border-ember/80"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              ><rect x="2" y="2" width="20" height="8" rx="2" ry="2"
-              ></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"
-              ></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line
-                x1="6"
-                y1="18"
-                x2="6.01"
-                y2="18"></line></svg
-            >
-            <span>Self-host guide</span>
-          </a>
-          <a
-            href="/features"
-            class="group flex items-center gap-3 rounded-[4px] border border-[#2a2a2a] bg-[#111] px-8 py-4 text-[0.88rem] font-bold uppercase tracking-[0.12em] text-steel transition hover:text-chalk hover:border-[#3a3a3a]"
-          >
-            <span>All features</span>
-            <span class="text-xl transition group-hover:translate-x-1">→</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <Finish />
 </MarketingLayout>

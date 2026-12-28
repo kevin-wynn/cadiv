@@ -1,0 +1,181 @@
+.ascent {
+  min-height: 100svh;
+  isolation: isolate;
+  position: relative;
+  background: #151d16;
+  overflow: clip;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  padding: max(61svh,370px) var(--gutter) clamp(42px, 6.5svh, 98px);
+}
+.window {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  container-type: size;
+  overflow: hidden;
+}
+.plate {
+  position: absolute;
+  width: max(100cqw,177.684cqh);
+  aspect-ratio: 1672/941;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+.trees, .pack, .pack :is(img,canvas), .film, .lettering, .window::after, .plate::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.trees, .film { filter: saturate(.83) brightness(.90); }
+.plate::before {
+  content: "";
+  z-index: 1;
+  background: linear-gradient(72deg, #0614095c, transparent 48%);
+}
+.lettering {
+  z-index: 2;
+  mask: url(/images/asphalt.svg) center / 100% 100% no-repeat;
+}
+.lettering h1 {
+  --climb: 0;
+  position: absolute;
+  top: calc(50% - 8cqh);
+  left: 50%;
+  translate: -50% -50%;
+  transform: translateY(calc(-21cqh * var(--climb))) rotate(calc(-9deg - var(--climb) * 6deg)) scale(calc(1 + var(--climb) * .78));
+}
+.lettering .wordmark { width: min(91cqw, 182cqh); max-width: none; }
+.pack { z-index: 3; }
+.pack.live img { display: none; }
+.plate:not(:has(.pack.live)) .film { opacity: 0; }
+.window::after {
+  content: "";
+  z-index: 4;
+  background: linear-gradient(180deg, #02100999, transparent 23%, transparent 62%, #07100978 83%, #0a110b);
+}
+.invitation { max-width: min(33vw, 680px); }
+.invitation p {
+  text-wrap: balance;
+  font-size: clamp(23px, 2.05vw, 46px);
+  color: white;
+  line-height: 1.18;
+  font-weight: 540;
+  letter-spacing: -.045em;
+}
+.invitation a, .film-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  letter-spacing: -.017em;
+  font-weight: 610;
+  font-size: clamp(15px, 1.1vw, 20px);
+  min-height: 44px;
+}
+.invitation a {
+  margin-top: 24px;
+  gap: 26px;
+  color: var(--paper);
+  border-bottom: 1.5px solid;
+  padding-bottom: 5px;
+}
+.invitation a:hover .arrow { translate: 0 5px; }
+.ride-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+}
+.cadence {
+  width: clamp(106px, 9vw, 176px);
+  aspect-ratio: 1;
+  position: relative;
+  color: #fff;
+  background: radial-gradient(closest-side, #0e160fb3, #0e160f51 70%, transparent);
+}
+.cadence svg { display: block; width: 100%; }
+.cadence span {
+  position: absolute;
+  width: 100%;
+  top: 44%;
+  left: 0;
+  translate: 0 -50%;
+  font-size: clamp(9px,.7vw,13px);
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+.cadence b {
+  display: block;
+  font-size: clamp(31px, 2.65vw, 52px);
+  font-weight: 525;
+  letter-spacing: -.065em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.cadence:not(.stopped) .play, .cadence.stopped .pause { display: none; }
+.cadence:hover .pause { stroke: var(--signal); }
+.cadence:hover .play { fill: var(--signal); }
+.film-link { font-size: clamp(13px,1vw,19px); gap: 5px; }
+.film-link:hover .arrow { translate: 2px -2px; }
+.film-link .arrow { width: 17px; }
+.cinema[open] {
+  margin: auto;
+  padding: 0;
+  width: min(94vw,150svh);
+  max-width: none;
+  background: transparent;
+  color: white;
+  overflow: visible;
+}
+.cinema::backdrop { background: #050805f7; }
+.cinema button { margin-left: auto; padding-block: 9px; display: flex; gap: 10px; align-items: center; }
+.cinema button span { font-size: 28px; line-height: 1; }
+.cinema video { width: 100%; }
+html:has(.cinema[open]) { overflow:hidden; }
+
+@media (max-aspect-ratio: 6/5) {
+  .plate { left: 60%; translate: -60% -50%; }
+  .lettering h1 { left: calc(60% - 10cqw); }
+  .lettering .wordmark { width: 95cqw; }
+  .invitation { max-width: 48vw; }
+}
+@media (max-width: 620px) {
+  .ascent { padding: max(58svh,285px) var(--gutter) 5.2svh; }
+  .lettering h1 { top: calc(50% - 11cqh); }
+  .lettering .wordmark { width: 98cqw; transform: scaleY(1.32); }
+  .invitation { max-width: 58vw; }
+  .invitation p { font-size: clamp(19px,5.35vw,27px); }
+  .invitation a { margin-top: 17px; gap: 15px; padding-bottom: 0; font-size: 14px; }
+  .ride-controls { gap: 3px; }
+  .cadence { width: clamp(76px,20vw,98px); }
+  .cadence span { font-size: 8px; }
+  .cadence b { font-size: 22px; }
+  .film-link { font-size: 12px; gap: 1px; }
+  .window::after { background: linear-gradient(180deg, #050d07b5, transparent 26%, transparent 52%, #070f09b8 81%, #0a110b); }
+}
+@media (min-aspect-ratio: 9/5) {
+  .lettering .wordmark { width: min(89cqw, 163cqh); }
+  .invitation { max-width: min(38vw, 835px); }
+  .invitation p { font-size: clamp(21px, min(2vw, 4.5svh), 44px); }
+}
+@media (max-height: 720px) and (min-width: 861px) {
+  .invitation { max-width: 39vw; }
+  .lettering .wordmark { width: min(89cqw, 151cqh); }
+  .ascent { padding-block: max(60svh, 340px) clamp(24px, 5svh, 38px); }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .ascent { padding-block: max(64svh, 240px) 13px; }
+  .lettering .wordmark { width: min(82cqw, 126cqh); transform: none; }
+  .lettering h1 { top: calc(50% - 8cqh); }
+  .invitation { max-width: 56vw; }
+  .invitation p { font-size: clamp(16px, 2.6vw, 21px); }
+  .invitation a { margin-top: 5px; padding: 0; font-size: 14px; }
+  .ride-controls { gap: 0; }
+  .cadence { width: 68px; }
+  .cadence b { font-size: 20px; }
+  .cadence span { font-size: 8px; }
+  .film-link { font-size: 12px; }
+}

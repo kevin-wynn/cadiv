@@ -1,0 +1,17 @@
+---
+import Arrow from "./Arrow.astro";
+interface Props { docker?: boolean }
+const { docker = false } = Astro.props;
+const href = docker ? "https://hub.docker.com/r/lukevinskywynn/cadiv" : "/self-host";
+---
+<section class="setup" aria-labelledby="setup-title">
+  <h2 id="setup-title">
+    <a href={href}>{docker ? "Docker Hub" : "Self-host Cadiv"} <Arrow direction="out" /></a>
+  </h2>
+  <p><slot>{docker
+    ? "Find the Cadiv image for your server, then link your accounts from Cadiv’s settings."
+    : "Run Cadiv and its database with Docker Compose on your own server. Add your Strava keys to start your first sync."}</slot></p>
+  <a href={docker ? "/features" : href} class="setup-link">
+    {docker ? "Explore the features" : "Open the setup guide"} <Arrow />
+  </a>
+</section>

@@ -1,0 +1,8 @@
+name: cadiv-marketing-preview
+services:
+  marketing:
+    image: nginx:alpine
+    ports:
+      - "${CADIV_PREVIEW_BIND:-127.0.0.1}:${CADIV_PREVIEW_PORT:-4327}:80"
+    volumes:
+      - ./site:/usr/share/nginx/html:ro

@@ -1,419 +1,122 @@
 ---
+import { Image } from "astro:assets";
 import MarketingLayout from "../layouts/MarketingLayout.astro";
+import Finish from "../components/Finish.astro";
+import Arrow from "../components/Arrow.astro";
+import Model from "../components/Model.astro";
+import forest from "../../assets/forest.png";
+import "../styles/chapters.css";
+import "../styles/integrations.css";
 ---
-
-<MarketingLayout title="Integrations | Cadiv" description="Connect Strava, Whoop, Garmin, and Bluetooth sensors to your self-hosted Cadiv instance.">
-
-  <!-- ═══════ HERO ═══════ -->
-  <section class="py-20 sm:py-28">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-fade-up flex items-center gap-2">
-        <span class="inline-block h-2 w-2 rounded-full bg-glow cadiv-pulse"></span>
-        <span class="text-[0.72rem] font-bold uppercase tracking-[0.2em] text-steel">Integrations</span>
-      </div>
-      <h1 class="cadiv-fade-up-d2 mt-6 max-w-[740px] font-display text-[2.5rem] leading-[1.08] text-chalk sm:text-[3.25rem] lg:text-[4rem]">
-        Every sensor.<br />
-        <span class="text-glow">One platform.</span>
-      </h1>
-      <p class="cadiv-fade-up-d3 mt-6 max-w-[560px] text-[1.05rem] leading-[1.7] text-steel">
-        Pull data from the devices and services you already use. Cadiv unifies everything into a single, cohesive training picture — no vendor lock-in, no data silos.
-      </p>
+<MarketingLayout section="Integrations" title="Strava, WHOOP, maps and weather | Cadiv"
+  description="Connect Strava rides and WHOOP workouts to Cadiv. See which data syncs to your server, where maps come from and how weather is added.">
+  <section class="sync" aria-labelledby="sync-title">
+    <Model kind="terrain"/>
+    <h1 id="sync-title">In <em>sync.</em></h1>
+    <div class="sync-copy">
+      <p class="lede">Bring your Strava rides and WHOOP workouts together on your own server.</p>
+      <a class="jump" href="#sources">Follow the data <Arrow direction="down"/></a>
     </div>
   </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ CONNECTED NOW ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-steel">Connected</p>
-        <h2 class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl">
-          Available now
-        </h2>
-        <p class="mt-5 max-w-[540px] text-[0.95rem] leading-relaxed text-steel">
-          Full OAuth integrations with automatic sync, background polling, and complete data import.
-        </p>
+  <section class="sources ink-on-paper" id="sources" aria-label="Supported connections">
+    <svg class="thread" aria-hidden="true" width="100%" height="100%" fill="none">
+      <path class="trail" stroke="currentColor" stroke-opacity=".25" stroke-width="2" stroke-dasharray="5 5"/>
+      <path class="travel" stroke="var(--signal)" stroke-width="4" pathLength="1" stroke-dasharray="1"/>
+      <circle r="7" fill="var(--signal)" stroke="var(--paper)" stroke-width="2"/>
+    </svg>
+    <article id="strava" class="provider">
+      <p class="stamp">Connected account &nbsp; / &nbsp; 01</p>
+      <h2>Strava</h2>
+      <div class="prose">
+        <p>Sign in to Cadiv, then select <strong>Connect Strava</strong> in Settings. Authorize the import and your cycling history starts filling the feed.</p>
+        <p>Each ride brings the GPS route, distance, time and elevation, plus power, cadence and heart rate when your devices recorded them.</p>
       </div>
-
-      <div class="mt-14 grid gap-6 lg:grid-cols-2">
-        <!-- Strava -->
-        <div class="cadiv-reveal rounded-[6px] border border-[#252525] bg-graphite p-6 sm:p-8">
-          <div class="flex items-center gap-4">
-            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-[6px] border border-ember/30 bg-ember/8">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ff4d1f" stroke-width="2.5" stroke-linecap="round"><polyline points="15,18 10,8 5,18"></polyline><polyline points="18,18 15,12 12,18"></polyline></svg>
-            </div>
-            <div>
-              <h3 class="font-display text-xl font-bold text-chalk">Strava</h3>
-              <p class="mt-0.5 text-[0.78rem] text-ember font-semibold uppercase tracking-wider">Primary Provider</p>
-            </div>
-          </div>
-
-          <p class="mt-5 text-[0.88rem] leading-relaxed text-steel">
-            Strava serves as the primary authentication provider for Cadiv. Connect your account via OAuth 2.0 and all your cycling activities are automatically imported — including power, heart rate, cadence, GPS, segment data, and gear info.
-          </p>
-
-          <div class="mt-6 space-y-3">
-            <p class="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-steel">Capabilities</p>
-            <div class="grid grid-cols-2 gap-2">
-              {[
-                "OAuth 2.0 authentication",
-                "Full activity history import",
-                "Background sync every 5 min",
-                "Power & HR data",
-                "GPS routes & maps",
-                "Segment & PR detection",
-                "Cadence & speed",
-                "Gear tracking",
-              ].map((cap) => (
-                <div class="flex items-center gap-2">
-                  <span class="flex h-4 w-4 items-center justify-center rounded-full border border-ember/30 bg-ember/10 text-[0.45rem] text-ember">✓</span>
-                  <span class="text-[0.78rem] text-chalk">{cap}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div class="mt-6 rounded-[4px] border border-[#1e1e1e] bg-[#111] p-4">
-            <p class="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-steel">Data Flow</p>
-            <div class="mt-3 flex items-center gap-3 text-[0.78rem]">
-              <span class="rounded-[3px] border border-ember/30 bg-ember/8 px-2 py-1 font-display font-bold text-ember">Strava API</span>
-              <span class="text-steel">→</span>
-              <span class="rounded-[3px] border border-[#333] bg-[#181818] px-2 py-1 text-steel">OAuth Token Refresh</span>
-              <span class="text-steel">→</span>
-              <span class="rounded-[3px] border border-[#333] bg-[#181818] px-2 py-1 text-steel">Batch Upsert</span>
-              <span class="text-steel">→</span>
-              <span class="rounded-[3px] border border-glow/30 bg-glow/8 px-2 py-1 font-display font-bold text-glow">Your DB</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Whoop -->
-        <div class="cadiv-reveal rounded-[6px] border border-[#252525] bg-graphite p-6 sm:p-8">
-          <div class="flex items-center gap-4">
-            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-[6px] border border-glow/30 bg-glow/8">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6ee6ff" stroke-width="2.5" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"></path></svg>
-            </div>
-            <div>
-              <h3 class="font-display text-xl font-bold text-chalk">Whoop</h3>
-              <p class="mt-0.5 text-[0.78rem] text-glow font-semibold uppercase tracking-wider">Secondary Provider</p>
-            </div>
-          </div>
-
-          <p class="mt-5 text-[0.88rem] leading-relaxed text-steel">
-            Add Whoop as a secondary data source after connecting via Strava. OAuth 2.0 integration pulls in workout data, strain scores, recovery metrics, and heart rate zone breakdowns. Activities appear in your unified feed alongside Strava rides.
-          </p>
-
-          <div class="mt-6 space-y-3">
-            <p class="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-steel">Capabilities</p>
-            <div class="grid grid-cols-2 gap-2">
-              {[
-                "OAuth 2.0 (secondary)",
-                "Workout import",
-                "Background sync every 5 min",
-                "Strain scores",
-                "Heart rate zones (0–5)",
-                "Recovery metrics",
-                "Average & max HR",
-                "Kilojoule tracking",
-              ].map((cap) => (
-                <div class="flex items-center gap-2">
-                  <span class="flex h-4 w-4 items-center justify-center rounded-full border border-glow/30 bg-glow/10 text-[0.45rem] text-glow">✓</span>
-                  <span class="text-[0.78rem] text-chalk">{cap}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div class="mt-6 rounded-[4px] border border-[#1e1e1e] bg-[#111] p-4">
-            <p class="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-steel">Unified Feed</p>
-            <p class="mt-2 text-[0.78rem] leading-relaxed text-steel">
-              Whoop and Strava activities merge into a single chronological feed. Each item is tagged with its source — <span class="text-ember">Strava</span> or <span class="text-glow">Whoop</span> — so you always know where data came from.
-            </p>
-          </div>
-        </div>
+      <a href="/self-host#strava" class="jump">Set up Strava <Arrow direction="out" /></a>
+    </article>
+    <article id="whoop" class="provider">
+      <p class="stamp">Optional account &nbsp; / &nbsp; 02</p>
+      <h2>WHOOP</h2>
+      <div class="prose">
+        <p>A gym session counts too. Link WHOOP to see workouts, strain and heart rate zones alongside your rides.</p>
+        <p>Cadiv labels each entry by source and checks connected accounts for new activities every five minutes. Each provider’s records live in your PostgreSQL database.</p>
       </div>
-    </div>
+      <a href="/self-host#whoop" class="jump">Set up WHOOP <Arrow direction="out" /></a>
+    </article>
+    <article id="weather" class="provider">
+      <p class="stamp">No account needed &nbsp; / &nbsp; 03</p>
+      <h2>Weather</h2>
+      <div class="prose">
+        <p>Same stretch of road, three minutes slower. Was it the wind? Cadiv adds historical conditions to your rides and uses a seven-day forecast to help you choose the next window to ride.</p>
+        <p>Open-Meteo supplies the weather without an API key.</p>
+      </div>
+    </article>
+    <article id="maps" class="provider">
+      <p class="stamp">No account needed &nbsp; / &nbsp; 04</p>
+      <h2>Maps</h2>
+      <div class="prose">
+        <p>Follow the line from your front door to the summit. Cadiv decodes the GPS path from Strava for the web and mobile views. The web map uses Leaflet and OpenStreetMap.</p>
+        <p>Plan a new route, check the elevation profile and export a GPX file for your bike computer.</p>
+      </div>
+      <a href="/mobile" class="jump">See the mobile preview <Arrow direction="out" /></a>
+    </article>
   </section>
 
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ FREE APIS ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-steel">No API Key Required</p>
-        <h2 class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl">
-          Free data sources
-        </h2>
-        <p class="mt-5 max-w-[540px] text-[0.95rem] leading-relaxed text-steel">
-          These integrations require zero configuration — they work out of the box with no API keys, no accounts, no setup.
-        </p>
-      </div>
-
-      <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <!-- Open-Meteo -->
-        <div class="cadiv-feature-card cadiv-reveal">
-          <div class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6ee6ff" stroke-width="2" stroke-linecap="round"><path d="M17.5 19H9a7 7 0 116.71-9h1.79a4.5 4.5 0 110 9z"></path></svg>
-          </div>
-          <h3 class="mt-5 font-display text-lg text-chalk">Open-Meteo Weather</h3>
-          <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
-            Free, open-source weather API. Historical conditions for every ride and 7-day forecast with ride-ability scoring. No API key needed.
-          </p>
-          <div class="mt-4 flex flex-wrap gap-1.5">
-            <span class="cadiv-chip">Free</span>
-            <span class="cadiv-chip">No Key</span>
-            <span class="cadiv-chip">Historical</span>
-            <span class="cadiv-chip">Forecast</span>
-          </div>
-        </div>
-
-        <!-- Leaflet Maps -->
-        <div class="cadiv-feature-card cadiv-reveal">
-          <div class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6ee6ff" stroke-width="2" stroke-linecap="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-          </div>
-          <h3 class="mt-5 font-display text-lg text-chalk">OpenStreetMap / Leaflet</h3>
-          <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
-            Dark-themed ride maps rendered with Leaflet using free OpenStreetMap tiles. Your GPS polylines displayed on beautiful dark cartography. Zero cost.
-          </p>
-          <div class="mt-4 flex flex-wrap gap-1.5">
-            <span class="cadiv-chip">Free</span>
-            <span class="cadiv-chip">Dark Theme</span>
-            <span class="cadiv-chip">GPS Routes</span>
-          </div>
-        </div>
-
-        <!-- Polyline Decoder -->
-        <div class="cadiv-feature-card cadiv-reveal">
-          <div class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff4d1f" stroke-width="2" stroke-linecap="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
-          </div>
-          <h3 class="mt-5 font-display text-lg text-chalk">Google Polyline Decoder</h3>
-          <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
-            Built-in decoder for Google-encoded polylines from Strava. Renders SVG route traces on both web and mobile with gradient strokes and scaling.
-          </p>
-          <div class="mt-4 flex flex-wrap gap-1.5">
-            <span class="cadiv-chip">SVG</span>
-            <span class="cadiv-chip">Mobile</span>
-            <span class="cadiv-chip">Built-in</span>
-          </div>
-        </div>
-      </div>
+  <section class="future" aria-labelledby="future-title">
+    <Image src={forest} class="plate-photo" alt="A group of cyclists heading around a bend in the forest." widths={[780,1200,1672]} sizes="100vw" format="webp" quality={86} loading="lazy" />
+    <h2 class="headline" id="future-title">Further <em>up the road.</em></h2>
+    <div class="prose">
+      <p>Direct Garmin Connect, Wahoo, TrainerRoad and Zwift connections are on the roadmap, along with Bluetooth sensors and FIT, TCX and GPX uploads.</p>
+      <p>For now, if your bike computer sends rides to Strava, Cadiv can pick them up there.</p>
     </div>
+    <a href="/features" class="jump">Explore ride analysis <Arrow direction="out" /></a>
   </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ COMING SOON INTEGRATIONS ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal">
-        <p class="cadiv-pill text-ember">Roadmap</p>
-        <h2 class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl">
-          On the horizon
-        </h2>
-      </div>
-
-      <div class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <!-- Garmin -->
-        <div class="cadiv-feature-card cadiv-reveal relative overflow-hidden">
-          <div class="absolute right-4 top-4">
-            <span class="rounded-[2px] border border-ember/40 bg-ember/10 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-ember">Coming Soon</span>
-          </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 00-2.91-.09z"></path><path d="M12 15l-3-3a22 22 0 012-3.95A12.88 12.88 0 0122 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 01-4 2z"></path></svg>
-          </div>
-          <h3 class="mt-5 font-display text-lg text-chalk">Garmin Connect</h3>
-          <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
-            Direct Garmin Connect API integration. Import activities, body composition, sleep, and training status from your Garmin ecosystem.
-          </p>
-        </div>
-
-        <!-- Bluetooth -->
-        <div class="cadiv-feature-card cadiv-reveal relative overflow-hidden">
-          <div class="absolute right-4 top-4">
-            <span class="rounded-[2px] border border-ember/40 bg-ember/10 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-ember">Coming Soon</span>
-          </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6ee6ff" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"></path></svg>
-          </div>
-          <h3 class="mt-5 font-display text-lg text-chalk">Bluetooth Low Energy</h3>
-          <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
-            Direct sensor pairing from the mobile app. ANT+ and BLE support for power meters, heart rate monitors, speed sensors, and cadence sensors.
-          </p>
-        </div>
-
-        <!-- FIT Files -->
-        <div class="cadiv-feature-card cadiv-reveal relative overflow-hidden">
-          <div class="absolute right-4 top-4">
-            <span class="rounded-[2px] border border-ember/40 bg-ember/10 px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-ember">Coming Soon</span>
-          </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff4d1f" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-          </div>
-          <h3 class="mt-5 font-display text-lg text-chalk">FIT / TCX / GPX Files</h3>
-          <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
-            Drag-and-drop file upload for standard cycling file formats. Import from any head unit without needing cloud services.
-          </p>
-        </div>
-
-        <!-- Wahoo -->
-        <div class="cadiv-feature-card cadiv-reveal relative overflow-hidden">
-          <div class="absolute right-4 top-4">
-            <span class="rounded-[2px] border border-[#333] bg-[#181818] px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-steel">Planned</span>
-          </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 12l2 2 4-4"></path></svg>
-          </div>
-          <h3 class="mt-5 font-display text-lg text-chalk">Wahoo</h3>
-          <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
-            Wahoo cloud API for importing structured workouts and ride data from ELEMNT head units.
-          </p>
-        </div>
-
-        <!-- TrainerRoad -->
-        <div class="cadiv-feature-card cadiv-reveal relative overflow-hidden">
-          <div class="absolute right-4 top-4">
-            <span class="rounded-[2px] border border-[#333] bg-[#181818] px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-steel">Planned</span>
-          </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
-          </div>
-          <h3 class="mt-5 font-display text-lg text-chalk">TrainerRoad</h3>
-          <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
-            Import structured indoor workouts and FTP test results from TrainerRoad for a complete indoor/outdoor training picture.
-          </p>
-        </div>
-
-        <!-- Zwift -->
-        <div class="cadiv-feature-card cadiv-reveal relative overflow-hidden">
-          <div class="absolute right-4 top-4">
-            <span class="rounded-[2px] border border-[#333] bg-[#181818] px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-steel">Planned</span>
-          </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-[4px] border border-[#252525] bg-[#111]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
-          </div>
-          <h3 class="mt-5 font-display text-lg text-chalk">Zwift</h3>
-          <p class="mt-2.5 text-[0.85rem] leading-relaxed text-steel">
-            Virtual ride data from Zwift including power, route, and structured workout results.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ ARCHITECTURE ═══════ -->
-  <section class="py-16 sm:py-24">
-    <div class="mx-auto max-w-[1260px] px-6 sm:px-10">
-      <div class="cadiv-reveal text-center">
-        <p class="cadiv-pill text-steel">Architecture</p>
-        <h2 class="mt-6 font-display text-3xl leading-tight text-chalk sm:text-4xl lg:text-5xl">
-          Provider-agnostic by design
-        </h2>
-        <p class="mx-auto mt-5 max-w-[560px] text-[0.95rem] leading-relaxed text-steel">
-          Each data provider has its own table and import pipeline. The insights engine works across all sources, computing unified training metrics regardless of where the data came from.
-        </p>
-      </div>
-
-      <div class="cadiv-reveal mt-14 mx-auto max-w-[800px]">
-        <!-- Architecture diagram -->
-        <div class="rounded-[6px] border border-[#252525] bg-[#0c0c0c] p-6 sm:p-8">
-          <div class="flex flex-col items-center gap-4">
-            <!-- Provider row -->
-            <div class="flex flex-wrap items-center justify-center gap-3">
-              <span class="rounded-[3px] border border-ember/30 bg-ember/8 px-3 py-1.5 font-display text-[0.72rem] font-bold text-ember">Strava</span>
-              <span class="rounded-[3px] border border-glow/30 bg-glow/8 px-3 py-1.5 font-display text-[0.72rem] font-bold text-glow">Whoop</span>
-              <span class="rounded-[3px] border border-[#333] bg-[#181818] px-3 py-1.5 font-display text-[0.72rem] font-bold text-steel">Garmin</span>
-              <span class="rounded-[3px] border border-[#333] bg-[#181818] px-3 py-1.5 font-display text-[0.72rem] font-bold text-steel">BLE</span>
-              <span class="rounded-[3px] border border-[#333] bg-[#181818] px-3 py-1.5 font-display text-[0.72rem] font-bold text-steel">FIT Files</span>
-            </div>
-
-            <div class="flex flex-col items-center gap-1 text-steel">
-              <span>↓</span>
-              <span class="text-[0.65rem] uppercase tracking-wider">OAuth / Import</span>
-              <span>↓</span>
-            </div>
-
-            <!-- Server -->
-            <div class="w-full rounded-[4px] border border-[#252525] bg-[#111] p-4 text-center">
-              <p class="font-display text-[0.78rem] font-bold text-chalk">Cadiv Server</p>
-              <p class="mt-1 text-[0.68rem] text-steel">Express + Prisma + PostgreSQL</p>
-            </div>
-
-            <div class="flex flex-col items-center gap-1 text-steel">
-              <span>↓</span>
-              <span class="text-[0.65rem] uppercase tracking-wider">Provider Tables</span>
-              <span>↓</span>
-            </div>
-
-            <!-- Tables -->
-            <div class="grid w-full grid-cols-2 gap-2 sm:grid-cols-4">
-              <div class="rounded-[3px] border border-ember/20 bg-ember/5 p-2 text-center">
-                <p class="font-mono text-[0.62rem] text-ember">strava_activities</p>
-              </div>
-              <div class="rounded-[3px] border border-glow/20 bg-glow/5 p-2 text-center">
-                <p class="font-mono text-[0.62rem] text-glow">whoop_activities</p>
-              </div>
-              <div class="rounded-[3px] border border-[#252525] bg-[#181818] p-2 text-center">
-                <p class="font-mono text-[0.62rem] text-steel">garmin_activities</p>
-              </div>
-              <div class="rounded-[3px] border border-[#252525] bg-[#181818] p-2 text-center">
-                <p class="font-mono text-[0.62rem] text-steel">ble_recordings</p>
-              </div>
-            </div>
-
-            <div class="flex flex-col items-center gap-1 text-steel">
-              <span>↓</span>
-              <span class="text-[0.65rem] uppercase tracking-wider">Unified Insights Engine</span>
-              <span>↓</span>
-            </div>
-
-            <!-- Output -->
-            <div class="grid w-full grid-cols-3 gap-2">
-              <div class="rounded-[3px] border border-glow/20 bg-glow/5 p-2 text-center">
-                <p class="font-display text-[0.62rem] font-bold text-glow">PMC/FTP/TSS</p>
-              </div>
-              <div class="rounded-[3px] border border-ember/20 bg-ember/5 p-2 text-center">
-                <p class="font-display text-[0.62rem] font-bold text-ember">Coaching</p>
-              </div>
-              <div class="rounded-[3px] border border-[#333] bg-[#181818] p-2 text-center">
-                <p class="font-display text-[0.62rem] font-bold text-chalk">Unified Feed</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="cadiv-divider mx-auto max-w-[1260px]"></div>
-
-  <!-- ═══════ BOTTOM CTA ═══════ -->
-  <section class="py-20 sm:py-28">
-    <div class="mx-auto max-w-[1260px] px-6 text-center sm:px-10">
-      <div class="cadiv-reveal">
-        <h2 class="font-display text-3xl leading-tight text-chalk sm:text-4xl lg:text-5xl">
-          Connect your data.<br />
-          <span class="text-glow">Keep it yours.</span>
-        </h2>
-        <p class="mx-auto mt-6 max-w-[500px] text-[0.95rem] leading-relaxed text-steel">
-          All integrations feed into your self-hosted PostgreSQL database. Your data never touches our servers.
-        </p>
-        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <a href="/self-host" class="group flex items-center gap-3 rounded-[4px] border border-ember/50 bg-ember/10 px-8 py-4 text-[0.88rem] font-bold uppercase tracking-[0.12em] text-ember transition hover:bg-ember/20 hover:border-ember/80">
-            <span>Self-host guide</span>
-            <span class="text-xl transition group-hover:translate-x-1">→</span>
-          </a>
-          <a href="/features" class="group flex items-center gap-3 rounded-[4px] border border-[#2a2a2a] bg-[#111] px-8 py-4 text-[0.88rem] font-bold uppercase tracking-[0.12em] text-steel transition hover:text-chalk hover:border-[#3a3a3a]">
-            <span>See all features</span>
-            <span class="text-xl transition group-hover:translate-x-1">→</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <Finish />
 </MarketingLayout>
+<script>
+  // Fit the route to the actual text, even if the type wraps after font load.
+  const paper=document.querySelector<HTMLElement>(".sources")!;
+  const stops=paper.querySelectorAll<HTMLElement>(".provider");
+  const path=paper.querySelector<SVGPathElement>(".travel")!;
+  const base=paper.querySelector<SVGPathElement>(".trail")!;
+  const dot=paper.querySelector<SVGCircleElement>("circle")!;
+  const still=matchMedia("(prefers-reduced-motion: reduce)");
+  let length=0;
+  function draw() {
+    const rect=paper.getBoundingClientRect();
+    const progress=still.matches ? 1 : Math.max(0,Math.min(1,(innerHeight*.7-rect.top)/rect.height));
+    path.style.strokeDashoffset=String(1-progress);
+    const point=path.getPointAtLength(progress*length);
+    dot.setAttribute("cx",String(point.x));
+    dot.setAttribute("cy",String(point.y));
+  }
+  function fit() {
+    const box=paper.getBoundingClientRect();
+    let prevX=box.width*.65, prevY=-5;
+    let d=`M${prevX} ${prevY}`;
+    for(const stop of stops){
+      const bounds=stop.getBoundingClientRect();
+      const x=bounds.left-box.left-parseFloat(getComputedStyle(stop).getPropertyValue("--offset"));
+      const y=bounds.top-box.top+8;
+      const change=y-prevY;
+      const bend=Math.min(prevX,x)*.31;
+      d+=`C${bend} ${prevY+change*.2} ${bend} ${y-change*.14} ${x} ${y}`;
+      prevX=x;
+      prevY=y;
+    }
+    d+=`Q${prevX*.2} ${prevY+40} ${box.width*.07} ${box.height+10}`;
+    path.setAttribute("d",d);
+    base.setAttribute("d",d);
+    length=path.getTotalLength();
+    draw();
+  }
+  const bounds = new ResizeObserver(fit);
+  bounds.observe(paper);
+  let active=false;
+  const sight=new IntersectionObserver(([entry])=>{
+    active=entry.isIntersecting;
+    if(active) fit();
+  });
+  sight.observe(paper);
+  window.addEventListener("scroll",()=>{if(active&&!still.matches)draw();},{passive:true});
+  still.addEventListener("change",draw);
+</script>

@@ -3,7 +3,9 @@ import tailwind from "@astrojs/tailwind";
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
+  site: "https://cadiv.cc",
   output: "static",
-  adapter: cloudflare(),
+  devToolbar: { enabled: false },
+  adapter: cloudflare({ imageService: "compile" }),
   integrations: [tailwind()],
 });

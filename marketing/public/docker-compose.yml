@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cadiv
+      POSTGRES_DB: cadiv
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - cadiv-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cadiv -d cadiv"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  cadiv:
+    image: lukevinskywynn/cadiv:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://cadiv:${POSTGRES_PASSWORD}@postgres:5432/cadiv}
+      CADIV_USERNAME: ${CADIV_USERNAME:?Set CADIV_USERNAME in .env}
+      CADIV_PASSWORD: ${CADIV_PASSWORD:?Set CADIV_PASSWORD in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+    ports:
+      - "127.0.0.1:${CLIENT_PORT:-4321}:4321"
+      - "127.0.0.1:${SERVER_PORT:-4000}:4000"
+
+volumes:
+  cadiv-pgdata:

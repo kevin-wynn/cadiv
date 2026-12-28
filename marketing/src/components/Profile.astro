@@ -1,0 +1,39 @@
+---
+import { trace, type Ride } from "../data/rides";
+
+interface Props { ride: Ride }
+const { ride } = Astro.props;
+const samples = trace(ride);
+const pos = Math.round(ride.start * 10);
+const path = samples.map(({ y }, i) => (i ? "L" : "M") + i + " " + y).join("");
+const end = samples.length - 1;
+const id = "ridge-" + ride.place;
+const mark = samples[pos];
+---
+<div
+  class="profile"
+  style={`--progress:${pos / end * 100}%; --height:${mark.y}%`}
+  data-profile
+>
+  <svg viewBox={`0 0 ${end} 100`} preserveAspectRatio="none" aria-hidden="true" class="terrain">
+    <defs>
+      <path id={id} d={path} vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+    </defs>
+    <path d={path + " V102 H0Z"} fill="var(--charcoal)" />
+    <g fill="none" stroke="currentColor">
+      {Array.from({length: 18}, (_, i) => (
+        <use href={"#" + id} transform={`translate(0 ${(i+1)*7}) scale(1 ${1-i*.024})`}
+          stroke-opacity={.52 * (1-i/18)**2} stroke-width=".8" />
+      ))}
+      <use href={"#" + id} stroke-width="2.5" />
+    </g>
+  </svg>
+  <span class="point" aria-hidden="true"></span>
+  <span class="readout" aria-hidden="true">{ride.start.toFixed(1)} km · {mark.altitude} m</span>
+  <input
+    type="range"
+    aria-label={`Distance along the ${ride.place} ride`}
+    aria-valuetext={`${ride.start} kilometres, elevation ${mark.altitude} metres`}
+    min="0" max={end} step="1" value={pos} hidden
+  />
+</div>

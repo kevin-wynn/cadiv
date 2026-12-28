@@ -1,0 +1,48 @@
+---
+import { Image } from "astro:assets";
+import Wordmark from "./Wordmark.astro";
+import Arrow from "./Arrow.astro";
+import bends from "../../assets/bends.png";
+import pack from "../../assets/pack.png";
+---
+<section class="ascent" aria-label="Cadiv">
+  <div class="window">
+    <div class="plate">
+      <Image src={bends} alt="The hairpins of a forest road in the afternoon sun." widths={[1152,1672]} sizes="(max-aspect-ratio: 16/9) 178svh, 100vw" loading="eager" fetchpriority="high" format="webp" quality={89} class="trees"/>
+      <video class="film" playsinline muted preload="none" loop hidden aria-hidden="true"></video>
+      <div class="lettering">
+        <h1><span class="sr-only">Cadiv</span><Wordmark /></h1>
+      </div>
+      <div class="pack">
+        <Image src={pack} alt="A peloton of cyclists rounds the bend and rides across the Cadiv wordmark." loading="eager" decoding="sync" fetchpriority="high" format="webp" quality={92} />
+      </div>
+    </div>
+  </div>
+  <div class="invitation">
+    <p>Cadiv reads your Strava rides and coaches you through the next one.</p>
+    <a href="#analysis">Explore a ride <Arrow direction="down" /></a>
+  </div>
+  <div class="ride-controls">
+    <button class="cadence" aria-label="Pause the peloton" hidden>
+      <svg viewBox="0 0 140 140" aria-hidden="true">
+        {Array.from({length:60},(_,i) =>
+          <line x1="70" y1="2" x2="70" y2={i%5===0?14:8}
+            transform={`rotate(${6*i} 70 70)`} stroke="currentColor" stroke-width={i%5===0?1.75:1} />)}
+        <g class="crank"><circle cx="70" cy="7" r="5.5" fill="var(--signal)"/></g>
+        <path class="pause" stroke="currentColor" stroke-width="3" d="M67 94v10m6-10v10" />
+        <path class="play" fill="currentColor" d="M66 93v12l10-6Z" />
+      </svg>
+      <span aria-hidden="true"><b>88</b>RPM</span>
+    </button>
+    <a class="film-link" href="/cadiv-ascent.mp4" aria-label="View the 20 second animation without lettering">View film <Arrow direction="out" /></a>
+  </div>
+</section>
+<dialog class="cinema" aria-label="Cadiv ascent">
+  <button aria-label="Close film">Close <span aria-hidden="true">×</span></button>
+  <video controls playsinline muted loop preload="none" src="/cadiv-ascent.mp4"></video>
+</dialog>
+<script>
+  import { rideAscent } from "../scripts/ascent";
+  const cleanup = rideAscent(document.querySelector<HTMLElement>(".ascent")!);
+  document.addEventListener("astro:before-swap", cleanup, { once: true });
+</script>

@@ -1,0 +1,45 @@
+---
+import Arrow from "./Arrow.astro";
+interface Props { item: string; count: number }
+const {item,count}=Astro.props;
+---
+<div class="turns" hidden>
+  <p class="stamp" aria-hidden="true"><span data-page>01</span> / {String(count).padStart(2,"0")}</p>
+  <button class="circle" data-turn="-1" aria-label={`Previous ${item}`}><Arrow direction="left" /></button>
+  <button class="circle" data-turn="1" aria-label={`Next ${item}`}><Arrow /></button>
+</div>
+<script>
+  // The selected sample may also change other labels or illustrations in the story.
+  document.querySelectorAll<HTMLElement>("[data-samples]").forEach(root => {
+    const controls = root.querySelector<HTMLElement>(".turns")!;
+    const count = Number(root.dataset.samples);
+    const options = root.querySelectorAll<HTMLButtonElement>("[data-pick]");
+    let current = 0;
+    const show = (n: number) => {
+      current = (n + count) % count;
+      root.querySelectorAll<HTMLElement>("[data-sample]").forEach(el => {
+        el.hidden = Number(el.dataset.sample) !== current;
+      });
+      options.forEach(el => el.setAttribute("aria-pressed",String(Number(el.dataset.pick)===current)));
+      controls.querySelector("[data-page]")!.textContent = String(current + 1).padStart(2,"0");
+    };
+    controls.querySelectorAll<HTMLButtonElement>("button").forEach(el => {
+      el.addEventListener("click", () => show(current + Number(el.dataset.turn)));
+    });
+    options.forEach(el => el.addEventListener("click", () => show(Number(el.dataset.pick))));
+    root.querySelectorAll<HTMLElement>("[data-swipe]").forEach(el => {
+      let origin: Touch | undefined;
+      el.addEventListener("touchstart",e => {
+        origin = e.touches.length === 1 ? e.touches[0] : undefined;
+      }, {passive:true});
+      el.addEventListener("touchend",e => {
+        if (!origin) return;
+        const dx = e.changedTouches[0].clientX - origin.clientX;
+        const dy = e.changedTouches[0].clientY - origin.clientY;
+        if (Math.abs(dx) > Math.max(42, Math.abs(dy)*1.5)) show(current + (dx<0?1:-1));
+        origin = undefined;
+      }, {passive:true});
+    });
+    root.querySelectorAll<HTMLElement>(".turns,[data-choices]").forEach(el=>el.hidden=false);
+  });
+</script>
