@@ -188,7 +188,9 @@
 
 .footer-row .circle { margin-left: auto; border-color: currentColor; }
 .footer-row .circle:hover { color: var(--signal); background: var(--charcoal); }
-.signature { border: none; color: currentColor; font-weight: 590; }
+.signature { border: none; color: currentColor; font-weight: 590; flex-wrap: wrap; gap: .8em 1.5em; }
+.signature a { text-decoration: underline; text-underline-offset: .2em; }
+.signature a:hover { text-decoration-thickness: 2px; }
 :is(.setup, .site-footer) :focus-visible { outline-color: var(--charcoal); }
 
 
